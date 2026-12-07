@@ -79,7 +79,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeContext.Provider value={value}>
-      <div className="theme-transition-content">{children}</div>
+      <div className="relative">{children}</div>
     </ThemeContext.Provider>
   );
 }

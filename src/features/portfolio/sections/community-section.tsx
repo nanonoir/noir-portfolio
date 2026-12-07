@@ -7,6 +7,7 @@ import { Grid } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/ui";
 import { Card } from "@/components/ui/raw/card";
+import { Highlight } from "@/components/ui/raw/highlight";
 
 const PHOTOS = [
   {
@@ -41,7 +42,7 @@ export function CommunitySection() {
     >
       <Container>
         <SectionHeading
-          description={<span className="community-highlight">{community.recognition}</span>}
+          description={<Highlight as="span">{community.recognition}</Highlight>}
           title={community.title}
         />
         <Grid columns={3} gap="md">

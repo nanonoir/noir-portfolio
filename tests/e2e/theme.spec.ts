@@ -112,52 +112,62 @@ test.describe("@theme global light and dark themes", () => {
       await context.close();
     });
 
-    // Uses the Foundation probe until the real overlays are migrated.
+    // Real meeting dialog, call-reason popup and contact toast. All three render in portals.
     test(`dialog, select popup and toast take the ${theme} surfaces`, async ({ browser }) => {
       const context = await browser.newContext({ colorScheme: theme });
       const page = await context.newPage();
-      await page.goto("/raw-probe");
+      await page.route("**/api/leads", async (route) => {
+        await route.fulfill({ json: { success: true }, status: 200 });
+      });
+      await page.goto("/en");
       await expectTheme(page, theme);
 
-      await page.getByRole("button", { name: "Open dialog" }).click();
-      const dialog = page.getByRole("dialog");
+      const opener = page.getByRole("button", { name: "Schedule a call" });
+      await opener.click();
+      const dialog = page.getByRole("dialog", { name: "Schedule a call" });
       await expect(dialog).toBeVisible();
-      await dialog.getByRole("button", { name: "Show toast" }).click();
 
-      const toast = page.locator("[data-sonner-toast]").first();
-      await expect(toast).toBeVisible();
+      await dialog.getByLabel("Call reason").click();
+      const popup = page.locator("[data-slot=select-content]");
+      await expect(popup).toBeVisible();
+      expect(await popup.evaluate((element) => getComputedStyle(element).color)).toBe(INK[theme]);
+      expect(await popup.evaluate((element) => getComputedStyle(element).colorScheme)).toBe(theme);
+      await page.keyboard.press("Escape");
+      await expect(popup).toBeHidden();
 
       const overlay = await page.evaluate(() => {
         const content = document.querySelector<HTMLElement>("[data-slot=dialog-content]");
-        const toastElement = document.querySelector<HTMLElement>("[data-sonner-toast]");
-        if (!content || !toastElement) throw new Error("Overlay elements are missing.");
+        if (!content) throw new Error("Dialog content is missing.");
         const contentStyle = getComputedStyle(content);
-        const toastStyle = getComputedStyle(toastElement);
         return {
           insideMain: content.closest("main") !== null,
-          popoverToken: contentStyle.getPropertyValue("--popover").trim(),
           dialogColor: contentStyle.color,
           dialogScheme: contentStyle.colorScheme,
-          toastBackground: toastStyle.backgroundColor,
-          toastColor: toastStyle.color,
         };
       });
 
       expect(overlay.insideMain).toBe(false);
       expect(overlay.dialogColor).toBe(INK[theme]);
       expect(overlay.dialogScheme).toBe(theme);
-      expect(overlay.toastBackground).toBe(POPOVER[theme]);
-      expect(overlay.toastColor).toBe(INK[theme]);
 
       await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
-      await expect(page.getByRole("button", { name: "Open dialog" })).toBeFocused();
+      await expect(opener).toBeFocused();
 
-      await page.getByRole("combobox", { name: "Reason" }).click();
-      const popup = page.locator("[data-slot=select-content]");
-      await expect(popup).toBeVisible();
-      expect(await popup.evaluate((element) => getComputedStyle(element).color)).toBe(INK[theme]);
-      expect(await popup.evaluate((element) => getComputedStyle(element).colorScheme)).toBe(theme);
+      const contact = page.locator("#contact form");
+      await contact.getByLabel("Email").fill("contact@example.com");
+      await contact.getByLabel("Message").fill("I need help with a software project.");
+      await contact.getByRole("button", { name: "Send message" }).click();
+
+      const toast = page.locator("[data-sonner-toast]").first();
+      await expect(toast).toBeVisible();
+      const toastStyle = await toast.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { background: style.backgroundColor, color: style.color, insideMain: element.closest("main") !== null };
+      });
+      expect(toastStyle.insideMain).toBe(false);
+      expect(toastStyle.background).toBe(POPOVER[theme]);
+      expect(toastStyle.color).toBe(INK[theme]);
 
       await context.close();
     });

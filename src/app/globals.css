@@ -10,7 +10,6 @@
   /* Sticky navbar offset for scroll-margin-top and scroll-padding-top.
      Matches the one-row RAW navbar (3rem controls, 0.5rem padding, 2px border). */
   --scroll-header-offset: 72px;
-  --duration-press: 140ms;
   --duration-interactive: 240ms;
   --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
   --space-section-heading-end: 4rem;
@@ -36,7 +35,6 @@
   --color-danger-surface: var(--danger-surface);
   --font-sans: var(--font-neue-montreal);
   --font-mono: var(--font-ibm-plex-mono);
-  --shadow-pill: var(--shadow-pill);
   --radius-control: var(--shape-radius-control);
   --radius-surface: var(--shape-radius-surface);
   --radius-overlay: var(--shape-radius-overlay);
@@ -52,20 +50,6 @@ body {
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--scroll-header-offset);
-}
-
-.theme-transition-content {
-  position: relative;
-}
-
-.theme-transition-content > :where(section, main):not(.theme-transition-hero) {
-  position: relative;
-  z-index: 2;
-}
-
-.theme-transition-hero > section > .relative.mx-auto {
-  position: relative;
-  z-index: 2;
 }
 
 .language-transition-overlay {
@@ -99,13 +83,6 @@ html {
   font-family: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@utility editorial {
-  font-family: var(--font-neue-montreal), "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 1.1;
-}
-
 @utility status-success {
   border: 1px solid color-mix(in oklab, var(--success) 30%, var(--border));
   background: var(--success-surface);
@@ -124,36 +101,12 @@ html {
   color: var(--danger);
 }
 
-@utility glass {
-  background: var(--glass-background);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(18px) saturate(1.6);
-}
-
 @utility hairline-t {
   border-top: 1px solid var(--border);
 }
 
 @utility hairline-b {
   border-bottom: 1px solid var(--border);
-}
-
-.button-feedback {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  transition-property: background-color, border-color, color, opacity, transform;
-  transition-duration: var(--duration-interactive);
-  transition-timing-function: var(--ease-emphasized);
-}
-
-.button-feedback:active {
-  transform: scale(0.97);
-  transition-duration: var(--duration-press);
-}
-
-.button-icon-feedback:active {
-  transform: scale(0.95);
 }
 
 :where(button:enabled),
@@ -166,43 +119,6 @@ html {
   cursor: not-allowed;
 }
 
-.action-control > [data-action-label],
-.action-control > [data-action-icon] {
-  position: relative;
-  z-index: 1;
-}
-
-.action-control > [data-action-icon] {
-  display: inline-flex;
-}
-
-.button-outlined::before,
-.button-ghost::after {
-  position: absolute;
-  content: "";
-  pointer-events: none;
-}
-
-.button-outlined::before {
-  inset: 0;
-  z-index: 0;
-  background: var(--foreground);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--duration-interactive) var(--ease-emphasized);
-}
-
-.button-ghost::after {
-  right: 0.75rem;
-  bottom: 0.35rem;
-  left: 0.75rem;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--duration-interactive) var(--ease-emphasized);
-}
-
 .section-heading-rhythm {
   gap: var(--space-section-heading-gap);
   margin-bottom: var(--space-section-heading-end);
@@ -213,68 +129,6 @@ html {
     --space-section-heading-end: 5rem;
     --space-section-heading-gap: 3rem;
   }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .button-primary:hover {
-    background: color-mix(in oklab, var(--primary) 88%, var(--primary-foreground));
-    transform: translateY(-1px);
-  }
-
-  .button-danger:hover {
-    background: color-mix(in oklab, var(--danger) 88%, var(--primary-foreground));
-    transform: translateY(-1px);
-  }
-
-  .button-inverse:hover {
-    background: color-mix(in oklab, var(--background) 88%, var(--foreground));
-    transform: translateY(-1px);
-  }
-
-  .button-outlined:hover {
-    color: var(--background);
-  }
-
-  .button-outlined:hover [data-action-icon] img {
-    filter: invert(1);
-  }
-
-  :where(.dark, .dark *) .button-outlined:hover [data-action-icon] img {
-    filter: invert(0);
-  }
-
-  .button-outlined:hover::before,
-  .button-ghost:hover::after {
-    transform: scaleX(1);
-  }
-
-  .button-ghost:hover,
-  .button-nav:hover,
-  .button-language:hover,
-  .button-icon:hover {
-    background: color-mix(in oklab, var(--foreground) 5%, transparent);
-    color: var(--foreground);
-  }
-
-  .button-primary .action-icon-slot,
-  .button-inverse .action-icon-slot,
-  .button-primary > :is(img, svg)[aria-hidden="true"],
-  .button-inverse > :is(img, svg)[aria-hidden="true"] {
-    transition: transform var(--duration-interactive) var(--ease-emphasized);
-  }
-
-  .button-primary:hover .action-icon-slot,
-  .button-inverse:hover .action-icon-slot,
-  .button-primary:hover > :is(img, svg)[aria-hidden="true"],
-  .button-inverse:hover > :is(img, svg)[aria-hidden="true"] {
-    transform: translate(4px, -2px);
-  }
-}
-
-.button-primary:active,
-.button-inverse:active,
-.button-danger:active {
-  transform: scale(0.97);
 }
 
 @keyframes orbit-cw {
@@ -374,25 +228,6 @@ html {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .button-feedback,
-  .button-feedback:active,
-  .button-icon-feedback:active {
-    transform: none !important;
-  }
-
-  .button-outlined::before,
-  .button-ghost::after,
-  .button-outlined:hover::before,
-  .button-ghost:hover::after {
-    transition: none !important;
-    transform: scaleX(0) !important;
-  }
-
-  /* Prevent hover from forcing foreground-inheriting icon/text color when the fill sweep is disabled */
-  .button-outlined:hover {
-    color: var(--foreground);
   }
 
   .about-orbit {
@@ -1062,6 +897,14 @@ select {
   :where(.mui-viewport-root, .mui-viewport-root *) {
     transition: none !important;
     animation: none !important;
+    }
+  .mui-highlight-shape {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    }
+  .mui-highlight-coverage {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     }
   }
 
@@ -2838,6 +2681,111 @@ select {
     visibility: hidden;
     pointer-events: none;
     }
+  }
+  .mui-highlight {
+    --mui-highlight-paint: var(--mui-highlight-color, var(--mui-highlight-default-color, color-mix(in oklab, currentColor 28%, transparent)));
+    --mui-highlight-thickness: var(--mui-highlight-size, var(--mui-highlight-default-size, 0px));
+    --mui-highlight-shift: var(--mui-highlight-offset, var(--mui-highlight-default-offset, 0px));
+    --mui-highlight-time: var(--mui-highlight-duration, var(--mui-highlight-default-duration, 700ms));
+    position: relative;
+    z-index: 0;
+    background-color: transparent;
+    color: inherit;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .mui-highlight[data-variant="underline"] {
+    --mui-highlight-thickness: var(--mui-highlight-size, var(--mui-highlight-default-size, 2px));
+  }
+  .mui-highlight-overlay {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: -1;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: visible;
+    pointer-events: none;
+    stroke-width: var(--mui-highlight-thickness);
+  }
+  .mui-highlight-shape {
+    --mui-highlight-timing: var(--mui-highlight-ease, var(--mui-highlight-line-ease, var(--mui-highlight-default-ease, linear)));
+    fill: var(--mui-highlight-paint);
+    stroke: none;
+    transform: translateY(var(--mui-highlight-shift));
+    visibility: hidden;
+    transition-property: clip-path, stroke-dashoffset, visibility;
+    transition-duration: calc(var(--mui-highlight-time) * var(--mui-highlight-line-share, 1)), calc(var(--mui-highlight-time) * var(--mui-highlight-line-share, 1)), 0s;
+    transition-timing-function: var(--mui-highlight-timing), var(--mui-highlight-timing), linear;
+    transition-delay: calc(var(--mui-highlight-time) * var(--mui-highlight-line-start, 0));
+  }
+  .mui-highlight-shape[data-reveal="clip"] {
+    clip-path: var(--mui-highlight-clip-from, inset(-0.5em 100% -0.5em 0));
+  }
+  .mui-highlight-shape[data-reveal="draw"] {
+    fill: none;
+    stroke: var(--mui-highlight-paint);
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .mui-highlight[data-state="active"] > .mui-highlight-overlay .mui-highlight-shape {
+    visibility: visible;
+  }
+  .mui-highlight[data-state="active"] > .mui-highlight-overlay .mui-highlight-shape[data-reveal="clip"] {
+    clip-path: var(--mui-highlight-clip-to, inset(-0.5em));
+  }
+  .mui-highlight[data-state="active"] > .mui-highlight-overlay .mui-highlight-shape[data-reveal="draw"] {
+    stroke-dashoffset: 0;
+  }
+  .mui-highlight-ink-group {
+    transform: translateY(var(--mui-highlight-shift));
+  }
+  .mui-highlight-ink {
+    fill: var(--mui-highlight-paint);
+    stroke: none;
+  }
+  .mui-highlight-coverage {
+    transition-property: none;
+    transition-duration: calc(var(--mui-highlight-time) * var(--mui-highlight-line-share, 1));
+    transition-delay: calc(var(--mui-highlight-time) * var(--mui-highlight-line-start, 0));
+    transition-timing-function: var(--mui-highlight-ease, var(--mui-highlight-default-ease, linear));
+  }
+  [data-interaction="none"] .mui-highlight-shape {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+  [data-interaction="none"] .mui-highlight-coverage {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+
+@media (scripting: none) {
+  .mui-highlight[data-variant="marker"] {
+    background-color: var(--mui-highlight-paint);
+    }
+  .mui-highlight[data-variant="underline"] {
+    background-image: linear-gradient(var(--mui-highlight-paint), var(--mui-highlight-paint));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% var(--mui-highlight-thickness);
+    }
+  .mui-highlight-overlay {
+    display: none;
+    }
+  }
+  .mui-raw-highlight {
+    --mui-highlight-default-color: color-mix(in srgb, var(--mui-raw-accent, #e06d2d) 70%, var(--mui-raw-paper, #f4efe5));
+    --mui-highlight-default-duration: 650ms;
+    --mui-highlight-default-ease: linear;
+  }
+  .mui-raw-highlight[data-variant="underline"] {
+    --mui-highlight-default-color: color-mix(in srgb, var(--mui-raw-accent, #e06d2d) 78%, var(--mui-raw-ink, #241f1a));
+    --mui-highlight-default-size: 3px;
+    --mui-highlight-default-offset: 2px;
+  }
+  .mui-raw-highlight .mui-highlight-shape {
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 }
   @property --mui-interaction-phase {

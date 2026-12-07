@@ -92,7 +92,7 @@ function ThemeToggle({ labelled = false }: { labelled?: boolean }) {
 
   return (
     <Button
-      aria-label={dictionary.navigation.themeToggleLabel}
+      aria-label={labelled ? undefined : dictionary.navigation.themeToggleLabel}
       className={labelled ? "font-semibold" : undefined}
       onClick={toggleTheme}
       size={labelled ? "default" : "icon"}
@@ -112,7 +112,7 @@ function LanguageToggle({ labelled = false }: { labelled?: boolean }) {
 
   return (
     <Button
-      aria-label={dictionary.navigation.languageToggleLabel}
+      aria-label={labelled ? undefined : dictionary.navigation.languageToggleLabel}
       className={labelled ? "font-semibold" : undefined}
       data-language-route={pathname?.split("/")[1]}
       onClick={toggleLanguage}

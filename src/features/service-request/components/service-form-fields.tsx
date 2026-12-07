@@ -1,6 +1,9 @@
 import type { FieldErrors, FieldValues, Path, UseFormRegisterReturn } from "react-hook-form";
 import type { Dictionary } from "@/lib/i18n";
-import { Button, FormError, HandwrittenIcon, Input, Label, Radio, Textarea } from "@/components/ui";
+import { FormError, HandwrittenIcon, Label, Radio } from "@/components/ui";
+import { Button } from "@/components/ui/raw/button";
+import { Input } from "@/components/ui/raw/input";
+import { Textarea } from "@/components/ui/raw/textarea";
 
 type FieldVariant = "name" | "phone";
 
@@ -175,7 +178,7 @@ export function RadioGroup({
       id={name}
       tabIndex={-1}
     >
-      <legend className="text-base font-medium text-foreground md:text-sm">
+      <legend className="text-base font-semibold text-foreground md:text-sm">
         {legend}
         {required ? <span className="ml-1 text-muted-foreground" aria-hidden="true">*</span> : null}
       </legend>

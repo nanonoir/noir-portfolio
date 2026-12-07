@@ -827,7 +827,24 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
     becomes current on phones and the open menu keeps the section that was current.
   - Tests removed because their subject was the services UI: the desktop Services nav item layout test, the
     service-request lead test, and the service halves of two combined lead tests (contact halves kept).
-  - Carried to increment 9: two `frontend-foundation` tests look for the old `button.button-feedback`, whose last
+- 2026-12-07 — **Increment 9 (Cleanup) done.**
+  - Deleted: `ui/{button,chip,card-surface,section-shell,form-field}.tsx`, the `/raw-probe` route, and consumer
+    CSS/tokens without consumers (`.button-*`, `.action-*`, `editorial`, `glass`, `.theme-transition-*`, glass and
+    pill-shadow tokens). One `@property --mui-interaction-*` block remains. No dependency turned out unused.
+  - `service-form-fields.tsx`: only its imports moved to the RAW controls (and one legend weight) so the old
+    primitives could go; its logic is unchanged.
+  - Tests: the `.button-*` tests of `frontend-foundation` now exercise the mounted RAW buttons with the same
+    intents (press feedback, reduced motion keeps focus, icon/label row, icon visible on hover, status contrast);
+    the portal theme test uses the meeting dialog, call-reason popup and contact toast instead of the probe.
+  - `tests/e2e/accessibility.spec.ts` with `@axe-core/playwright@4.14.1` (exact; satisfies the release-age policy,
+    no exclusion added): five scans × two themes, serious/critical, no rule disabled. One violation found and
+    fixed: labelled theme/language toggles in the mobile menu had an `aria-label` that disagreed with their visible
+    text; they now take their name from the text (icon-only toggles keep the label).
+  - RAW Highlight installed from `#v0.1.0` and used for the community recognition line; a token override keeps it
+    solid accent with dark ink in both themes (the registry default mixes the accent with paper and inherits the
+    text colour). `.community-highlight` removed.
+  - README has a "Design system" section. Registry-managed paths have no diff against the CLI output.
+  - Carried to increment 9 (resolved above): two `frontend-foundation` tests look for the old `button.button-feedback`, whose last
     mounted instances were the service buttons; they fail until the planned rewrite of the `.button-*` tests.
 
 ## Validation
@@ -894,6 +911,10 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   rename. Registry paths and `src/app/api` have no diff. Browser pass ES/EN, both themes, 1440×900 and 390×844:
   community section, nav active state in the three menus, no overflow, no console errors.
   `meeting-backend-real.spec.ts` edited, not run (needs the real backend).
+  Increment 9 (2026-12-07): `typecheck`, `typecheck:prod`, `lint`, `build` pass; vitest `tests/unit`,
+  `tests/service`, `tests/api` 122/122; production-build e2e `frontend-foundation`, `theme`, `seo-foundation`,
+  `public-leads`, `meeting-request`, `meeting-actions`, `accessibility`: 47/47; axe scans 10/10 (home, mobile menu
+  open, meeting dialog with select popup, résumé dialog, booking confirm page; light and dark).
   Vercel Preview for commit `f6a336d` is Ready (`nahuelnoir-eptfehl71-nanonoir.vercel.app`, build 35s).
 
 ## Final Outcome

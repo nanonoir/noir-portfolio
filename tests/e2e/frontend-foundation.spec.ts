@@ -18,6 +18,41 @@ async function openHomepage(page: Page) {
   await expect(page.locator("main")).toBeVisible();
 }
 
+function heroActions(page: Page) {
+  return page.locator("#top .mui-raw-button");
+}
+
+async function pressPulseScale(page: Page, button: ReturnType<Page["locator"]>) {
+  await button.evaluate((element) => element.scrollIntoView({ block: "center", inline: "nearest" }));
+  const box = await button.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.down();
+  const pulse = button.locator(".mui-interaction-pulse");
+  try {
+    // The press scale transitions over ~120ms, so the used value is still 1 on the first frame.
+    await expect.poll(async () => pulse.evaluate((element) => getComputedStyle(element).scale), { timeout: 1000 }).not.toBe("1");
+    return pulse.evaluate((element) => getComputedStyle(element).scale);
+  } finally {
+    await page.mouse.up();
+  }
+}
+
+function scaleIsPressed(scale: string) {
+  const values = scale.split(/\s+/).map(Number).filter((value) => Number.isFinite(value));
+  return values.some((value) => value < 0.999);
+}
+
+function scaleIsRest(scale: string) {
+  if (scale === "none" || scale === "1") return true;
+  const values = scale.split(/\s+/).map(Number).filter((value) => Number.isFinite(value));
+  return values.length > 0 && values.every((value) => Math.abs(value - 1) < 0.001);
+}
+
+function rotateIsRest(rotate: string) {
+  return rotate === "none" || rotate === "0deg" || rotate === "0rad";
+}
+
 test.describe("@wu1 @foundation frontend foundation", () => {
   test("renders at desktop and mobile without overflow or application errors", async ({ page }) => {
     const errors = captureApplicationErrors(page);
@@ -44,8 +79,7 @@ test.describe("@wu1 @foundation frontend foundation", () => {
     const font = await page.evaluate(async () => {
       await document.fonts.ready;
 
-      const element = document.createElement("span");
-      element.className = "editorial";
+      const element = document.createElement("em");
       element.textContent = "Editorial";
       document.body.appendChild(element);
 
@@ -53,6 +87,7 @@ test.describe("@wu1 @foundation frontend foundation", () => {
         .getPropertyValue("--font-neue-montreal")
         .trim();
       const family = getComputedStyle(element).fontFamily;
+      const italic = getComputedStyle(element).fontStyle;
       const bodyFamily = getComputedStyle(document.body).fontFamily;
       element.remove();
 
@@ -61,11 +96,12 @@ test.describe("@wu1 @foundation frontend foundation", () => {
           (face) => face.status === "loaded" && /neueMontreal/i.test(face.family) && face.weight === weight && face.style === style,
         );
 
-      return { bodyFamily, family, italicLoaded: loaded("400", "italic"), regularLoaded: loaded("400", "normal"), rootVariable };
+      return { bodyFamily, family, italic, italicLoaded: loaded("400", "italic"), regularLoaded: loaded("400", "normal"), rootVariable };
     });
 
     expect(font.rootVariable).not.toBe("");
     expect(font.family).toMatch(/neueMontreal/i);
+    expect(font.italic).toBe("italic");
     expect(font.bodyFamily).toMatch(/neueMontreal/i);
     expect(font.regularLoaded).toBe(true);
     expect(font.italicLoaded).toBe(true);
@@ -110,100 +146,78 @@ test.describe("@wu1 @foundation frontend foundation", () => {
   });
 
   test("provides tactile button feedback for normal motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await openHomepage(page);
 
-    const button = page.locator("button.button-feedback").filter({ visible: true }).first();
+    const button = heroActions(page).first();
     await expect(button).toBeVisible();
     await button.focus();
     await expect(button).toBeFocused();
-    await button.scrollIntoViewIfNeeded();
 
-    const box = await button.boundingBox();
-    expect(box).not.toBeNull();
-
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
-    await page.mouse.down();
-    await page.waitForTimeout(60);
-
-    const transform = await button.evaluate((element) => getComputedStyle(element).transform);
-    await page.mouse.up();
-
-    expect(transform).not.toBe("none");
+    const scale = await pressPulseScale(page, button);
+    expect(scaleIsPressed(scale), `pulse scale was ${scale}`).toBe(true);
   });
 
   test("keeps the shared action contract semantic and perceptible", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await openHomepage(page);
 
-    const actionContract = await page.evaluate(() => {
-      const button = document.createElement("button");
-      button.className = "action-control button-feedback button-primary px-6 py-3";
-      button.dataset.action = "button";
-      button.textContent = "Primary action";
+    const button = page.locator("#contact button[type='submit']");
+    const link = heroActions(page).first();
+    const outlined = heroActions(page).nth(1);
+    const ghost = page.getByRole("button", { name: /tema|theme/i }).first();
 
-      const link = document.createElement("a");
-      link.className = "action-control button-feedback button-outlined px-5 py-2.5";
-      link.dataset.action = "link";
-      link.href = "#contract";
-      link.id = "foundation-outlined-contract";
-      link.textContent = "Outlined action";
+    await expect(button).toBeVisible();
+    await expect(link).toBeVisible();
+    await expect(outlined).toBeVisible();
+    await expect(ghost).toBeVisible();
 
-      const ghost = document.createElement("a");
-      ghost.className = "action-control button-feedback button-ghost px-3 py-1.5";
-      ghost.dataset.action = "link";
-      ghost.href = "#ghost";
-      ghost.id = "foundation-ghost-contract";
-      ghost.textContent = "Ghost action";
-
-      const disabled = document.createElement("button");
-      disabled.disabled = true;
-      disabled.textContent = "Disabled action";
-
-      document.body.append(button, link, ghost, disabled);
-      const result = {
-        buttonCursor: getComputedStyle(button).cursor,
-        buttonTag: button.tagName,
-        disabledCursor: getComputedStyle(disabled).cursor,
-        linkCursor: getComputedStyle(link).cursor,
-        linkTag: link.tagName,
-        outlineStart: getComputedStyle(link, "::before").transform,
-        ghostStart: getComputedStyle(ghost, "::after").transform,
+    const contract = await page.evaluate(() => {
+      const submit = document.querySelector<HTMLButtonElement>("#contact button[type='submit']");
+      const anchor = document.querySelector<HTMLAnchorElement>("#top .mui-raw-button");
+      if (!submit || !anchor) throw new Error("Action controls are missing.");
+      const disabledCursor = (() => {
+        submit.disabled = true;
+        const cursor = getComputedStyle(submit).cursor;
+        submit.disabled = false;
+        return cursor;
+      })();
+      return {
+        buttonCursor: getComputedStyle(submit).cursor,
+        buttonTag: submit.tagName,
+        disabledCursor,
+        linkCursor: getComputedStyle(anchor).cursor,
+        linkTag: anchor.tagName,
       };
-      disabled.remove();
-      return result;
     });
 
-    expect(actionContract).toMatchObject({
+    expect(contract).toEqual({
       buttonCursor: "pointer",
       buttonTag: "BUTTON",
       disabledCursor: "not-allowed",
       linkCursor: "pointer",
       linkTag: "A",
     });
-    expect(actionContract.outlineStart).toBe("matrix(0, 0, 0, 1, 0, 0)");
-    expect(actionContract.ghostStart).toBe("matrix(0, 0, 0, 1, 0, 0)");
 
-    const outlined = page.locator("#foundation-outlined-contract");
-    const ghost = page.locator("#foundation-ghost-contract");
-    await outlined.hover();
-    await page.waitForTimeout(260);
-    await expect(outlined).toHaveCSS("color", await page.locator("body").evaluate((element) => getComputedStyle(element).backgroundColor));
-    expect(await outlined.evaluate((element) => getComputedStyle(element, "::before").transform)).toBe("matrix(1, 0, 0, 1, 0, 0)");
-    await ghost.hover();
-    await page.waitForTimeout(260);
-    expect(await ghost.evaluate((element) => getComputedStyle(element, "::after").transform)).toBe("matrix(1, 0, 0, 1, 0, 0)");
-    await outlined.evaluate((element) => element.remove());
-    await ghost.evaluate((element) => element.remove());
+    for (const control of [outlined, ghost]) {
+      await control.evaluate((element) => element.scrollIntoView({ block: "center", inline: "nearest" }));
+      const tilt = control.locator(".mui-interaction-tilt");
+      expect(rotateIsRest(await tilt.evaluate((element) => getComputedStyle(element).rotate))).toBe(true);
+      await control.hover();
+      // Tilt rotates over ~180ms; read the settled used value, not the first frame.
+      await expect.poll(async () => tilt.evaluate((element) => getComputedStyle(element).rotate), { timeout: 1000 }).not.toBe("0deg");
+      const hovered = await tilt.evaluate((element) => getComputedStyle(element).rotate);
+      expect(rotateIsRest(hovered), `tilt rotate was ${hovered}`).toBe(false);
+    }
 
-    const primary = page.locator("button.button-primary").filter({ visible: true }).first();
-    await expect(primary).toBeEnabled();
-    await primary.evaluate((element) => {
+    await ghost.evaluate((element) => {
       element.dataset.foundationClickCount = "0";
       element.addEventListener("click", () => {
         element.dataset.foundationClickCount = String(Number(element.dataset.foundationClickCount) + 1);
       }, { once: true });
     });
-    await primary.click();
-    expect(await primary.evaluate((element) => element.dataset.foundationClickCount)).toBe("1");
+    await ghost.click();
+    expect(await ghost.evaluate((element) => element.dataset.foundationClickCount)).toBe("1");
   });
 
   test("exposes accessible status-token contrast in both themes", async ({ page }) => {
@@ -272,49 +286,79 @@ test.describe("@wu1 @foundation reduced motion", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openHomepage(page);
 
-    const button = page.locator("button.button-feedback").filter({ visible: true }).first();
+    const button = heroActions(page).first();
     await expect(button).toBeVisible();
     await button.focus();
     await expect(button).toBeFocused();
 
-    const box = await button.boundingBox();
-    expect(box).not.toBeNull();
+    const indicator = await button.evaluate((element) => {
+      const focus = element.focus.bind(element) as (options?: FocusOptions & { focusVisible?: boolean }) => void;
+      focus({ focusVisible: true });
+      const style = getComputedStyle(element);
+      return {
+        outlineStyle: style.outlineStyle,
+        outlineWidth: Number.parseFloat(style.outlineWidth),
+      };
+    });
+    expect(indicator.outlineStyle).not.toBe("none");
+    expect(indicator.outlineWidth).toBeGreaterThan(0);
 
-    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
-    await page.mouse.down();
+    const motion = await (async () => {
+      const box = await button.boundingBox();
+      expect(box).not.toBeNull();
+      await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+      await page.mouse.down();
+      const reading = await button.evaluate((element) => {
+        const pulse = element.querySelector(".mui-interaction-pulse");
+        const tilt = element.querySelector(".mui-interaction-tilt");
+        if (!pulse || !tilt) throw new Error("RAW button motion parts are missing.");
+        return {
+          pulseScale: getComputedStyle(pulse).scale,
+          runningAnimations: element.getAnimations({ subtree: true }).filter((animation) => animation.playState === "running").length,
+          tiltRotate: getComputedStyle(tilt).rotate,
+          tiltScale: getComputedStyle(tilt).scale,
+        };
+      });
+      await page.mouse.up();
+      return reading;
+    })();
 
-    const transform = await button.evaluate((element) => getComputedStyle(element).transform);
-    await page.mouse.up();
-
-    expect(["none", "matrix(1, 0, 0, 1, 0, 0)"]).toContain(transform);
+    expect(scaleIsRest(motion.pulseScale)).toBe(true);
+    expect(scaleIsRest(motion.tiltScale)).toBe(true);
+    expect(rotateIsRest(motion.tiltRotate)).toBe(true);
+    expect(motion.runningAnimations).toBe(0);
   });
 
   test("suppresses action sweeps while preserving focus", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openHomepage(page);
 
-    const reducedMotionStyles = await page.evaluate(() => {
-      const outlined = document.createElement("a");
-      outlined.className = "action-control button-feedback button-outlined px-5 py-2.5";
-      outlined.href = "#outlined";
-      const ghost = document.createElement("a");
-      ghost.className = "action-control button-feedback button-ghost px-3 py-1.5";
-      ghost.href = "#ghost";
-      document.body.append(outlined, ghost);
-      outlined.focus();
-      const result = {
-        focusVisible: document.activeElement === outlined,
-        ghostSweep: getComputedStyle(ghost, "::after").transform,
-        outlinedSweep: getComputedStyle(outlined, "::before").transform,
-      };
-      outlined.remove();
-      ghost.remove();
-      return result;
-    });
+    const outlined = heroActions(page).nth(1);
+    const ghost = page.getByRole("button", { name: /tema|theme/i }).first();
+    await outlined.focus();
+    await expect(outlined).toBeFocused();
 
-    expect(reducedMotionStyles.focusVisible).toBe(true);
-    expect(reducedMotionStyles.outlinedSweep).toBe("matrix(0, 0, 0, 1, 0, 0)");
-    expect(reducedMotionStyles.ghostSweep).toBe("matrix(0, 0, 0, 1, 0, 0)");
+    const reduced = await outlined.evaluate((element) => {
+      const focus = element.focus.bind(element) as (options?: FocusOptions & { focusVisible?: boolean }) => void;
+      focus({ focusVisible: true });
+      const style = getComputedStyle(element);
+      const tilt = element.querySelector(".mui-interaction-tilt");
+      if (!tilt) throw new Error("RAW button motion parts are missing.");
+      return {
+        focusVisible: document.activeElement === element,
+        outlineStyle: style.outlineStyle,
+        outlineWidth: Number.parseFloat(style.outlineWidth),
+        tiltRotate: getComputedStyle(tilt).rotate,
+      };
+    });
+    await ghost.hover();
+    const ghostRotate = await ghost.locator(".mui-interaction-tilt").evaluate((element) => getComputedStyle(element).rotate);
+
+    expect(reduced.focusVisible).toBe(true);
+    expect(reduced.outlineStyle).not.toBe("none");
+    expect(reduced.outlineWidth).toBeGreaterThan(0);
+    expect(rotateIsRest(reduced.tiltRotate)).toBe(true);
+    expect(rotateIsRest(ghostRotate)).toBe(true);
   });
 });
 
@@ -434,46 +478,32 @@ test.describe("@wu2 @layout icon-label horizontal layout", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openHomepage(page);
 
-    await page.evaluate(() => {
-      const link = document.createElement("a");
-      link.id = "wu2-outlined-hover-icon-test";
-      link.className = "action-control button-feedback button-outlined px-5 py-2.5";
-      link.dataset.action = "link";
-      link.href = "#test-icon-visibility";
-      link.style.cssText = "position:fixed;top:10px;left:10px;z-index:9999;";
+    const outlined = heroActions(page).nth(1);
+    const icon = outlined.locator(".mui-raw-button-content svg");
+    await expect(outlined).toBeVisible();
+    await expect(icon).toBeVisible();
 
-      const iconSpan = document.createElement("span");
-      iconSpan.dataset.actionIcon = "true";
-      iconSpan.style.display = "inline-flex";
+    await outlined.hover();
 
-      const img = document.createElement("img");
-      img.id = "wu2-outlined-hover-icon-img";
-      img.alt = "";
-      img.src = "/handwritten-icons/card.svg";
-      img.className = "size-4";
-      iconSpan.appendChild(img);
-
-      const labelSpan = document.createElement("span");
-      labelSpan.dataset.actionLabel = "true";
-      labelSpan.textContent = "Test";
-      link.append(iconSpan, labelSpan);
-      document.body.appendChild(link);
+    const visible = await icon.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const box = element.getBoundingClientRect();
+      const face = element.closest(".mui-raw-button-face");
+      const faceStyle = face ? getComputedStyle(face) : null;
+      return {
+        height: box.height,
+        opacity: style.opacity,
+        visibility: style.visibility,
+        width: box.width,
+        color: style.color,
+        faceBackground: faceStyle?.backgroundColor ?? "",
+      };
     });
 
-    const testLink = page.locator("#wu2-outlined-hover-icon-test");
-    const testImg = page.locator("#wu2-outlined-hover-icon-img");
-    await expect(testLink).toBeVisible();
-
-    const filterBefore = await testImg.evaluate((el) => getComputedStyle(el).filter);
-
-    await testLink.hover();
-    await page.waitForTimeout(300);
-
-    const filterAfter = await testImg.evaluate((el) => getComputedStyle(el).filter);
-
-    await page.evaluate(() => document.getElementById("wu2-outlined-hover-icon-test")?.remove());
-
-    expect(filterBefore).toBe("none");
-    expect(filterAfter).toBe("invert(1)");
+    expect(visible.visibility).toBe("visible");
+    expect(visible.opacity).toBe("1");
+    expect(visible.width).toBeGreaterThan(0);
+    expect(visible.height).toBeGreaterThan(0);
+    expect(visible.color).not.toBe(visible.faceBackground);
   });
 });

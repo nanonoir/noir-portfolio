@@ -32,9 +32,6 @@
   --nn-hero-glow-opacity: 0.45;
   --nn-hero-photo-opacity: 1;
   --nn-hero-photo-filter: none;
-  --nn-glass-background: rgb(245 244 239 / 72%);
-  --nn-glass-border: rgb(17 17 17 / 10%);
-  --nn-shadow-pill: 0 10px 40px -12px rgb(0 0 0 / 0.18), 0 2px 8px -2px rgb(0 0 0 / 0.06);
 
   --success: oklch(0.36 0.1 150);
   --success-surface: oklch(0.94 0.04 150);
@@ -64,9 +61,6 @@
   --nn-hero-glow-opacity: 0;
   --nn-hero-photo-opacity: 0.92;
   --nn-hero-photo-filter: brightness(0.85) contrast(1.08);
-  --nn-glass-background: rgb(32 32 32 / 62%);
-  --nn-glass-border: rgb(245 244 239 / 12%);
-  --nn-shadow-pill: 0 18px 50px -16px rgb(0 0 0 / 0.7), 0 2px 8px -2px rgb(0 0 0 / 0.4);
 
   --success: oklch(0.82 0.1 150);
   --success-surface: oklch(0.27 0.04 150);
@@ -109,9 +103,6 @@
   --surface-contrast: var(--nn-surface-contrast);
   --surface-contrast-foreground: var(--nn-surface-contrast-foreground);
   --overlay-scrim: var(--nn-overlay-scrim);
-  --glass-background: var(--nn-glass-background);
-  --glass-border: var(--nn-glass-border);
-  --shadow-pill: var(--nn-shadow-pill);
 }
 
 /* ---- RAW scope parameters ------------------------------------------------- */
@@ -389,14 +380,16 @@ html {
 }
 
 /*
- * Stand-in for RAW Highlight, which is not installed.
- * Accent yellow in both themes; the ink stays the dark accent foreground
- * (`--nn-accent-foreground` is #111111 and is not flipped in the dark palette).
+ * RAW Highlight paint. The registry mixes the accent into the paper, which
+ * shifts the yellow and leaves the text on the body colour. These tokens are
+ * the component's public paint channel (`--mui-highlight-color`) and the
+ * mark's own colour: solid accent, dark ink, in both themes. The background
+ * matches that paint so the text contrast does not depend on the SVG.
  */
-:root [data-style="raw"] .community-highlight {
+:root [data-style="raw"] .mui-raw-highlight {
+  --mui-highlight-color: var(--accent);
   background-color: var(--accent);
   box-decoration-break: clone;
   color: var(--nn-accent-foreground);
   -webkit-box-decoration-break: clone;
-  padding-inline: 0.15em;
 }

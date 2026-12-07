@@ -1,0 +1,18 @@
+{
+  "directory": "src/assets/fonts/neue-montreal",
+  "blobPrefix": "neue-montreal",
+  "files": [
+    {
+      "name": "PPNeueMontreal-Regular.otf",
+      "sha256": "69bcecee993d4564980d8e082d4f15a461fd1f7e8ebbc36e8533d9e95f0131f8"
+    },
+    {
+      "name": "PPNeueMontreal-Italic.otf",
+      "sha256": "8289aa76d9da2c998035b41029b78042961624764dcf98658b76c35eb51b4f26"
+    },
+    {
+      "name": "PPNeueMontreal-Semibold.otf",
+      "sha256": "437ad49efdf9812ec50df7440fab56f66f1c8311ce9f276c1473919b63a1050d"
+    }
+  ]
+}

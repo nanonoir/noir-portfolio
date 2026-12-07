@@ -1,0 +1,666 @@
+# ExecPlan — Migration to MiscellaneousUI RAW (Phase 1: technical migration)
+
+Status: **APPROVED — Phase 1 implementation authorised 2026-12-07. Merge to `main` requires final owner approval.**
+Created: 2026-12-07 · Revised: 2026-12-07 (final owner decisions).
+Audit baseline: portfolio `main` @ `7525026`, MiscellaneousUI `chore/skeleton-native-install` @ `1b3c788`.
+
+This repository had no ExecPlan convention (no tracked `docs/`, `AGENTS.md` is git-ignored). This plan adopts the
+MiscellaneousUI convention (`docs/exec-plans/active/` → `docs/exec-plans/completed/`).
+
+---
+
+## 1. Objective and scope
+
+Replace the portfolio's hand-written visual layer with the RAW collection of MiscellaneousUI, keeping every existing
+feature working, and leave a consistent, maintainable base for a later art-direction pass.
+
+**In scope (Phase 1)**
+
+- Upgrade Next.js, React and React DOM to the latest stable releases (independent commit, before RAW).
+- Install RAW through its canonical channel, pinned to a versioned release, as the main component system.
+- Replace current UI primitives and section markup with RAW components and shared layout primitives.
+- Design tokens: approved light and dark palettes, accent `#FACC15`, Neue Montreal (primary), IBM Plex Mono (secondary); shape `irregular`, interaction `expressive`.
+- Global light/dark theming owned by the portfolio (system preference, persisted explicit choice, no flash), including portals, bespoke widgets and both document shells.
+- Remove the services section; add the structural "Miembro activo de la comunidad tecnológica" section.
+- Delete styles, components and dependencies that become obsolete.
+- Regression validation, including focused accessibility and theming checks.
+
+**Out of scope (Phase 2 — art direction and motion)**
+
+Final editorial composition, layout/hierarchy refinement, photo composition, new custom animations, section and
+theme transitions, responsive art refinement, and the **static fine-grain backdrop** of the projects section.
+
+**Hard constraints**
+
+- No business-logic changes (section 7, "Protected paths").
+- No edits to the MiscellaneousUI repository or its showcase; no new distribution mechanism.
+- No proprietary font files in Git (the portfolio repository is **public**).
+- No extra visual libraries, no speculative abstractions, no custom animations (RAW's native interaction is used at full intensity).
+- Registry-managed files are never edited; no official dark support is added to MiscellaneousUI.
+
+---
+
+## 2. Current state and evidence
+
+### 2.1 Portfolio
+
+| Area | Finding | Evidence |
+| --- | --- | --- |
+| Stack | Next 16.2.9, React 19.2.4, Tailwind v4, pnpm, zod 4, react-hook-form | `package.json:26-51` |
+| shadcn | Not configured: no `components.json`, no `cn`/CVA/Base UI | repo root; `package.json` |
+| Documents | No root `app/layout.tsx`: two `<html>` shells. `PortfolioDocument` (theme + language providers, JSON-LD) for `(es)` and `[locale]`; `meetings/layout.tsx` (theme provider only, `lang="en"`) for booking action pages | `src/components/portfolio-document.tsx:14-24`; `src/app/meetings/layout.tsx:5-11` |
+| Page | Server-composed page of client sections: Nav → Hero → Projects → About → Services → Stack → Contact → Footer | `src/components/portfolio-page.tsx:12-20` |
+| Tokens | Hand-rolled `:root` / `.dark` OKLCH tokens mapped through `@theme inline` | `src/app/globals.css:5-80` |
+| Dark mode | Global, user-toggled: `.dark` on `<html>`, `localStorage["nn-theme"]`, clip-path overlay | `src/components/providers/theme-provider.tsx:24-32,119-136`; `globals.css:3` |
+| Fonts | Geist, Geist Mono, Newsreader via `next/font/google` | `src/app/fonts.ts:1-20`; `globals.css:76-78` |
+| Primitives | 17 files in `src/components/ui/` (~1,450 LOC), class maps + global CSS (`.button-*`, `.drawer-*`, `.service-card`) | `src/components/ui/*`; `globals.css` |
+| Bespoke widgets | Modal stack (portal, scroll lock, focus trap), mobile drawer, availability calendar (`role="grid"` + arrow keys), slot toggles, project carousel, warp-grid canvas, tech orbit | `ui/modal.tsx`; `portfolio-navigation.tsx`; `features/meeting/components/availability-calendar.tsx`; `projects-section.tsx`; `ui/interactive-warp-grid/*` |
+| Icons | `@nanonoir/freehand-icons` + `public/handwritten-icons/*` via `HandwrittenIcon`; `react-icons` only for technology logos | `ui/handwritten-icon.tsx`; `features/portfolio/sections/portfolio-technology-icon.tsx` |
+| Services | Section + nav item + hero CTA + i18n + data; **only** entry point to the service-request modal | `services-section.tsx`; `portfolio-navigation.tsx:14,98-114,290-306,478-494`; `hero.tsx:279-286`; `lib/i18n.ts:16,41,75,389,707`; `data/content.ts:401` |
+| Flows | Contact lead → `POST /api/leads`; meeting booking → `GET /api/availability` + `POST /api/meeting`; booking action pages → `POST /api/meetings/[id]/*` | `use-contact-form.ts:42-48`; `meeting-modal-hooks.ts:195-216`; `booking-actions/action-form.tsx:75-78` |
+| i18n | `es` at `/` (`(es)` group) and `en` at `/en` (`[locale]`); copy in `src/lib/i18n.ts` and `src/data/content.ts`; language switch preserves the URL hash | `src/app/(es)`, `src/app/[locale]`; `language-provider.tsx` |
+| Tests | Vitest in `node` env (no component tests). Playwright is the only UI gate: 6 specs, Chromium only; `test:ci` does not run e2e; no CI workflows | `package.json:10-21`; `playwright.config.ts`; no `.github/` |
+
+### 2.2 Deployment (verified 2026-12-07)
+
+| Item | Finding | Evidence |
+| --- | --- | --- |
+| Integration | Vercel Git integration is active: `vercel[bot]` creates a **Production** deployment for commits on `main` and **Preview** deployments for branch/PR commits | GitHub Deployments API for `nanonoir/noir-portfolio` (latest Production ref `7525026`, 2026-08-25) |
+| Repo config | No `vercel.json`, no `.vercel/` link locally, no GitHub Actions | repo root |
+| Visibility | Repository is **public** | `gh repo view` → `visibility: PUBLIC` |
+| Project | Team `nanonoir` (Hobby plan), project `nahuelnoir` → `www.noirnahuel.com`; linked to `nanonoir/noir-portfolio`, production branch `main` | `vercel project inspect nahuelnoir --scope nanonoir`; team API `billing.plan: hobby` |
+| Build | Framework preset Next.js, default build and install commands, root directory `.`, **Node.js 24.x** | same |
+| Environment variables | 13 application variables, each defined for Production and for Preview; none for Development; no Blob store existed | project env API (names and targets only) |
+
+The font strategy (section 6.1) relies on a private Blob store connected to Production and Preview.
+
+### 2.3 MiscellaneousUI RAW
+
+| Area | Finding | Evidence |
+| --- | --- | --- |
+| Distribution | Native shadcn CLI **4.21.1** against the private GitHub repo; source is copied into the consumer | `README.md:289-297`; `ARCHITECTURE.md:26` |
+| Scope | Applied with `data-style="raw"` (+ `data-shape`, `data-interaction`) on a wrapper | `registry/raw/styles/tokens.css:2,112,122` |
+| Tokens | `--mui-raw-paper`, `--mui-raw-ink`, `--mui-raw-accent`, `--mui-raw-font-body`, `--mui-raw-font-display`; shadcn aliases derive from them | `tokens.css:3-42` |
+| Colour scheme | **Light only.** `color-scheme: light`; no dark token block | `tokens.css:108`; `docs/design-docs/raw-visual-style.md:71,83` |
+| Overrides | Supported: unlayered consumer selectors such as `:root [data-style="raw"]`, scope-local variables, `className`, props | `raw-visual-style.md:193-195` |
+| Portals | `portalScope { style, shape, interaction?, colorScheme?, styleVariables? }`; nothing is inherited automatically in `body` | `registry/raw/styles/portal-scope.tsx:5-16` |
+| Components | 25 UI categories incl. button, link-button, card, badge, input, textarea, select, dialog, sheet, accordion, heading, sonner, navbar, backdrop | `registry/raw/catalog.ts:5-6,21,26-43` |
+| Not offered | Calendar/date picker, form field + label + error wrapper, carousel, video/lightbox, footer block, stepper | `registry/raw/catalog.ts`; `registry/default/ui/*` |
+| Headings | `Heading` supports only `h1`/`h2` and a `string` child | `registry/raw/ui/heading.tsx:5-7` |
+| Internal icons | `lucide-react` hard-coded in accordion, checkbox, command, dialog, dropdown-menu, select, sheet, sonner, navbar, back-to-top | `registry/raw/catalog.ts:37-38`; `ui/dialog.tsx:4`; `ui/navbar.tsx:8` |
+| Fonts shipped | `raw-base` adds `@fontsource/archivo` and `@fontsource/barlow-condensed` + CSS imports | `registry/raw/catalog.ts:26` |
+| Release tags | Only `phase7-test-v0` on the remote (checked 2026-12-07). The owner is preparing `v0.1.0` in a separate session | `git ls-remote --tags` |
+| Certified consumers | Next 16 App Router `src/` cell certified on 16.3.8 / React 19.2.8 | `docs/product-specs/installation.md:146-148` |
+
+### 2.4 Neue Montreal — re-inspection (2026-12-07, after the owner replaced the download)
+
+Location: `public/fonts/neue-montreal/otf/` (untracked, not ignored, inside the publicly served folder).
+
+| Item | Finding |
+| --- | --- |
+| Files | 12 `.otf` files (OpenType/CFF, `OTTO`) plus a stray `.DS_Store`. No `.woff2`/`.woff`/`.ttf` |
+| Version | `Version 2.700` in every name table. The foundry page lists **3.00** (April 2026) as current, so this package is not the 3.0 release |
+| Weights | Hairline 100, Light 300, Text Book 350, Regular 400, Semibold 600, Extrabold 800, each with italic. **No Medium 500, no Bold 700** |
+| Embedding bits | `fsType = 0` (no technical restriction; the licence governs) |
+| Licence file | **None in the folder.** The previous EULA PDF is gone and nothing replaces it. Name-table licence field only says "Contact Pangram Pangram Foundry … for details" |
+
+Licence terms, taken from the foundry's current public documents (not from a file in this repository):
+
+- FAQ, "Free Fonts and personal use" (EULA last update September 2025): fonts are free to try "for personal use as long
+  as it is not used in a commercial project"; "You can use them in your portfolio (PDF, print or web!)". Personal use
+  explicitly lists "Personal portfolios". Source: `https://pangrampangram.com/pages/faq`.
+- EULA §3.7, still in force: no distributing copies, and no "uploading … the Fonts on the internet or making it
+  available publicly in any other way, which include uploading the Font to a public internet file transfer or storing
+  channel". Source: `https://pangrampangram.com/pages/eula`.
+- EULA §2.2: rights are limited to the weights in the downloaded package.
+
+Conclusions:
+
+1. Embedding the free-to-try weights on a **personal, non-commercial portfolio website is permitted**. Removing the
+   services section supports that reading. Whether a portfolio with a hiring/contact flow stays "non-commercial" is the
+   owner's call; a written confirmation from the foundry removes the doubt (section 12, R1).
+2. Committing the files to the public repository, or leaving the raw `.otf` files in `public/`, is **not** permitted.
+3. Only the six weights above are licensed; Medium is not available without purchasing it.
+4. Web format conversion (OTF → WOFF2) is not covered by the visible terms; the plan uses the OTF files as delivered.
+
+---
+
+## 3. Architectural decisions
+
+| # | Decision | Rationale / trade-off |
+| --- | --- | --- |
+| A1 | Consume RAW with the official `shadcn@4.21.1 add nanonoir/miscellaneous-ui/<item>#<release-tag>` flow (planned tag `v0.1.0`; use the release actually certified). Source is vendored under `src/components/ui/raw/`, `src/components/layout/`, `src/lib/miscellaneous-ui/`. | Canonical mechanism; builds on Vercel need no private access, showcase or local paths. Updates are manual re-adds. |
+| A2 | Create `components.json` by hand (aliases `@/components`, `@/components/ui`, `@/lib`; `tailwind.css: src/app/globals.css`). Do **not** run `shadcn init`. | The install guide warns against re-initialising over existing customisations. |
+| A3 | Vendored RAW files are **registry-managed: never edited**. All customisation lives in consumer-owned files (`src/app/theme.css`, portfolio composites, `className`/props). If something cannot be solved that way, stop, document it and present alternatives to the owner. | Keeps `shadcn add --diff` clean. |
+| A4 | One RAW scope on `<body>` of **both** document shells (`PortfolioDocument`, `meetings/layout.tsx`): `data-style="raw" data-shape="irregular" data-interaction="expressive"`. | `body` portals (dialogs, sheets, selects, toasts) inherit style, shape, interaction and theme without `portalScope`. `expressive` is the most intense preset RAW defines (`registry/shared/interactions/effects.ts:3`). |
+| A5 | **Global light and dark themes.** The theme is the `dark` class on `<html>` (existing mechanism). `theme.css` defines the approved palette for `:root [data-style="raw"]` (light) and `:root.dark [data-style="raw"]` (dark), including `color-scheme`. Components use semantic tokens only; no per-component theme conditions. | RAW is certified light-only; dark support is owned by the portfolio through documented override points (`raw-visual-style.md:193-195`). Validated in Foundation before extending the migration. |
+| A6 | `ThemeProvider` and the theme selector are **kept** and adapted: new visitors follow `prefers-color-scheme`; the selector toggles light/dark; an explicit choice is persisted in `localStorage["nn-theme"]`; while no explicit choice exists, system changes are followed live. A blocking inline script in `<head>` sets the class before first paint; `<html suppressHydrationWarning>`. Phase 1 switches instantly: the clip-path transition overlay is removed and a new transition is left to Phase 2. | No flash of the wrong theme and no hydration mismatch. |
+| A7 | Keep `Modal` as a **thin adapter over RAW Dialog** with its current props; focus, keyboard and overlay management are delegated to Base UI. Same approach for `FormField` and `SectionHeading`. | Feature components keep their contracts, so logic files are untouched. |
+| A8 | Keep bespoke widgets RAW does not offer (availability calendar, slot grid, project carousel, hero warp-grid canvas, tech orbit, hero photo); restyle with semantic tokens and RAW `Button` controls so they follow the active theme. | No RAW equivalent; rewriting risks accessibility and logic regressions. |
+| A9 | `HandwrittenIcon` and `react-icons` remain the only icon sources in portfolio code. Where RAW accepts children/`render`/`icons`, pass portfolio icons. Lucide icons are accepted only where RAW exposes no slot. | Honours "keep current iconography" without editing registry files. |
+| A10 | Fonts through `next/font` only: `localFont` for Neue Montreal (original OTF files, no conversion), `IBM_Plex_Mono` from `next/font/google`. Geist and Newsreader are removed. | Self-hosted, hashed; no change to RAW files. |
+| A11 | Phase 1 uses RAW's native interaction at full intensity. No custom animations, section transitions or theme-transition animation are added. Motion that lives in replaced primitives disappears with them; motion inside retained bespoke widgets stays. Reduced motion always wins. | Phase 2 owns new motion. |
+| A12 | Framework upgrade (Next, React, React DOM + aligned packages) is an independent **commit** on the migration branch, before RAW is installed, validated on its own. | Isolates upgrade regressions in history without a separate PR. |
+| A13 | One branch `feat/raw-visual-migration`, sequential increments with independent commits, three owner checkpoints, one final PR. No merge to `main` without final approval. | Simple flow for a single implementer. |
+| A14 | The projects section follows the active theme. It keeps a distinct hierarchy through a dedicated pair of surface tokens (`--surface-contrast*`) defined per theme, not through a fixed dark scope. | Approved; final art direction and grain backdrop are Phase 2. |
+
+---
+
+## 4. Component migration matrix
+
+Classification: **D** direct reuse · **C** configuration · **K** composition · **A** justified adaptation ·
+**N** no equivalent · **X** removal. Complexity/risk: L / M / H.
+
+### 4.1 Primitives (`src/components/ui/`)
+
+| Current | RAW equivalent | Files involved | Adaptation | Class | Cx | Risk | Strategy |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `Button` (8 variants, ~26 sites) | `raw-button` | `ui/button.tsx`, all feature files | Map `primary→default`, `danger→destructive`, `outlined→outline`, `ghost/nav/language→ghost`, `inverse→secondary`, `icon→size="icon"`; `label`/`icon` props become children | C | M | e2e selectors on `.button-*`, `data-action-*` | Replace call sites feature by feature; delete `.button-*` CSS last |
+| `ActionLink` (9 sites) | `raw-button` with `render={<a/>}` + `nativeButton={false}`; `raw-link-button` for text links | `ui/button.tsx`, hero, nav, meeting | Anchor semantics kept through `render` | C | L | Space-key behaviour on anchors (handled by `LinkButton`) | Same pass as Button |
+| `IconButton` (0 sites) | — | `ui/icon-button.tsx` | — | X | L | none | Delete |
+| `Modal` (5 trees) | `raw-dialog` | `ui/modal.tsx` + 5 consumers | Keep props (`isOpen`, `onClose`, `title`, `size`, `footer`, `headerActions`, `hideTitle`, `initialFocus`, `restoreFocus`, `closeLabel`); map to Base UI `open/onOpenChange/initialFocus/finalFocus` | A | H | Nested dialogs (meeting → date-time), focus return, scroll lock, Escape order | Rewrite internals only; e2e + manual keyboard script |
+| `PdfModal` (3 sites) | `raw-dialog` + `raw-button` links | `ui/pdf-modal.tsx` | Header links become RAW buttons rendered as anchors | K | L | iframe sizing | Follows `Modal` |
+| `ServiceInfoModal` | — | `ui/informational-modal.tsx` | — | X | L | none | Delete with services |
+| `Accordion` (only in ServiceInfoModal) | — | `ui/accordion.tsx` | — | X | L | none | Delete with services |
+| `Input`, `Textarea` | `raw-input`, `raw-textarea` | `ui/form-field.tsx`, contact, meeting, service fields | Keep `aria-invalid` wiring and the 16px mobile rule | D | L | iOS zoom rule | Swap exports |
+| `Select` (1 site) | `raw-select` | `ui/form-field.tsx`, `meeting-modal-form.tsx:76-82` | Native `<select>` + `register` → controlled Select through RHF `Controller` | A | M | e2e uses a labelled native select; form value wiring | Controlled RAW Select; update the e2e interaction |
+| `Label`, `FormError` | none | `ui/form-controls.tsx` | Restyle with RAW tokens, keep `role="alert"` | N | L | none | Keep as `FormField` composite |
+| `Radio` (service forms only) | `raw-radio-group` | `ui/form-controls.tsx` | — | X | L | none | Removed with the service forms |
+| `Chip` (~15 sites) | `raw-badge` | `ui/chip.tsx`, about, projects, stack | `mono` → `font-mono` class | C | L | none | Swap |
+| `CardSurface` (6+ sites) | `raw-card` | `ui/card-surface.tsx`, about, stack | — | D | L | none | Swap |
+| `SectionShell` (5 sites) | `shared-section` + `shared-container` | `ui/section-shell.tsx`, sections | Keep `id` and `scroll-mt-[var(--scroll-header-offset)]` | C | L | anchor offsets | Swap |
+| `SectionHeading` (4 sites) | `raw-heading` (`h2`) | `ui/section-heading.tsx` | Label and description stay local markup | K | L | heading order | Keep composite |
+| `Toast` (1 site) | `raw-sonner` | `ui/toast.tsx`, `contact-section.tsx`, document | State-driven toast → `toast()` call; keep an accessible status | A | M | e2e asserts `role="status"` text | Verify role exposed by Sonner; else keep a visually hidden live region |
+| `HandwrittenIcon` | kept by decision | `ui/handwritten-icon.tsx` | SVG components use `currentColor`; image fallbacks keep theme inversion | — | L | icon contrast in dark theme | Keep |
+| `InteractiveWarpGrid` | none | `ui/interactive-warp-grid/*` | Read colours from RAW tokens | N | L | redraw on theme change | Keep until Phase 2 |
+
+### 4.2 Patterns and sections
+
+| Current | RAW equivalent | Files involved | Adaptation | Class | Cx | Risk | Strategy |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sticky header | `raw-navbar` (`position="sticky"`) | `portfolio-navigation.tsx` | Section spy and `scrollToHash` stay; `NavbarLink active` | K | M | spy/intent events | Rewrite markup, keep hooks |
+| Mobile drawer (hand-rolled) | `raw-navbar` mobile content (`raw-sheet`) | `portfolio-navigation.tsx:350-500` | Focus trap/scroll lock move to Base UI | K | M | e2e `[data-drawer-item]`, stagger CSS removed | Rewrite; update spec |
+| Language toggle | `raw-button` | navigation, `language-provider.tsx` | Keeps `#projects` hash on switch | C | L | SEO spec | Swap |
+| Theme toggle | `raw-button` (icon) | `theme-provider.tsx`, navigation, `meetings/layout.tsx` | Provider adapted (system preference, persistence, no flash); instant switch | C | M | flash/hydration | Keep and adapt (A6) |
+| Theme transition overlay | — | `theme-provider.tsx`, `globals.css` | — | X | L | none | Removed; new transition is Phase 2 |
+| Hero | `raw-heading` (`h1`), `raw-button` | `hero.tsx` | Typewriter needs non-string children → plain `h1` with the RAW heading class | K | M | SEO spec asserts hero `aria-label`s | Keep structure, restyle |
+| Hero photo | none | `hero.tsx:314-327`, `globals.css:605-611` | Keep monochrome treatment; per-theme opacity through tokens | N | L | none | Keep `<img>` + mask |
+| Projects list | `raw-accordion` | `projects-section.tsx` | Controlled value, auto-open on view, nav intent, `data-project-id`; triggers must keep `h3` | A | H | SEO `<h3>` count, auto-open logic | Keep state; contrast surface per theme (A14) |
+| Project media carousel | none (`raw-button` controls) | `projects-section.tsx:40-230` | — | N | L | none | Keep, restyle |
+| About | `raw-card`, `raw-badge` | `about-section.tsx` | Orbit stays bespoke | K | L | none | Restyle |
+| Tech orbit | none | `about-section.tsx`, `globals.css:498-532` | — | N | L | none | Keep |
+| Stack | `raw-card`, `raw-badge`, `shared-grid` | `stack-section.tsx` | — | K | L | none | Restyle |
+| Contact form + link cards | `raw-input`, `raw-textarea`, `raw-button`, `raw-card` | `contact-section.tsx` | `#contact form` and labels unchanged | K | M | leads e2e | Restyle only |
+| Footer | shared layout only | `footer-section.tsx` | — | K | L | none | Restyle |
+| Availability calendar | none (`raw-button` for nav) | `availability-calendar.tsx` | Keep `role="grid"`, arrow keys, `aria-pressed` | N | M | keyboard a11y | Restyle classes only |
+| Time slots | `raw-button` toggles | `meeting-slots.tsx` | Keep `aria-pressed`, `fieldset/legend` | K | L | e2e slot buttons | Restyle |
+| Meeting success / error | `raw-card`, `raw-button` | `meeting-success.tsx`, `meeting-error.tsx` | — | K | L | e2e headings | Restyle |
+| Booking action pages | `raw-card`, `raw-button`, `raw-textarea` | `booking-actions/*` | `h1` and labels unchanged | K | L | `meeting-actions` e2e | Restyle |
+| Services section | — | `services-section.tsx`, nav, hero, i18n, content | — | X | M | backend leftovers | Remove UI; backend intact; tech debt recorded |
+| Service request modal + 5 forms | — | `features/service-request/components/service-request-modal.tsx`, `service-form-{landing,ecommerce,custom,automation,audit}.tsx` | — | X | M | shared files still used by meeting | Remove exclusive UI only |
+| Community section (new) | `raw-heading`, `raw-card`, `shared-grid`, `next/image` | new `community-section.tsx`, i18n, content | `id="community"`; structure, i18n and base composition; real photos only | K | L | missing photos | Replace services in place |
+
+### 4.3 Reuse coverage
+
+Method: every visual unit that remains after the approved removals is one row; *covered* = its surface is built from
+RAW/shared items (D, C, K, A); *partial* = RAW supplies only its controls; *none* = fully bespoke. Removed units and
+the icon system are excluded.
+
+| Measure | Covered | Partial | None | Coverage |
+| --- | --- | --- | --- | --- |
+| Reusable primitives (13 retained) | 12 | 0 | 1 | **92%** |
+| All visual units (32 retained, theme toggle included) | 26 | 2 | 4 | **81%** (88% counting partials) |
+
+Without RAW counterpart: availability calendar, project carousel, warp-grid canvas, tech orbit, form label/error
+wrapper, hero photo.
+
+---
+
+## 5. RAW integration strategy
+
+### 5.1 Preparation
+
+1. The owner publishes the first versioned release of MiscellaneousUI (planned `v0.1.0`, separate session). Every
+   `add` uses the release actually certified, so the item and its transitive dependencies resolve to the same ref
+   (`installation.md:121`). Until it exists, only tasks that do not install RAW proceed; no alternative mechanism.
+2. `gh auth status` confirms read access to `nanonoir/miscellaneous-ui` on the machine that runs the install.
+3. Add `components.json` by hand (A2).
+
+### 5.2 Items to install (only what the matrix uses)
+
+```text
+raw-button raw-link-button raw-card raw-badge raw-input raw-textarea raw-select
+raw-dialog raw-accordion raw-heading raw-sonner raw-navbar
+shared-container shared-section shared-stack shared-grid shared-cluster
+```
+
+Prerequisites arrive automatically (`raw-base`, `raw-shape`, `raw-portal-scope`, `raw-overlay-decoration`,
+`raw-sheet`, `shared-shape`, `shared-interactions`, `shared-viewport-behavior`, `default-scope`). Not installed in
+Phase 1: `raw-catalog`, `shared-motion`, `raw-backdrop`, silhouette, highlight, tabs, tooltip, command, drawer, skeleton.
+
+```text
+pnpm dlx shadcn@4.21.1 add nanonoir/miscellaneous-ui/<item>#<tag> --dry-run
+pnpm dlx shadcn@4.21.1 add nanonoir/miscellaneous-ui/<item>#<tag>
+```
+
+One item per command; no `--overwrite`, `--yes` or `--all`. After each add: confirm the expected files exist and run
+`pnpm typecheck` (the CLI can exit 0 on an incomplete install, `installation.md:92`).
+
+### 5.3 Ownership and updates
+
+| Path | Owner | Rule |
+| --- | --- | --- |
+| `src/components/ui/raw/**`, `src/components/layout/**`, `src/lib/miscellaneous-ui/**` | registry | Created by the CLI; never edited |
+| Registry CSS blocks injected in `src/app/globals.css` | registry | Never edited; may be refreshed by later adds |
+| `src/app/theme.css` (imported after the registry CSS) | portfolio | All token, font, palette and theme overrides, unlayered |
+| `src/components/ui/{modal,pdf-modal,form-field,section-heading}.tsx`, feature files | portfolio | Compose RAW; free to edit |
+
+Update procedure: `add <item>#<new-tag> --diff` → review → add → `pnpm typecheck && pnpm build` → e2e gate. The
+installed release, the item list and this procedure are recorded in `README.md` ("Design system"). Accepted side
+effect: repeated adds append duplicate `@property --mui-interaction-*` blocks, which may be deleted
+(`installation.md:89`).
+
+### 5.4 Compatibility notes
+
+- After the upgrade (A12) the portfolio runs **newer** Next/React than the versions RAW was certified on
+  (16.3.8 / 19.2.8). Compatibility is verified at Checkpoint 1 (build, render, e2e).
+- React Compiler is not required by RAW source.
+- `raw-base` ships Archivo and Barlow Condensed (`@fontsource/*`). They stay installed but unused once the RAW font
+  parameters are overridden; removing them would mean editing registry-managed CSS.
+- Portfolio token names collide with shadcn aliases (`--background`, `--card`, `--primary`, `--border`). Inside the RAW
+  scope the `theme.css` overrides win. Portfolio-only tokens (`--surface`, `--body-foreground`, `--success*`,
+  `--warning*`, `--danger*`, `--scroll-header-offset`) move to `theme.css`.
+
+---
+
+## 6. Typography and theming
+
+### 6.1 Neue Montreal
+
+- **Files:** the original OTF files, no format conversion. Loaded subset: Regular 400, Italic 400, Semibold 600.
+- **Medium (500) is not in the package.** Resolution: the portfolio never requests weight 500 from Neue Montreal.
+  `font-medium` usages are mapped during the primitives milestone — interactive labels and emphasis (buttons, form
+  labels, calendar days, slot buttons, nav items) → **600**; running text → **400**. RAW's own 600-weight rules
+  already match an available weight.
+- **Location:** `src/assets/fonts/neue-montreal/` — git-ignored, outside `public/`. The local `public/fonts/` folder is
+  moved there (it is untracked; nothing changes in Git).
+- **Loading:** `src/app/fonts.ts` → `localFont({ src: [{ path, weight, style }, …], variable: "--font-neue-montreal",
+  display: "swap" })`. `next/font` emits hashed copies under `/_next/static/media`, which is the web embedding the
+  personal-portfolio terms allow.
+- **Provisioning (private Vercel Blob, verified 2026-12-07):**
+  - Team `nanonoir` is on the **Hobby** plan: Blob is free within 1 GB storage, 10,000 simple and 2,000 advanced
+    operations per month, and Hobby is never billed for overage. Three files (~0.6 MB) and one download per build are
+    far below those limits. No paid service is contracted.
+  - A **private** store is connected to the project for Production and Preview (and Development), which injects
+    `BLOB_READ_WRITE_TOKEN` as a server-side environment variable. It is never referenced from client code and has no
+    `NEXT_PUBLIC_` prefix.
+  - `scripts/fetch-fonts.mjs` runs first in the `build` and `dev` scripts (`pnpm fonts:fetch && next …`, explicit
+    rather than relying on pre-script hooks): for each entry in the committed `fonts.lock.json`
+    (file name + SHA-256) it uses the local file when its checksum matches; otherwise it downloads the file from the
+    private store with `@vercel/blob` `get(…, { access: "private" })`, verifies the checksum and writes it. A missing
+    token, a missing blob or a checksum mismatch stops the build with an explicit message. No fallback font.
+  - `@vercel/blob` is the only new package required (dev dependency, build script only).
+  - Storing the files in a private, access-controlled store is consistent with the foundry terms, which forbid
+    *public* upload or distribution (EULA §3.7).
+- **Licence evidence:** `docs/references/neue-montreal-license-evidence.md` records the terms relied on, their URLs
+  and the retrieval date. No font binaries or licence PDFs are committed.
+- **Transfer size:** check the compressed size of the three OTF files on the first preview deployment.
+
+### 6.2 IBM Plex Mono
+
+`IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-ibm-plex-mono" })` from
+`next/font/google`. Replaces Geist Mono. Geist, Newsreader and the `.editorial` utility are removed.
+
+### 6.3 Theme tokens (`src/app/theme.css`, unlayered)
+
+Approved palette (identity tokens, not to be altered):
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| Background / paper (`--mui-raw-paper`, `--background`) | `#F5F4EF` | `#202020` |
+| Foreground / ink (`--mui-raw-ink`, `--foreground`) | `#111111` | `#F5F4EF` |
+| Card (`--card`) | `#FFFFFF` | `#292929` |
+| Muted (`--muted`) | `#E8E7E2` | `#303030` |
+| Muted foreground (`--muted-foreground`) | `#626262` | `#B0B0B0` |
+| Border (`--border`) | `#D4D3CE` | `#484848` |
+| Accent (`--mui-raw-accent`, `--primary`, `--accent`) | `#FACC15` | `#FACC15` |
+| Accent foreground (`--primary-foreground`, `--accent-foreground`) | `#111111` | `#111111` |
+
+Secondary tokens completed by the portfolio (starting values; may be adjusted in Foundation for AA, without touching
+the identity tokens above):
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--popover` / `--popover-foreground` | `#FFFFFF` / ink | `#292929` / ink | Dialogs, selects, sheets, toasts |
+| `--secondary` / `--secondary-foreground` | `#E8E7E2` / ink | `#303030` / ink | Secondary buttons, hover fills |
+| `--input` | `#8A8985` | `#7A7A7A` | Control outlines (≥ 3:1 against the surface) |
+| `--ring` | `#111111` | `#F5F4EF` | Focus rings (ink of the active theme) |
+| `--destructive` / `--destructive-foreground` | `#B3261E` / `#FFFFFF` | `#F2857B` / `#111111` | Errors, destructive actions |
+| `--success*`, `--warning*`, `--danger*` | re-derived per theme | re-derived per theme | Status messages (existing semantics) |
+| `--overlay-scrim` | `rgb(17 17 17 / 45%)` | `rgb(0 0 0 / 60%)` | Dialog/sheet backdrop |
+| `--surface-contrast` / `--surface-contrast-foreground` | `#111111` / `#F5F4EF` | `#141414` / `#F5F4EF` | Projects section hierarchy (A14) |
+| `color-scheme` | `light` | `dark` | Native controls, scrollbars |
+
+Rules:
+
+- Selectors: `:root [data-style="raw"] { … }` and `:root.dark [data-style="raw"] { … }`. Both are consumer-owned and
+  unlayered, so they win over the registry's `@layer base` defaults, including `color-scheme: light`.
+- Fonts: `--mui-raw-font-body` and `--mui-raw-font-display` → `var(--font-neue-montreal)`; `--font-mono` →
+  `var(--font-ibm-plex-mono)`.
+- The accent on light paper is about 1.3:1, so on light surfaces it is a **fill** with `#111111` foreground, never
+  text or the only border. On dark surfaces it is about 11:1 and may also be used for text and borders.
+- RAW literals reviewed in Foundation and overridden from `theme.css` with consumer selectors when needed:
+  destructive button text `#fffaf1` (`registry/raw/styles/interactions.css:104`), overlay backdrop
+  `rgb(36 31 26 / 35%)` (`overlays.css:3`), highlight/skeleton fallbacks (not installed).
+- `@theme inline` keeps `--font-sans`, `--font-mono` and the semantic colours so Tailwind utilities
+  (`text-foreground`, `bg-card`, `border-border`) keep working in both themes. Existing `dark:` utilities are replaced
+  by semantic tokens wherever possible; the few that remain (image inversion for icon fallbacks) stay as `dark:`.
+
+### 6.4 Theme behaviour
+
+| Aspect | Implementation |
+| --- | --- |
+| Initial theme | Inline `<head>` script: stored explicit choice (`nn-theme` = `light`/`dark`) if present, otherwise `matchMedia("(prefers-color-scheme: dark)")`; sets/removes `dark` on `<html>` before first paint |
+| Hydration | `<html suppressHydrationWarning>`; the provider reads the theme with `useSyncExternalStore` and renders theme-dependent labels only from the client snapshot |
+| Toggle | Light ↔ dark only; writes the explicit choice |
+| System changes | Followed live while no explicit choice is stored (`matchMedia` change listener) |
+| Transition | Instant in Phase 1; overlay and `toggleThemeAt` animation removed |
+| Shells | Same script, provider and scope in `PortfolioDocument` and `meetings/layout.tsx` |
+| Portals | Scope and `dark` class live on `<html>`/`<body>`, so Base UI portals inherit the theme |
+| Bespoke widgets | Warp-grid canvas reads its colours from computed tokens and redraws on theme change; calendar, slots, carousel, orbit use semantic tokens |
+| Photographs | Hero photo keeps its monochrome treatment with per-theme opacity only; community and project media keep natural colours in both themes |
+
+### 6.5 Projects section
+
+Follows the global theme (A14). Phase 1 gives it a differentiated surface with `--surface-contrast*` and checks
+contrast in both themes. No fixed dark scope.
+
+### 6.6 Hooks left for Phase 2
+
+- **Projects backdrop:** the section container has no background image, filter, transform or clipping, so a static
+  fine-grain texture can be added behind the content without new dependencies (CSS/inline SVG noise or a small static
+  asset). `raw-backdrop` can be evaluated then; it is not installed in Phase 1.
+- **Theme transition:** the provider exposes one place where a transition can be added.
+- Stable section ids and `data-*` hooks; `shared-motion` not installed but compatible; community photos rendered
+  through `next/image` in a plain grid.
+
+---
+
+## 7. Files to create, modify and delete
+
+**Create**
+
+- `components.json`, `src/app/theme.css`, `scripts/fetch-fonts.mjs`, `fonts.lock.json`
+- `src/components/providers/theme-script.tsx` (no-flash inline script)
+- `src/components/ui/raw/**`, `src/components/layout/**`, `src/lib/miscellaneous-ui/**` (CLI output, registry-managed)
+- `src/features/portfolio/sections/community-section.tsx`
+- `tests/e2e/accessibility.spec.ts`, `tests/e2e/theme.spec.ts`
+- `docs/references/neue-montreal-license-evidence.md`, `docs/exec-plans/tech-debt-tracker.md`
+- `public/community/*` (owner-supplied photos only)
+
+**Modify**
+
+- `package.json`, `pnpm-lock.yaml`, `.gitignore`, `README.md`
+- `src/app/globals.css`, `src/app/fonts.ts`, `src/components/portfolio-document.tsx`, `src/app/meetings/layout.tsx`,
+  `src/components/portfolio-page.tsx`, `src/components/providers/theme-provider.tsx`
+- `src/components/ui/{modal,pdf-modal,form-field,form-controls,section-heading,handwritten-icon,index}.ts(x)`,
+  `src/components/ui/interactive-warp-grid/*` (colours from tokens only)
+- `src/features/portfolio/navigation/portfolio-navigation.tsx`
+- `src/features/portfolio/sections/{hero,projects-section,about-section,stack-section,contact-section,footer-section}.tsx`
+- `src/features/meeting/components/**` (markup and classes only)
+- `src/lib/i18n.ts`, `src/data/content.ts` (copy and static content only)
+- `tests/e2e/{frontend-foundation,public-leads,meeting-request,meeting-backend-real}.spec.ts` (see section 10)
+
+**Delete**
+
+- `src/components/ui/{button,icon-button,chip,card-surface,section-shell,toast,accordion,informational-modal}.tsx`
+- `src/features/portfolio/sections/services-section.tsx`
+- `src/features/service-request/components/{service-request-modal,service-form-landing,service-form-ecommerce,service-form-custom,service-form-automation,service-form-audit}.tsx`
+- Services copy and data used only by that UI (`i18n.ts` services block, `content.ts` `services` array) — only after
+  confirming no retained module imports them
+- Obsolete CSS in `globals.css`: old `:root`/`.dark` token blocks, `.button-*`, `.drawer-*`, `.theme-transition-*`,
+  `.service-card`, `.service-outcome`, `.editorial`, `.glass` if unused
+- `public/fonts/` (working tree only; moved, never committed)
+
+**Protected paths (business logic — existing files must not change)**
+
+- `src/app/api/**`, `src/proxy.ts`, Firebase files, SEO files (`src/lib/seo.ts`, `sitemap.ts`, `robots.ts`,
+  `opengraph-image.tsx`, `components/seo/json-ld.tsx`)
+- Every **existing** file under `src/lib/**`, except copy edits in `src/lib/i18n.ts`
+- `src/features/**/lib/**`, `src/features/**/hooks/**`, `use-contact-form.ts`, `contact-schema.ts`, and the logic in
+  `service-form-fields.tsx`
+- The services backend stays intact: `/api/leads` service lead types, schemas, email templates, meeting
+  `origin: "service"` path. Pieces left without a UI consumer are recorded in `docs/exec-plans/tech-debt-tracker.md`.
+
+`src/lib/miscellaneous-ui/**` is a **new, registry-managed directory** created by the CLI. Adding it is allowed and
+expected; it contains UI support code only and does not touch any existing `src/lib` module.
+
+---
+
+## 8. Milestones and delivery flow
+
+Single branch `feat/raw-visual-migration`; sequential increments; one commit per increment (more only where an
+increment has a natural split); each commit leaves the build green. Pushes produce Vercel previews.
+
+| # | Increment | Content | Exit check |
+| --- | --- | --- | --- |
+| 1 | Preconditions and configuration | ExecPlan committed; Vercel project verified; private Blob store created and connected; fonts moved out of `public/`, uploaded, `fonts.lock.json`, `fetch-fonts.mjs`; licence evidence; `.gitignore` | Script passes locally with and without local files; no font binary tracked |
+| 2 | Framework upgrade | Latest stable `next`, `react`, `react-dom`; aligned `eslint-config-next`, `@types/react`, `@types/react-dom`; upgrade notes reviewed | `lint`, `typecheck`, `typecheck:prod`, `test:unit`, `build`, full smoke e2e |
+| 3 | Foundation | `components.json`; RAW base + layout + one probe component per overlay family (button, dialog, select, sonner); fonts wired; `theme.css` with both palettes; ThemeProvider behaviour + no-flash script; scope on both shells; `shape="irregular"`, `interaction="expressive"` | Build + current e2e; `theme.spec.ts`; RAW verified on the upgraded frameworks; dark theme proven on probe components without registry edits. **CHECKPOINT 1 — stop for owner review** |
+| 4 | Primitives | Button/ActionLink, Badge, Card, Input, Textarea, Select, FormField, Section, Heading; `font-medium` mapping | `typecheck`, `lint`; `public-leads` (contact) + `meeting-request` e2e |
+| 5 | Overlays | `Modal` adapter on `raw-dialog`, `PdfModal`, Sonner | `meeting-request`, `meeting-actions`, `public-leads` e2e; manual dialog script (10.4) in both themes |
+| 6 | Navigation | `raw-navbar` + mobile sheet; language and theme selectors | `seo-foundation`, `theme` e2e; manual 390px pass |
+| 7 | Sections | Hero, about, stack, contact, footer; projects accordion with contrast surface; meeting UI and action pages; bespoke widgets themed | Smoke e2e; contrast in both themes. **CHECKPOINT 2 — stop for owner review** |
+| 8 | Services out, community in | Remove services section and its exclusive UI; community section (`id="community"`), i18n, nav; tech-debt record | `seo-foundation` e2e; both locales render |
+| 9 | Cleanup | Delete old primitives, obsolete CSS, unused fonts; rewrite `frontend-foundation`; `accessibility.spec.ts`; README "Design system" | No references to deleted modules/classes; `typecheck:prod` |
+| 10 | Final validation | Full suite, production build verify, preview check, independent review, diff review | Section 11 fully checked. **CHECKPOINT 3 — stop for owner review before PR/merge** |
+
+If the RAW release is not yet published, increments 1 and 2 and the RAW-independent parts of 3 (fonts, ThemeProvider
+behaviour, no-flash script) proceed; the RAW install waits.
+
+---
+
+## 9. Task dependencies
+
+```text
+1 ─► 2 ─► 3 ─[CP1]─► 4 ─► 5 ─► 6 ─► 7 ─[CP2]─► 8 ─► 9 ─► 10 ─[CP3]─► PR
+          ▲
+          └── RAW release (v0.1.0) required for the install part of 3
+```
+
+- Strictly sequential, single implementer. Explorations and independent reviews are delegated only where they add
+  value (review at increments 5 and 10).
+- 4 precedes everything visual: later increments compose Button/Card/Heading.
+- 8 depends on 6 (nav items) and 7 (hero CTA). 9 depends on final selectors from 7/8.
+- A Vercel preview needs increment 1 complete (Blob store connected to Preview).
+
+---
+
+## 10. Testing strategy (proportional to risk)
+
+### 10.1 Tests that must be preserved
+
+They protect behaviour that stays. They must keep passing; a failure is a regression to fix in product code, and
+their functional assertions are not weakened.
+
+| Test | Allowed change |
+| --- | --- |
+| `tests/e2e/meeting-request.spec.ts` | Only the interaction with the "Call reason" field (native select → RAW Select) |
+| `tests/e2e/meeting-actions.spec.ts` | None |
+| `tests/e2e/seo-foundation.spec.ts` | None |
+| `tests/e2e/public-leads.spec.ts` — contact message cases | Only the toast locator if Sonner exposes a different role |
+| `tests/e2e/meeting-backend-real.spec.ts` — contact and meeting parts | None |
+| `tests/unit/**`, `tests/service/**`, `tests/api/**`, `tests/integration/**` | None (backend untouched), including service-lead API and email-template tests |
+
+### 10.2 Tests covering approved removals or replaced implementation
+
+| Test | Action | Reason |
+| --- | --- | --- |
+| `frontend-foundation.spec.ts` — "desktop Services nav…" (`344-365`) | Delete | Services section removal approved |
+| `public-leads.spec.ts` — service request cases (`19-38`, service half of `44-64`) | Delete | Service-request UI removed |
+| `meeting-backend-real.spec.ts` — service portion (`73-81`) | Delete | Same |
+| `tests/unit/forms/service-form-fields.test.ts` | Keep | Module retained (meeting forms use it) |
+| `frontend-foundation.spec.ts` — `.editorial` font, `.button-*` transforms, `.section-heading-rhythm`, `[data-drawer-item]`, token contrast, theme toggle via body colour | Rewrite against new invariants (10.3) | They assert implementation details that are intentionally replaced |
+
+### 10.3 New or rewritten assertions
+
+- `frontend-foundation`: no horizontal overflow at 1440×900, 390×844 and 200% root font size; computed `font-family`
+  includes Neue Montreal on body and IBM Plex Mono on mono text; `--mui-raw-accent` resolves to `#facc15`; scope
+  attributes `irregular`/`expressive` present; under `prefers-reduced-motion: reduce` RAW decorative animation is off;
+  mobile menu opens, traps focus and closes with Escape.
+- `theme.spec.ts` (focused, not a duplicate suite):
+  1. system dark → first paint is dark, no light frame (class present before hydration);
+  2. system light → light;
+  3. toggle persists across reload and overrides the system;
+  4. without an explicit choice, an emulated system change switches the theme;
+  5. no hydration warnings in the console in either theme;
+  6. an open dialog, the "Call reason" select popup and a toast take the active theme's surface colours;
+  7. a booking action page follows the theme.
+- `accessibility.spec.ts` with `@axe-core/playwright`: the five approved scans — home `es`, home `en`, meeting dialog
+  open, mobile menu open, one booking action page — run in **both themes** (10 scans). Fails on `serious`/`critical`
+  violations, which include colour contrast of text and controls.
+- Community section: heading present in both locales and reachable from navigation.
+
+### 10.4 Manual validation
+
+Desktop and 390px, both themes, keyboard only where applicable:
+
+1. Contact → meeting dialog → date/time dialog (nested): Tab cycles inside the top dialog only.
+2. Escape closes the innermost dialog first; a second Escape closes the outer one.
+3. Focus returns to the element that opened each dialog.
+4. Page scroll is locked while a dialog is open and restored after; long dialog content scrolls inside on mobile.
+5. PDF viewer dialog and mobile navigation sheet: open, close, focus restored.
+6. Focus rings visible on every control type in both themes; hover/pressed/disabled states legible.
+7. Icons, hero photo, community and project media legible in both themes; canvas and orbit follow the theme.
+8. With reduced motion enabled, expressive interactions do not animate.
+
+### 10.5 When validations run
+
+- Per increment on the branch: `pnpm typecheck`, `pnpm lint`, and the focused specs in section 8.
+- Increment 10 only: `pnpm test:ci`, `pnpm test:e2e`, `pnpm test:e2e:foundation`, `pnpm typecheck:prod`, `pnpm build`.
+- Not added: visual-regression baselines, jsdom component tests, a per-theme copy of the functional suite.
+
+---
+
+## 11. Acceptance criteria
+
+1. `rg "components/ui/(button|chip|card-surface|section-shell|toast|accordion|informational-modal|icon-button)"` and
+   `rg "button-(primary|outlined|ghost)|drawer-item|service-card|theme-transition"` return nothing in `src/`.
+2. Every row classified D/C/K/A in section 4 renders through `@/components/ui/raw/*` or `@/components/layout/*`.
+3. `shadcn add <item>#<tag> --diff` reports no changes for registry-managed files.
+4. Scope attributes are `data-style="raw" data-shape="irregular" data-interaction="expressive"` on both shells.
+5. Body text computes to Neue Montreal and mono text to IBM Plex Mono; no request to Geist or Newsreader; no element
+   requests weight 500 from Neue Montreal.
+6. `git ls-files` contains no font binaries; `public/fonts` does not exist; `src/assets/fonts/` is ignored.
+7. A clean clone with `BLOB_READ_WRITE_TOKEN` builds; without it (and without local files) the build fails with the
+   documented message; the token never appears in client bundles.
+8. Light and dark themes match the approved palette; new visitors get the system theme; the explicit choice
+   persists; system changes are followed when there is no explicit choice; no flash and no hydration warnings.
+9. Dialogs, selects, sheets, toasts, bespoke widgets, icons and booking action pages follow the active theme.
+10. The projects section follows the active theme with a differentiated, AA-compliant surface.
+11. No services section, nav item, hero CTA or exclusive UI remains; the community section (`id="community"`) exists
+    in `es` and `en` with the approved title and recognition; no placeholder content is published as final.
+12. Contact form, meeting booking, booking action pages, PDF viewers, WhatsApp links, language and theme selectors
+    behave as before (preserved e2e + manual script 10.4).
+13. `git diff main -- src/app/api src/proxy.ts` is empty, and
+    `git diff main --stat -- src/lib ':!src/lib/miscellaneous-ui'` shows only `src/lib/i18n.ts`.
+14. No horizontal overflow at 390, 768 and 1440 px and at 200% zoom; every interactive element is keyboard reachable
+    with a visible focus indicator; reduced motion is respected at full interaction intensity.
+15. `accessibility.spec.ts` reports no `serious` or `critical` violations in either theme.
+16. `pnpm lint`, `pnpm typecheck`, `pnpm typecheck:prod`, `pnpm test:ci`, `pnpm test:e2e`, `pnpm test:e2e:foundation`
+    and `pnpm build` pass; the Vercel preview builds and renders with Neue Montreal.
+
+---
+
+## 12. Risks, blockers and mitigations
+
+| # | Risk / blocker | Severity | Mitigation |
+| --- | --- | --- | --- |
+| R1 | RAW release `v0.1.0` not yet published | Blocker for the RAW install | Proceed with RAW-independent work; no alternative mechanism |
+| R2 | RAW is designed and certified light-only; dark is portfolio-owned | High | Proven at Checkpoint 1 on one component per overlay family before extending; literals overridden from `theme.css`; if an incompatibility needs a registry edit, stop and present alternatives |
+| R3 | RAW literals not driven by tokens (destructive text, overlay scrim, decoration strokes) | Medium | Review in Foundation; consumer selectors in `theme.css` |
+| R4 | Flash of wrong theme or hydration mismatch | Medium | Inline head script, `suppressHydrationWarning`, `useSyncExternalStore`; `theme.spec.ts` |
+| R5 | Expressive interaction at full intensity vs. accessibility and e2e stability | Medium | Reduced-motion check (automated + manual); e2e uses role-based locators |
+| R6 | Font licence relies on the foundry's public personal-use terms; no licence file ships with the download; package is v2.700 | Medium | Dated evidence document; files private and never committed |
+| R7 | No Medium (500) weight | Low | Explicit mapping to 400/600 (6.1) |
+| R8 | Blob limits or token misuse | Low | Hobby plan cannot be billed; one read per build; token server-side only |
+| R9 | Dialog engine changes (custom stack → Base UI) | High | `Modal` adapter keeps the API; preserved e2e; manual script |
+| R10 | `Heading` accepts only `h1`/`h2` and string children | Medium | Use for section titles; hero typewriter and `h3` titles use plain elements with the RAW heading class |
+| R11 | Upgraded Next/React are newer than RAW's certified versions | Medium | Upgrade validated on its own commit; RAW verified at Checkpoint 1 |
+| R12 | Local Node is 26 while the Vercel project builds on Node 24.x | Low | Preview build is the authority; no Node-version change (out of scope) |
+| R13 | Registry CSS injected into a dense `globals.css`; token name collisions | Medium | `--dry-run` first; portfolio tokens in `theme.css` |
+| R14 | CLI may exit 0 on an incomplete install | Medium | One item per command; file-existence + typecheck after each |
+| R15 | Services backend left without UI consumers | Low | Untouched; recorded as tech debt |
+| R16 | Community photos not supplied | Low | Structure ready; section renders text-only until real photos exist; nothing invented |
+| R17 | Single branch → large final PR | Medium | Commit per increment, three checkpoints, independent review at 5 and 10 |
+| R18 | Windows + long-running installs have frozen agent sessions before (`miscellaneous-ui/AGENTS.md:51-58`) | Low | One step per command with explicit timeouts |
+
+---
+
+## 13. Rollback strategy
+
+- **Before merge:** nothing reaches `main`. An increment is undone with `git revert <commit>` on the branch (history
+  is never rewritten). The framework upgrade is its own commit and can be reverted alone.
+- **After merge:** merge with a merge commit (not squash) so increment commits stay addressable; roll back everything
+  with `git revert -m 1 <merge>`, or one increment by reverting its commit.
+- **Production:** promote the previous Vercel deployment (instant rollback), then revert in Git.
+- **Fonts:** a failed font fetch fails the build, so a broken deployment is never promoted. The Blob store and its
+  environment variable can stay; they are inert without the script.
+- **Data:** no schema, Firestore, API or environment-contract changes; the only new variable is
+  `BLOB_READ_WRITE_TOKEN`.
+
+---
+
+## 14. Decisions
+
+All decisions are closed. Phase 1 implementation is authorised (2026-12-07); merging to `main` requires final approval.
+
+| Topic | Resolution |
+| --- | --- |
+| Visual system | RAW as main system; shape `irregular`; interaction `expressive` (most intense preset); current iconography kept; Lucide only where RAW has no slot; registry files never edited |
+| Global theme | Light and dark kept; system preference for new visitors; explicit choice persisted; instant switch in Phase 1; approved palette (6.3) |
+| Dark support | Portfolio-owned through `theme.css` and supported override points; validated in Foundation; no official dark in MiscellaneousUI |
+| Projects | Follows the active theme with a differentiated surface; grain backdrop and art direction in Phase 2, no new dependencies |
+| Typography | Neue Montreal (original OTF, no conversion) + IBM Plex Mono; Geist and Newsreader removed; Medium resolved with 400/600 |
+| Font hosting | Private Vercel Blob (Hobby, no cost) + checksum-verified fetch at build; evidence of terms kept in the repo as text |
+| Vercel | Team `nanonoir`, project `nahuelnoir` (`noirnahuel.com`); storage and env configuration authorised; no paid services, domains or security changes |
+| Distribution | shadcn CLI from GitHub pinned to the certified release (planned `v0.1.0`); hand-written `components.json`; no `init` |
+| Frameworks | Latest stable Next/React/React DOM in an independent commit on the migration branch, before RAW |
+| Components | RAW Select for call reason; `Modal`, `FormField`, `SectionHeading` adapters; bespoke widgets, hero canvas, orbit and hero photo kept |
+| Services | Section and exclusive UI removed; backend, endpoints, contracts and templates intact; leftovers recorded as tech debt |
+| Community | Replaces services in place; `id="community"`; nav "Comunidad"/"Community"; titles and recognition as approved; real photos only |
+| Testing | Existing e2e reused; `@axe-core/playwright` with five scans × two themes; focused `theme.spec.ts`; manual dialog/keyboard/reduced-motion checks |
+| Delivery | Single branch `feat/raw-visual-migration`, ten sequential increments, three checkpoints, one PR |
+
+---
+
+## Progress & Notes
+
+- 2026-12-07 — Audit completed and plan drafted.
+- 2026-12-07 — Round 2 decisions incorporated; fonts re-inspected; Vercel Git integration verified.
+- 2026-12-07 — Final decisions incorporated and Phase 1 authorised. Verified: Vercel project `nahuelnoir` (team
+  `nanonoir`, Hobby plan) is linked to `nanonoir/noir-portfolio`, production branch `main`, Next.js preset with default
+  build/install commands, Node.js 24.x; environment variables are scoped to Production and Preview; no Blob store
+  existed. RAW's most intense interaction preset is `expressive`. `nanonoir/miscellaneous-ui` has no `v0.1.0` tag yet.
+- 2026-12-07 — **Increment 1 (preconditions and configuration) done.** Branch `feat/raw-visual-migration` created from
+  `main` @ `7525026`. Font files moved to the git-ignored `src/assets/fonts/neue-montreal/`; `public/fonts/` removed.
+  Private Blob store `noir-portfolio-fonts` (region `iad1`) created and connected to the project for Production,
+  Preview and Development; the three files in use uploaded under `neue-montreal/`. Added `@vercel/blob` (dev),
+  `scripts/fetch-fonts.mjs`, `scripts/upload-fonts.mjs`, `fonts.lock.json`, the `fonts:fetch` script and the licence
+  evidence document.
+  - Deviation: the fetch runs inside the `build` and `dev` scripts instead of `prebuild`/`predev` hooks, so it does
+    not depend on the package manager's pre-script setting.
+  - Found, not changed (outside scope): `pnpm-workspace.yaml` leaves `@firebase/util` and `protobufjs` undecided in
+    `allowBuilds`, so local pnpm 12 ends `pnpm install` with `ERR_PNPM_IGNORED_BUILDS` (packages are still installed).
+    This predates the migration. To watch on the first preview build.
+  - The Vercel CLI created `.vercel/` and `.env.local` locally; both are git-ignored.
+
+## Validation
+
+- Increment 1, `scripts/fetch-fonts.mjs` (2026-12-07): local files matching the lock → verified, exit 0; files absent
+  and no token → explicit error, exit 1; files absent with token → 3 downloaded, byte-identical to the originals;
+  corrupted local file → replaced from the store. `git ls-files` lists no `.otf`/`.ttf`/`.woff`/`.woff2`.
+
+## Final Outcome
+
+Pending.

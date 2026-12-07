@@ -62,6 +62,10 @@ firebase-debug.log
 firestore-debug.log
 ui-debug.log
 
+# Proprietary font files (provisioned by scripts/fetch-fonts.mjs, never committed)
+/src/assets/fonts/
+/public/fonts/
+
 # Playwright output
 test-results/
 playwright-report/

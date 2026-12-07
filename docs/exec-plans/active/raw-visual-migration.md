@@ -708,6 +708,37 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   - Intermediate state, expected until increments 4–7: the old portfolio primitives now read the new tokens, so
     `bg-primary` elements are accent yellow. Seen and left for the sections increment: the hero photo shows a light
     vignette in the dark theme.
+- 2026-12-07 — **Checkpoint 1 approved by the owner.** Decisions closed with the approval:
+  - RAW keeps its ink outlines and hard shadows; portfolio dividers keep the approved soft border. In the dark theme
+    RAW's hard shadows stay light. The `theme.css` outline rule is therefore final.
+  - Palettes, fonts, theming behaviour and `theme.css` as the single override point are confirmed as implemented.
+  - The release-age exception for Next.js 16.5.1 is approved: exact versions only, documented, and removed once the
+    packages pass the policy window. Dependency security policies are not disabled globally.
+  - Hero: keep the monochrome photo and fix its vignette per theme (light halo in dark); keep the canvas; **remove
+    the hero CTA that points to services without replacing it**; other CTAs stay.
+  - Community: the recognition uses a yellow highlight, preferring RAW Highlight if it fits (`raw-highlight` is
+    added to the install list for increment 8 if used); hackathon positions are not mentioned; photos come only
+    from real material in the repository, including the local `public/retrato-devlights.png` after inspection.
+  - Unit tests: investigate the `server-only` failure, validate first on an environment equivalent to production,
+    fix the harness if needed without touching business logic or disabling tests, and document cause, fix and
+    versions. Must be green before the final PR; does not block the visual increments.
+  - Cross-browser: Chromium stays the automated engine; manual smoke tests in Firefox and WebKit with the
+    environments available; limitations recorded.
+  - Cleanup scope is the migration only (replaced primitives, obsolete styles/tokens, unused dependencies, services
+    UI, duplicate `@property` blocks, `/raw-probe`), plus a check that registry-managed files match the release.
+  - CodeGraph and dependencies outside the migration are not updated.
+  - Checkpoint 2 after increment 7; Checkpoint 3 after increments 8–10. No merge to `main` without explicit approval.
+- 2026-12-07 — **Unit-test harness fixed (`server-only`).**
+  - Root cause: `tests/setup.ts` and most suites import server modules that start with `import "server-only"`. That
+    package throws from its default entry and is a no-op only under the `react-server` export condition, which
+    Next.js sets and Vitest does not. Nothing in the harness ever neutralised the guard (checked back to `fc5d2b9`,
+    where the tests were added, with the same `vitest@4.1.10` / `vite@8.1.5`).
+  - Not an environment issue: the failure is identical on Node 24.23.0 (production-equivalent) and Node 26.13.1,
+    with the untouched `main` lockfile.
+  - Fix, harness only: `vitest.config.ts` aliases `server-only` to the package's own `empty.js`. No business logic
+    changed, no test disabled or removed. A blanket `react-server` resolve condition was not used because it would
+    also change how React itself resolves in tests.
+  - Remaining pre-PR item: `test:integration` needs the Firestore emulator and is run in the final validation.
 
 ## Validation
 
@@ -731,6 +762,9 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   Vercel Preview for commit `f7b487a` built and is Ready: pnpm 10.28 installed cleanly, `fetch-fonts` reported
   "3 font file(s) verified (3 downloaded)" from the private store, Next.js 16.5.1 build passed.
   Not validated: `pnpm test:unit` (pre-existing failure, see Progress).
+- Unit-test harness (2026-12-07), pnpm 12.21, `vitest@4.1.10`: `tests/unit` 24 files / 59 tests pass on Node 26.13.1
+  and on Node 24.23.0; `tests/service` 4 files / 27 tests pass; `tests/api` 7 files / 36 tests pass (Node 26.13.1).
+  `test:integration` (Firestore emulator) not run yet.
 
 ## Final Outcome
 

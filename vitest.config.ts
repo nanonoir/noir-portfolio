@@ -10,6 +10,10 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(rootDirectory, "src"),
+      // `server-only` throws unless it is resolved with the `react-server`
+      // condition, which only Next.js sets. Tests run server modules directly,
+      // so they resolve the guard to the package's own no-op entry.
+      "server-only": path.resolve(rootDirectory, "node_modules/server-only/empty.js"),
     },
   },
   test: {

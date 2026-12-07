@@ -654,12 +654,26 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
     `allowBuilds`, so local pnpm 12 ends `pnpm install` with `ERR_PNPM_IGNORED_BUILDS` (packages are still installed).
     This predates the migration. To watch on the first preview build.
   - The Vercel CLI created `.vercel/` and `.env.local` locally; both are git-ignored.
+- 2026-12-07 — **Increment 2 (framework upgrade) done.** `next` 16.2.9 → 16.5.1, `react`/`react-dom` 19.2.4 → 19.3.1,
+  `eslint-config-next` 16.2.9 → 16.5.1, `@types/react` ^19.3.3, `@types/react-dom` ^19.3.0 (npm `latest`, no
+  prereleases). Upgrade notes reviewed: the only 16.5 removal is `experimental.lockDistDir`, which `next.config.ts`
+  does not use; no source change was needed.
+  - Found, not changed (outside scope): `pnpm test:unit` fails in this local environment (Node 26.13.1, pnpm 12.21)
+    because `tests/setup.ts` imports modules guarded by `server-only`, which throws outside the `react-server`
+    condition. The same failure reproduces on untouched `main` @ `7525026` in a clean worktree, so it predates the
+    upgrade. Recorded for the tech-debt tracker; needs the owner's usual test environment or a separate fix.
+  - `.env.test` was created locally from `.env.test.example` (git-ignored) as the test setup requires.
+- 2026-12-07 — `nanonoir/miscellaneous-ui` now has tag `v0.1.0` (`db80e8e`). No GitHub Release object exists for it
+  yet; the shadcn CLI pins by git ref, so the tag is sufficient for installation.
 
 ## Validation
 
 - Increment 1, `scripts/fetch-fonts.mjs` (2026-12-07): local files matching the lock → verified, exit 0; files absent
   and no token → explicit error, exit 1; files absent with token → 3 downloaded, byte-identical to the originals;
   corrupted local file → replaced from the store. `git ls-files` lists no `.otf`/`.ttf`/`.woff`/`.woff2`.
+- Increment 2, framework upgrade (2026-12-07): `pnpm lint` pass; `pnpm typecheck` pass; `pnpm typecheck:prod` pass;
+  `pnpm build` pass (all 23 routes generated); `pnpm test:e2e:foundation` 14/14 pass against the production build.
+  `pnpm test:unit` not validated: 24 suites fail at import, identically on `main` before the upgrade (see Progress).
 
 ## Final Outcome
 

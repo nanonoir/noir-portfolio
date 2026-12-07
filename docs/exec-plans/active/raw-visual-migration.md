@@ -728,7 +728,9 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   portals with the active theme; Escape closes the dialog and focus returns to its trigger; no console errors or
   warnings; under `prefers-reduced-motion: reduce` a hovered RAW button has no running animation or transform (two
   running without it).
-  Not validated yet: `pnpm test:unit` (pre-existing failure, see Progress); Vercel preview build.
+  Vercel Preview for commit `f7b487a` built and is Ready: pnpm 10.28 installed cleanly, `fetch-fonts` reported
+  "3 font file(s) verified (3 downloaded)" from the private store, Next.js 16.5.1 build passed.
+  Not validated: `pnpm test:unit` (pre-existing failure, see Progress).
 
 ## Final Outcome
 

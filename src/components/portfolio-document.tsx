@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { fontVariables } from "@/app/fonts";
 import { LanguageProvider } from "@/components/providers/language-provider";
 import { PersonWebSiteJsonLd } from "@/components/seo/json-ld";
+import { PortfolioToaster } from "@/components/portfolio-toaster";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ThemeScript } from "@/components/providers/theme-script";
 import type { Language } from "@/lib/i18n";
@@ -19,6 +20,7 @@ export function PortfolioDocument({ children, language }: PortfolioDocumentProps
         <ThemeScript />
         <ThemeProvider>
           <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
+          <PortfolioToaster />
           <PersonWebSiteJsonLd />
         </ThemeProvider>
       </body>

@@ -158,10 +158,29 @@ html {
 }
 
 /*
- * The portfolio modal (still the pre-Dialog adapter) is z-50 and clips overflow.
- * RAW select popups portal to the body at the same z-index, so they would paint
- * underneath that dialog. Remove this once the modal is a RAW dialog.
+ * Portfolio dialog sizes. RAW fixes `.mui-raw-dialog` at 32rem; these widths
+ * match the previous md / lg / xl scale and stay inside the viewport.
+ * The popup is the height cap. The overlay body stops scrolling so the
+ * header and footer stay put and only `.modal-scroll-area` scrolls.
  */
-:root [data-style="raw"] .mui-raw-positioner {
-  z-index: 70;
+:root [data-style="raw"] .portfolio-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(42rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+}
+
+:root [data-style="raw"] .portfolio-dialog[data-size="lg"] {
+  width: min(48rem, calc(100vw - 2rem));
+}
+
+:root [data-style="raw"] .portfolio-dialog[data-size="xl"] {
+  width: min(64rem, calc(100vw - 2rem));
+}
+
+:root [data-style="raw"] .portfolio-dialog > .mui-raw-overlay-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
 }

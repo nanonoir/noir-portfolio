@@ -18,7 +18,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/raw/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/raw/select";
-import { Toaster } from "@/components/ui/raw/sonner";
 
 const reasons = [
   { value: "project", label: "Project" },
@@ -95,7 +94,6 @@ export function RawProbe() {
           </Stack>
         </Container>
       </Section>
-      <Toaster />
     </main>
   );
 }

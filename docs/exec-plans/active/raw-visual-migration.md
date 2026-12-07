@@ -757,6 +757,19 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
     in increment 5** when the modal becomes a RAW dialog.
   - The old primitives still exist for the services UI and the sections not migrated yet; they go in cleanup.
   - Open for increment 5: Escape with the call-reason popup open can close the whole legacy modal.
+- 2026-12-07 — **Increment 5 (Overlays) done.**
+  - `Modal` is a thin adapter over RAW Dialog with unchanged props: `isOpen`/`onClose` → `open`/`onOpenChange`;
+    `title` → `DialogTitle` (`sr-only` when `hideTitle`); `initialFocus`/`restoreFocus` → Base UI
+    `initialFocus`/`finalFocus`; `size` → `data-size`; own close button with the handwritten icon and `closeLabel`
+    (`showCloseButton={false}`). The hand-rolled focus trap, key handlers and scroll lock are gone.
+  - The date/time dialog is rendered as a React child of the meeting dialog so Base UI treats it as nested.
+  - `PdfModal` uses the adapter; its header links are RAW buttons rendered as anchors.
+  - Toast → Sonner: one RAW `Toaster` per portfolio document (`portfolio-toaster.tsx`, handwritten icons through
+    the `icons` prop). Sonner's live region has no `role="status"`, so the contact section keeps a visually hidden
+    status node with the same text; the existing assertion is unchanged. `ui/toast.tsx` deleted.
+  - Consumer overrides in `theme.css`: dialog widths for `md`/`lg`/`xl` and a height cap with inner scrolling (RAW
+    fixes the dialog at 32rem and scrolls the whole body). The temporary select `z-index` override was removed.
+  - Escape with the call-reason popup open now closes only the popup (increment 4 open point closed).
 
 ## Validation
 
@@ -788,6 +801,15 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   without changing assertions: the call-reason interaction (click trigger, pick option by role) and the contact
   submit's icon/label locators. `meeting-backend-real.spec.ts` got the same interaction change and was not run (needs
   the real backend). Browser check: contact form and meeting modal with the select popup in both themes.
+- Increment 5, Overlays (2026-12-07): `pnpm typecheck`, `pnpm lint`, `pnpm build` pass; `tests/unit` 59/59;
+  production-build e2e `frontend-foundation`, `theme`, `public-leads`, `meeting-request`, `meeting-actions`,
+  `seo-foundation`: 38/38, no test file changed. Manual dialog script on the production build, light and dark,
+  1440×900 and 390×844 (36/36 checks): focus stays inside the dialog and the background is hidden from assistive
+  technology; Escape closes only the top dialog and focus returns to its trigger, then to the opener; Escape closes
+  only the select popup, arrow keys and Enter select; body scroll locked and restored with no leftover styles; mobile
+  content scrolls with the footer reachable and no horizontal overflow; PDF modal links are anchors, Escape closes,
+  focus returns; contact success and error toasts in the active theme with the status text announced; no console
+  errors or warnings.
 
 ## Final Outcome
 

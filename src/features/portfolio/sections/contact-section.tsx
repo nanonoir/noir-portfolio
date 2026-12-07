@@ -4,7 +4,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
-import { FormError, HandwrittenIcon, Label, SectionHeading, SectionShell, Toast } from "@/components/ui";
+import { FormError, HandwrittenIcon, Label, SectionHeading, SectionShell } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 import { Input } from "@/components/ui/raw/input";
 import { Textarea } from "@/components/ui/raw/textarea";
@@ -41,8 +41,7 @@ export function ContactSection() {
     register,
     isSubmitting,
     onSubmit,
-    toastMessage,
-    toastVisible,
+    statusMessage,
   } = useContactForm({ errorMessage: contact.errorMessage, language, successMessage: contact.successMessage });
   const emailError = translateFormError(dictionary, errors.email?.message);
   const messageError = translateFormError(dictionary, errors.message?.message);
@@ -96,7 +95,7 @@ export function ContactSection() {
       </div>
        <div className="mt-8" ref={scheduleBannerRef}><div className="relative"><div className="rounded-[24px] border border-foreground bg-foreground px-6 py-5 shadow-sm md:flex md:items-center md:justify-between md:gap-8 md:px-7"><div><h3 className="text-lg font-semibold tracking-[-0.02em] text-background">{meeting.title}</h3><p className="mt-2 text-base leading-7 text-background/70 md:text-sm md:leading-6">{meeting.subtitle}</p></div><Button className="mt-5 w-full md:mt-0 md:w-auto" type="button" variant="secondary" onClick={() => setMeetingOpen(true)} onFocus={preloadMeetingModal} onMouseEnter={preloadMeetingModal}><span>{meeting.cta}</span><HandwrittenIcon className="size-4" icon="handshake" /></Button></div><p className="mt-3 inline-flex items-center gap-2 text-sm text-muted-foreground"><HandwrittenIcon className="size-4" icon="phone" />{language === "es" ? "Respuesta en menos de 24 h" : "< 24h response"}</p><div aria-hidden="true" className="contact-illustration-reveal pointer-events-none absolute top-[calc(50%-1.75rem)] left-[calc(100%-1.25rem)] hidden h-[175px] w-[150px] -translate-y-1/2 min-[1460px]:block" data-contact-illustration-visible={isContactIllustrationVisible}><Image alt="" className="h-full w-full dark:invert" height={175} src="/contactIlustration.svg" width={150} /></div></div></div>
       <MeetingModal closeLabel={dictionary.modals.closeLabel} dictionary={dictionary} isOpen={meetingOpen} language={language} onClose={() => setMeetingOpen(false)} origin="contact" />
-      <Toast isVisible={toastVisible} message={toastMessage} variant={toastMessage === contact.successMessage ? "success" : "error"} />
+      {statusMessage ? <p className="sr-only" role="status">{statusMessage}</p> : null}
     </SectionShell>
   );
 }

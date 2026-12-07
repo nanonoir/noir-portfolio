@@ -54,27 +54,24 @@ export function MeetingModal({
   ) : null;
 
   return (
-    <>
-      <Modal closeLabel={closeLabel || dictionary.modals.closeLabel} footer={footer} isOpen={isOpen} onClose={lifecycle.handleDismiss} size="lg" title={dictionary.meeting.title}>
-        {lifecycle.step === "success" ? (
-          <MeetingSuccess dictionary={dictionary} onClose={lifecycle.handleSuccessClose} whatsappUrl={lifecycle.isContactOrigin ? undefined : lifecycle.whatsAppUrl} />
-        ) : lifecycle.step === "error" ? (
-          <MeetingError code={lifecycle.submitError?.code} dictionary={dictionary} message={lifecycle.submitError?.message} onBackToForm={lifecycle.handleBackToForm} onRetry={lifecycle.handleRetry} whatsappMessage={lifecycle.isContactOrigin ? dictionary.meeting.whatsapp.intro : lifecycle.whatsAppMessage} />
-        ) : (
-          <MeetingModalForm
-            dictionary={dictionary}
-            form={lifecycle.form}
-            formId={formId}
-            isContactOrigin={lifecycle.isContactOrigin}
-            isLoading={lifecycle.step === "loading"}
-            onOpenDateTime={() => lifecycle.setDateTimeOpen(true)}
-            onSubmit={lifecycle.form.handleSubmit(lifecycle.handleSubmit, scrollToFirstError)}
-            selectedDate={lifecycle.selectedDate}
-            selectedTime={lifecycle.selectedTime}
-          />
-        )}
-      </Modal>
-
+    <Modal closeLabel={closeLabel || dictionary.modals.closeLabel} footer={footer} isOpen={isOpen} onClose={lifecycle.handleDismiss} size="lg" title={dictionary.meeting.title}>
+      {lifecycle.step === "success" ? (
+        <MeetingSuccess dictionary={dictionary} onClose={lifecycle.handleSuccessClose} whatsappUrl={lifecycle.isContactOrigin ? undefined : lifecycle.whatsAppUrl} />
+      ) : lifecycle.step === "error" ? (
+        <MeetingError code={lifecycle.submitError?.code} dictionary={dictionary} message={lifecycle.submitError?.message} onBackToForm={lifecycle.handleBackToForm} onRetry={lifecycle.handleRetry} whatsappMessage={lifecycle.isContactOrigin ? dictionary.meeting.whatsapp.intro : lifecycle.whatsAppMessage} />
+      ) : (
+        <MeetingModalForm
+          dictionary={dictionary}
+          form={lifecycle.form}
+          formId={formId}
+          isContactOrigin={lifecycle.isContactOrigin}
+          isLoading={lifecycle.step === "loading"}
+          onOpenDateTime={() => lifecycle.setDateTimeOpen(true)}
+          onSubmit={lifecycle.form.handleSubmit(lifecycle.handleSubmit, scrollToFirstError)}
+          selectedDate={lifecycle.selectedDate}
+          selectedTime={lifecycle.selectedTime}
+        />
+      )}
       {lifecycle.dateTimeOpen ? (
         <DateTimeModal
           closeLabel={closeLabel || dictionary.modals.closeLabel}
@@ -88,6 +85,6 @@ export function MeetingModal({
           whatsappUrl={lifecycle.whatsAppUrl}
         />
       ) : null}
-    </>
+    </Modal>
   );
 }

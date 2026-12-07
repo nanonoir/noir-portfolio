@@ -1,8 +1,9 @@
 "use client";
 
-import { createPortal } from "react-dom";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { HandwrittenIcon } from "./handwritten-icon";
+import { Button } from "./raw/button";
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "./raw/dialog";
 
 type ModalProps = {
   children: React.ReactNode;
@@ -20,8 +21,7 @@ type ModalProps = {
   title: string;
 };
 
-// Shared synchronous stack coordinates nested modal scroll, Escape, and Tab handling.
-const modalStack = { entries: [] as symbol[], originalOverflow: "" };
+const FIRST_INTERACTIVE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled])';
 
 export function Modal({
   children,
@@ -36,182 +36,48 @@ export function Modal({
   size = "md",
   title,
 }: ModalProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const openerRef = useRef<HTMLElement | null>(null);
-  const restoreFocusRef = useRef(restoreFocus);
-  const [isPresent, setIsPresent] = useState(isOpen);
-  const [phase, setPhase] = useState<"open" | "closing">("open");
-  // Keep the latest callback without re-registering the document listener.
-  const onCloseRef = useRef(onClose);
-  const titleId = `modal-title-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  const popupRef = useRef<HTMLDivElement>(null);
 
-  // Keep the ref current without triggering the focus effect.
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  });
-
-  useEffect(() => {
-    restoreFocusRef.current = restoreFocus;
-  }, [restoreFocus]);
-
-  useEffect(() => {
-    if (isOpen) {
-      const frame = window.requestAnimationFrame(() => {
-        setIsPresent(true);
-        setPhase("open");
-      });
-      return () => window.cancelAnimationFrame(frame);
-    }
-
-    const frame = window.requestAnimationFrame(() => setPhase("closing"));
-    const timeout = window.setTimeout(() => setIsPresent(false), 180);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(timeout);
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const modalToken = Symbol("modal");
-
-    openerRef.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-
-    // Only the first modal locks scroll; the last one restores the original value.
-    modalStack.entries.push(modalToken);
-    if (modalStack.entries.length === 1) {
-      modalStack.originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-    }
-
-    const focusTarget = initialFocus === "heading"
-      ? dialogRef.current?.querySelector<HTMLElement>("h2")
-      : initialFocus === "first-interactive"
-        ? dialogRef.current?.querySelector<HTMLElement>('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled])')
-        : dialogRef.current;
-    focusTarget?.focus();
-
-    function handleKeyDown(event: KeyboardEvent) {
-      const topmostToken = modalStack.entries[modalStack.entries.length - 1];
-
-      // Capture listeners share one node, so stack identity selects the topmost modal.
-      if (topmostToken !== modalToken) {
-        return;
-      }
-
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        onCloseRef.current();
-        return;
-      }
-
-      if (event.key !== "Tab" || !dialogRef.current) {
-        return;
-      }
-
-      const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), iframe, textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-
-      if (!focusable.length) {
-        event.preventDefault();
-        return;
-      }
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    // Capture phase lets the innermost modal silence parent listeners.
-    document.addEventListener("keydown", handleKeyDown, true);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown, true);
-
-      // Remove this modal; only restore scroll when the last modal closes.
-      const entryIndex = modalStack.entries.indexOf(modalToken);
-      if (entryIndex >= 0) {
-        modalStack.entries.splice(entryIndex, 1);
-      }
-
-      if (modalStack.entries.length === 0) {
-        document.body.style.overflow = modalStack.originalOverflow;
-        modalStack.originalOverflow = "";
-      }
-
-      if (restoreFocusRef.current) {
-        openerRef.current?.focus();
-      }
-    };
-  }, [initialFocus, isOpen]);
-
-  if (!isPresent || typeof document === "undefined") {
-    return null;
-  }
-
-  const modalContent = (
-    <div className="fixed inset-0 z-50 grid place-items-center px-4 py-8" data-modal-phase={phase}>
-      <button
-        aria-label={closeLabel}
-        className="absolute inset-0 bg-background/80 backdrop-blur-xl"
-        onClick={onClose}
-        type="button"
-      />
-      <div
-        aria-labelledby={titleId}
-        aria-modal="true"
-        className={`relative flex max-h-full w-full flex-col overflow-hidden rounded-[20px] border border-border bg-card text-foreground shadow-pill outline-none transition-[opacity,transform] duration-180 ${phase === "closing" ? "scale-[0.98] opacity-0" : "scale-100 opacity-100"} ${
-          size === "xl" ? "max-w-5xl" : size === "lg" ? "max-w-3xl" : "max-w-2xl"
-        }`}
-        ref={dialogRef}
-        role="dialog"
-        tabIndex={-1}
+  return (
+    <Dialog
+      modal
+      open={isOpen}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
+    >
+      <DialogContent
+        ref={popupRef}
+        className="portfolio-dialog"
+        data-size={size}
+        finalFocus={() => (restoreFocus ? true : false)}
+        initialFocus={() => {
+          const popup = popupRef.current;
+          if (!popup) return true;
+          if (initialFocus === "heading") return popup.querySelector("h2");
+          if (initialFocus === "first-interactive") return popup.querySelector<HTMLElement>(FIRST_INTERACTIVE);
+          return popup;
+        }}
+        showCloseButton={false}
       >
-        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-4 py-4">
-          <h2
-            className={hideTitle ? "sr-only" : "text-2xl font-semibold tracking-tight"}
-            id={titleId}
-            tabIndex={-1}
-          >
+        <DialogHeader className="flex shrink-0 flex-row items-center justify-between gap-4 border-b border-border pb-4">
+          <DialogTitle className={hideTitle ? "sr-only" : undefined} tabIndex={-1}>
             {title}
-          </h2>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          </DialogTitle>
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
             {headerActions ?? null}
-            <button
-              aria-label={closeLabel}
-              className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-              onClick={onClose}
-              type="button"
+            <DialogClose
+              render={<Button aria-label={closeLabel} size="icon-sm" type="button" variant="ghost" />}
             >
               <HandwrittenIcon className="size-4" icon="close" />
-            </button>
+            </DialogClose>
           </div>
-        </div>
-        <div className="modal-scroll-area flex-1 overflow-y-auto px-4 py-4">
+        </DialogHeader>
+        <div className="modal-scroll-area min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
           {children}
         </div>
-        {footer ? (
-          <div className="shrink-0 border-t border-border px-4 py-4">
-            {footer}
-          </div>
-        ) : null}
-      </div>
-    </div>
+        {footer ? <DialogFooter className="shrink-0 border-t border-border pt-4">{footer}</DialogFooter> : null}
+      </DialogContent>
+    </Dialog>
   );
-
-  return createPortal(modalContent, document.body);
 }

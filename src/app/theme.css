@@ -29,6 +29,9 @@
   --nn-overlay-scrim: rgb(17 17 17 / 45%);
   --nn-surface-contrast: #111111;
   --nn-surface-contrast-foreground: #f5f4ef;
+  --nn-hero-glow-opacity: 0.45;
+  --nn-hero-photo-opacity: 1;
+  --nn-hero-photo-filter: none;
   --nn-glass-background: rgb(245 244 239 / 72%);
   --nn-glass-border: rgb(17 17 17 / 10%);
   --nn-shadow-pill: 0 10px 40px -12px rgb(0 0 0 / 0.18), 0 2px 8px -2px rgb(0 0 0 / 0.06);
@@ -58,6 +61,9 @@
   --nn-destructive-foreground: #111111;
   --nn-overlay-scrim: rgb(0 0 0 / 60%);
   --nn-surface-contrast: #141414;
+  --nn-hero-glow-opacity: 0;
+  --nn-hero-photo-opacity: 0.92;
+  --nn-hero-photo-filter: brightness(0.85) contrast(1.08);
   --nn-glass-background: rgb(32 32 32 / 62%);
   --nn-glass-border: rgb(245 244 239 / 12%);
   --nn-shadow-pill: 0 18px 50px -16px rgb(0 0 0 / 0.7), 0 2px 8px -2px rgb(0 0 0 / 0.4);
@@ -191,4 +197,117 @@ html {
 :root [data-style="raw"] .mui-raw-navbar-brand,
 :root [data-style="raw"] .mui-raw-navbar-link[aria-current] {
   font-weight: 600;
+}
+
+/*
+ * Hero photograph. The blurred copy behind the portrait is a light halo on
+ * dark paper, so its opacity is a token (0 in the dark theme). The dark mask
+ * uses a tighter blur than the light one: the shared soft mask leaves a pale
+ * fringe where the portrait fades into #202020.
+ */
+:root [data-style="raw"] .hero-photo {
+  opacity: var(--nn-hero-photo-opacity);
+  filter: var(--nn-hero-photo-filter);
+}
+
+:root [data-style="raw"] .hero-photo-glow {
+  opacity: var(--nn-hero-glow-opacity);
+  filter: var(--nn-hero-photo-filter);
+}
+
+:root.dark [data-style="raw"] .hero-organic-mask {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='soft'%3E%3CfeGaussianBlur stdDeviation='8'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23soft)' fill='black' d='M78 82 C124 34 195 48 260 42 C350 35 430 70 452 142 C475 218 438 270 456 348 C476 432 388 468 306 454 C238 443 178 478 116 430 C58 386 80 314 62 244 C44 172 38 118 78 82 Z'/%3E%3C/svg%3E");
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='soft'%3E%3CfeGaussianBlur stdDeviation='8'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23soft)' fill='black' d='M78 82 C124 34 195 48 260 42 C350 35 430 70 452 142 C475 218 438 270 456 348 C476 432 388 468 306 454 C238 443 178 478 116 430 C58 386 80 314 62 244 C44 172 38 118 78 82 Z'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+}
+
+/*
+ * Projects band. Dark in both themes via --surface-contrast. Remap the
+ * semantic colours here so text, muted copy and RAW outlines stay legible
+ * without a fixed dark scope on the document.
+ * RAW parts on this band use the contrast foreground as their ink outline;
+ * the band's own --border stays the softer divider.
+ */
+:root [data-style="raw"] .portfolio-contrast {
+  background: var(--surface-contrast);
+  color: var(--surface-contrast-foreground);
+  --foreground: var(--surface-contrast-foreground);
+  --background: var(--surface-contrast);
+  --body-foreground: #d2d1cc;
+  --muted-foreground: #c4c4c4;
+  --card: #242424;
+  --card-foreground: var(--surface-contrast-foreground);
+  --muted: #2c2c2c;
+  --surface: #2c2c2c;
+  --secondary: #e8e7e2;
+  --secondary-foreground: #111111;
+  --border: #5a5a5a;
+  --border-strong: #8a8a8a;
+  --ring: var(--surface-contrast-foreground);
+  --input: #8a8a8a;
+}
+
+:root [data-style="raw"] .portfolio-contrast [class*="mui-raw-"] {
+  --border: var(--surface-contrast-foreground);
+}
+
+/* The registry chevron is Lucide. The projects trigger keeps the existing "+" mark. */
+:root [data-style="raw"] .portfolio-projects .mui-raw-accordion-chevron {
+  display: none;
+}
+
+:root [data-style="raw"] .portfolio-projects .project-disclosure {
+  transition: transform 300ms var(--ease-emphasized);
+}
+
+:root [data-style="raw"] .portfolio-projects .mui-raw-accordion-trigger[aria-expanded="true"] .project-disclosure {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root [data-style="raw"] .portfolio-projects .project-disclosure {
+    transition: none;
+  }
+}
+
+/* Link rows: the anchor fills the card so the whole shape is the control. */
+:root [data-style="raw"] .portfolio-link-card > .mui-raw-card-body {
+  padding: 0;
+  gap: 0;
+}
+
+/* IBM Plex Mono is loaded at 400 and 500. Badge's 600 would be synthesized. */
+:root [data-style="raw"] .mui-raw-badge.font-mono {
+  font-weight: 500;
+}
+
+/* Status fills inside RAW cards (booking results). The conventional surface paints --mui-raw-fill. */
+:root [data-style="raw"] .portfolio-status-card[data-status="error"] {
+  --mui-raw-fill: var(--danger-surface);
+  color: var(--danger);
+}
+
+:root [data-style="raw"] .portfolio-status-card[data-status="success"] {
+  --mui-raw-fill: var(--success-surface);
+  color: var(--success);
+}
+
+:root [data-style="raw"] .portfolio-status-card[data-status="warning"] {
+  --mui-raw-fill: var(--warning-surface);
+  color: var(--warning);
+}
+
+:root [data-style="raw"] .portfolio-status-card[data-status="info"] {
+  --mui-raw-fill: var(--surface);
+  color: var(--body-foreground);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root [data-style="raw"] .stack-tech-chip:hover .mui-raw-badge-conventional {
+    border-color: var(--border-strong);
+    background: color-mix(in oklab, var(--foreground) 7%, var(--card));
+  }
 }

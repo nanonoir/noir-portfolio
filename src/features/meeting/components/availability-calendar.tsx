@@ -12,6 +12,7 @@ import {
 } from "../lib/date-time-constants";
 import type { AvailabilityState } from "../lib/date-time-constants";
 import { Button } from "@/components/ui/raw/button";
+import { HandwrittenIcon } from "@/components/ui";
 import { MeetingSlots } from "./meeting-slots";
 
 export type AvailabilityCalendarSelection = {
@@ -260,7 +261,7 @@ export function AvailabilityCalendar({
               variant="outline"
               onClick={() => changeMonth(-1)}
             >
-              <span aria-hidden="true">←</span>
+              <HandwrittenIcon aria-hidden="true" className="size-4 -scale-x-100" icon="rightArrow" />
             </Button>
             <Button
               aria-label={dictionary.meeting.dateTime.nextMonth}
@@ -270,7 +271,7 @@ export function AvailabilityCalendar({
               variant="outline"
               onClick={() => changeMonth(1)}
             >
-              <span aria-hidden="true">→</span>
+              <HandwrittenIcon aria-hidden="true" className="size-4" icon="rightArrow" />
             </Button>
           </div>
         </div>
@@ -299,12 +300,12 @@ export function AvailabilityCalendar({
                       aria-label={getDateLabel(date, language)}
                       aria-pressed={selected}
                       className={[
-                        "flex min-h-11 w-full min-w-0 items-center justify-center rounded-xl border px-1 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none",
+                        "flex min-h-11 w-full min-w-0 items-center justify-center rounded-lg border px-1 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none",
                         selected
                           ? "border-foreground bg-foreground text-background"
                           : selectable
-                            ? "border-border bg-card text-foreground hover:bg-surface"
-                            : "cursor-not-allowed border-border/50 bg-surface/20 text-muted-foreground/50",
+                            ? "border-border bg-card text-foreground hover:bg-muted"
+                            : "cursor-not-allowed border-border bg-muted text-muted-foreground",
                       ].join(" ")}
                       disabled={!selectable}
                       ref={(element) => {

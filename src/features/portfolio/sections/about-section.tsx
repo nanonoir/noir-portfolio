@@ -3,15 +3,16 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
-import {
-  Button,
-  CardSurface,
-  Chip,
-  HandwrittenIcon,
-  PdfModal,
-  SectionShell,
-} from "@/components/ui";
+import { Container } from "@/components/layout/container";
+import { Grid } from "@/components/layout/grid";
+import { Section } from "@/components/layout/section";
+import { Cluster } from "@/components/layout/cluster";
+import { HandwrittenIcon, PdfModal } from "@/components/ui";
 import type { DocumentConfig } from "@/components/ui/pdf-modal";
+import { Badge } from "@/components/ui/raw/badge";
+import { Button } from "@/components/ui/raw/button";
+import { Card } from "@/components/ui/raw/card";
+import { Heading } from "@/components/ui/raw/heading";
 import { aboutOrbitTech, assets } from "@/data/content";
 import { PortfolioTechnologyIcon } from "./portfolio-technology-icon";
 
@@ -89,19 +90,21 @@ function AboutDesktopIllustration({ profileAlt }: { profileAlt: string }) {
 function AboutResponsiveCard({ profileAlt }: { profileAlt: string }) {
   return (
     <div className="about-static lg:hidden">
-      <CardSurface className="flex items-center gap-5 py-6 hover:border-border">
-        <div className="size-28 shrink-0 overflow-hidden rounded-full border border-border">
-          <Image alt={profileAlt} className="h-full w-full object-cover grayscale" height={112} src={assets.profile} width={112} />
+      <Card>
+        <div className="flex items-center gap-5">
+          <div className="size-28 shrink-0 overflow-hidden rounded-full border border-border">
+            <Image alt={profileAlt} className="h-full w-full object-cover grayscale" height={112} src={assets.profile} width={112} />
+          </div>
+          <Cluster className="min-w-0 flex-1" gap="sm">
+            {aboutOrbitTech.map((tech) => (
+              <Badge className="font-mono" key={tech.name} variant="outline">
+                <PortfolioTechnologyIcon className="size-3.5 text-foreground" name={tech.name} size={14} />
+                {tech.name}
+              </Badge>
+            ))}
+          </Cluster>
         </div>
-        <div className="flex flex-1 flex-wrap justify-start gap-2">
-          {aboutOrbitTech.map((tech) => (
-            <Chip className="gap-1.5" key={tech.name} size="sm">
-              <PortfolioTechnologyIcon className="size-3.5 text-foreground" name={tech.name} size={14} />
-              {tech.name}
-            </Chip>
-          ))}
-        </div>
-      </CardSurface>
+      </Card>
     </div>
   );
 }
@@ -125,38 +128,46 @@ export function AboutSection() {
   };
 
   return (
-    <SectionShell id="about">
-      <div className="grid items-start gap-12 lg:grid-cols-[2fr_1fr] lg:gap-16">
-        <div>
-          <p className="mono mb-4 text-[11px] tracking-[0.18em] text-muted-foreground uppercase">{about.label}</p>
-          <h2 className="text-4xl font-semibold tracking-[-0.03em] text-foreground lg:text-[52px] lg:leading-none">{about.title}</h2>
-          <div className="mt-8 space-y-4 text-base leading-7 text-body-foreground">
-            <h3 className="flex items-center gap-2 text-lg leading-7 font-semibold tracking-[-0.02em] text-foreground">{about.introHeading}</h3>
-            {about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-          </div>
-          <CardSurface className="mt-6 hover:border-border">
-            <div className="flex items-start gap-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-border bg-surface"><HandwrittenIcon className="size-5 shrink-0" icon="education" size={24} /></span>
-              <div>
-                <h3 className="text-lg font-semibold tracking-[-0.02em] text-foreground">{about.educationHeading}</h3>
-                <p className="mt-3 text-sm leading-6 text-body-foreground">{about.educationInstitution}</p>
-                <p className="mono mt-1 text-xs text-muted-foreground">{about.educationDetail}</p>
-              </div>
+    <Section className="scroll-mt-[var(--scroll-header-offset)] py-24 lg:py-32" id="about" spacing="none">
+      <Container>
+        <Grid className="items-start gap-12 lg:grid-cols-[2fr_1fr] lg:gap-16" gap="none">
+          <div>
+            <p className="mono mb-4 text-[11px] tracking-[0.18em] text-muted-foreground uppercase">{about.label}</p>
+            <Heading as="h2" className="text-4xl tracking-[-0.03em] text-foreground lg:text-[52px] lg:leading-none">{about.title}</Heading>
+            <div className="mt-8 space-y-4 text-base leading-7 text-body-foreground">
+              <h3 className="flex items-center gap-2 text-lg leading-7 font-semibold tracking-[-0.02em] text-foreground">{about.introHeading}</h3>
+              {about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
-          </CardSurface>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button icon={<HandwrittenIcon className="size-4" icon="diploma" />} label={about.diplomaCta} onClick={() => setOpenDocument("diploma")} variant="outlined" />
-            <Button icon={<HandwrittenIcon className="size-4" icon="view" />} label={about.resumeCta} onClick={() => setOpenDocument("resume")} variant="outlined" />
+            <Card className="mt-6">
+              <div className="flex items-start gap-4">
+                <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-border bg-surface"><HandwrittenIcon className="size-5 shrink-0" icon="education" size={24} /></span>
+                <div>
+                  <h3 className="text-lg font-semibold tracking-[-0.02em] text-foreground">{about.educationHeading}</h3>
+                  <p className="mt-3 text-sm leading-6 text-body-foreground">{about.educationInstitution}</p>
+                  <p className="mono mt-1 text-xs text-muted-foreground">{about.educationDetail}</p>
+                </div>
+              </div>
+            </Card>
+            <Cluster className="mt-6" gap="sm">
+              <Button type="button" variant="outline" onClick={() => setOpenDocument("diploma")}>
+                <span>{about.diplomaCta}</span>
+                <HandwrittenIcon className="size-4" icon="diploma" />
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setOpenDocument("resume")}>
+                <span>{about.resumeCta}</span>
+                <HandwrittenIcon className="size-4" icon="view" />
+              </Button>
+            </Cluster>
+            <div className="mt-8">
+              <p className="mono mb-4 text-[11px] tracking-[0.18em] text-muted-foreground uppercase">{about.capabilitiesLabel}</p>
+              <Cluster gap="sm">{about.capabilities.map((capability) => <Badge className="font-mono" key={capability} variant="outline">{capability}</Badge>)}</Cluster>
+            </div>
           </div>
-          <div className="mt-8">
-            <p className="mono mb-4 text-[11px] tracking-[0.18em] text-muted-foreground uppercase">{about.capabilitiesLabel}</p>
-            <div className="flex flex-wrap gap-2">{about.capabilities.map((capability) => <Chip key={capability} size="sm">{capability}</Chip>)}</div>
-          </div>
-        </div>
-        <div className="lg:flex lg:self-center lg:justify-center"><AboutDesktopIllustration profileAlt={about.profileAlt} /><AboutResponsiveCard profileAlt={about.profileAlt} /></div>
-      </div>
+          <div className="lg:flex lg:self-center lg:justify-center"><AboutDesktopIllustration profileAlt={about.profileAlt} /><AboutResponsiveCard profileAlt={about.profileAlt} /></div>
+        </Grid>
+      </Container>
       <PdfModal closeLabel={dictionary.modals.closeLabel} config={diplomaConfig} isOpen={openDocument === "diploma"} onClose={() => setOpenDocument(null)} />
       <PdfModal closeLabel={dictionary.modals.closeLabel} config={resumeConfig} isOpen={openDocument === "resume"} onClose={() => setOpenDocument(null)} />
-    </SectionShell>
+    </Section>
   );
 }

@@ -3,6 +3,7 @@
 import type { Dictionary } from "@/lib/i18n";
 import { HandwrittenIcon } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
+import { Card } from "@/components/ui/raw/card";
 
 type MeetingSuccessProps = {
   dictionary: Dictionary;
@@ -12,7 +13,7 @@ type MeetingSuccessProps = {
 
 export function MeetingSuccess({ dictionary, onClose, whatsappUrl }: MeetingSuccessProps) {
   return (
-    <div className="space-y-5" role="status" aria-live="polite">
+    <Card aria-live="polite" role="status" size="sm">
       <div className="space-y-3">
         <p className="mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
           {dictionary.meeting.title}
@@ -47,6 +48,6 @@ export function MeetingSuccess({ dictionary, onClose, whatsappUrl }: MeetingSucc
           </Button>
         ) : null}
       </div>
-    </div>
+    </Card>
   );
 }

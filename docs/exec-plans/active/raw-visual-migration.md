@@ -781,6 +781,23 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   - Only consumer override: brand and current link use weight 600 (Neue Montreal has no 700).
   - The header is 66px tall; `--scroll-header-offset` is 72px at every width.
   - The Services item stays until increment 8.
+- 2026-12-07 — **Increment 7 (Sections) done. Stopped at Checkpoint 2.**
+  - Hero (plain `h1` with the RAW heading class, RAW buttons as anchors, shared container), about, stack, contact
+    link cards, footer, projects (RAW Accordion, Badge, Button), calendar month controls, slots, meeting
+    success/error and booking result cards are on RAW components and shared layouts. `SectionShell`, `Chip` and
+    `CardSurface` have no consumers left outside the services UI.
+  - Hero photo: the blurred copy behind the image was the light halo; its opacity is a token (0 in dark) and the
+    dark mask uses a tighter blur. The illustration is light by nature, so a soft pale edge remains in dark — owner
+    to judge at Checkpoint 2. The warp grid already read its colour from tokens and redraws on theme change.
+  - Projects band: `.portfolio-contrast` paints `--surface-contrast` and remaps the semantic colours locally; RAW
+    outlines on it use the contrast foreground (document ink would vanish on it in light).
+  - Registry limit: the RAW accordion trigger always renders a Lucide chevron. It is hidden by a consumer rule and
+    the existing "+" mark kept; the registry header already wraps each trigger in an `h3`.
+  - Other consumer overrides in `theme.css`: link-card body padding, mono badges at weight 500 (IBM Plex Mono has
+    no 600), status fills for booking result cards, stack chip hover.
+  - Navigation follow-up: below `lg` the résumé button is only in the mobile menu; in the bar it truncated the brand.
+  - The Hero services CTA is restyled and stays until increment 8.
+  - Open for the owner: booking result card nested in the page card shows a strong inner hard shadow in dark.
 
 ## Validation
 
@@ -828,6 +845,15 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   mobile-menu test was added (focus stays inside the sheet, Escape closes it, focus returns to the trigger). Manual
   navigation pass on the production build before the CSS correction, both themes, desktop and mobile: 70/70 checks.
   Screenshots reviewed after the correction: desktop header and mobile sheet in light and dark.
+- Increment 7, Sections (2026-12-07): `pnpm typecheck`, `pnpm lint`, `pnpm build` pass; production-build e2e
+  `frontend-foundation`, `theme`, `seo-foundation`, `public-leads`, `meeting-request`, `meeting-actions`: 39/39
+  (re-run after the mobile header fix). One test adapted: the hero CTA locators (`#top a`,
+  `.mui-raw-button-content`), same label-left-of-icon assertion. Registry-managed paths have no diff. Browser pass
+  on the production build, light and dark, 1440×900 and 390×844: no horizontal overflow, no console errors or
+  warnings; on the projects band heading ≈17:1, muted text ≈10.5:1, outline badges ≈14:1; accordion keyboard, one
+  `h3` per project, carousel, calendar arrow keys, slot `aria-pressed`, booking pages in both themes; reduced
+  motion leaves no running animation on hero buttons. Not run in this increment: `tests/unit` (no logic touched),
+  `test:integration`, Firefox/WebKit (increment 10).
 
 ## Final Outcome
 

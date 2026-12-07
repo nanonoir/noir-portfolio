@@ -405,14 +405,15 @@ test.describe("@wu2 @layout icon-label horizontal layout", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openHomepage(page);
 
-    const heroCtas = page.locator("main section").first().locator("[data-action]");
+    const heroCtas = page.locator("#top a");
     const count = await heroCtas.count();
     expect(count).toBeGreaterThan(0);
 
     for (let i = 0; i < count; i++) {
       const cta = heroCtas.nth(i);
-      const icon = cta.locator("[data-action-icon]");
-      const label = cta.locator("[data-action-label]");
+      const content = cta.locator(".mui-raw-button-content");
+      const icon = content.locator("svg");
+      const label = content.locator("span");
 
       const hasIcon = await icon.count();
       if (hasIcon === 0) continue;

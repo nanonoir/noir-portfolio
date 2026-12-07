@@ -263,7 +263,10 @@ export function PortfolioNavigation() {
         <NavbarActions className="max-lg:shrink-0">
           <ThemeToggle />
           <LanguageToggle />
-          <ResumeButton onOpen={() => openResume(false)} />
+          {/* Below lg the résumé lives in the mobile menu, so the brand keeps its room. */}
+          <span className="hidden lg:contents">
+            <ResumeButton onOpen={() => openResume(false)} />
+          </span>
         </NavbarActions>
 
         <NavbarMobileTrigger aria-label={dictionary.navigation.menuLabel}>

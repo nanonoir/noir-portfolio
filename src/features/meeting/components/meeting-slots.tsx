@@ -34,21 +34,18 @@ function SlotButton({
   slot: AvailabilitySlot;
 }) {
   return (
-    <button
+    <Button
       aria-pressed={isSelected}
-      className={[
-        "rounded-2xl border px-4 py-3 text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:text-sm",
-        isSelected
-          ? "border-foreground bg-foreground text-background"
-          : "border-border bg-surface/30 text-body-foreground hover:border-foreground/50 hover:bg-surface/70",
-        !slot.available ? "cursor-not-allowed opacity-40" : "",
-      ].filter(Boolean).join(" ")}
+      className="w-full"
       disabled={!slot.available}
+      proportion="wide"
+      size="sm"
       type="button"
+      variant={isSelected ? "default" : "outline"}
       onClick={() => onSelect(slot.time)}
     >
       {slot.time}
-    </button>
+    </Button>
   );
 }
 

@@ -275,15 +275,6 @@ export function Hero() {
                 <span>{hero.ctaProjects}</span>
                 <HandwrittenIcon className="size-4 shrink-0" icon="view" />
               </Button>
-              <Button
-                nativeButton={false}
-                render={<a href="#services" onClick={(event) => handleNavigation(event, "#services")} />}
-                size="lg"
-                variant="outline"
-              >
-                <span>{hero.ctaServices}</span>
-                <HandwrittenIcon className="size-4 shrink-0" icon="service" />
-              </Button>
             </div>
 
             <p

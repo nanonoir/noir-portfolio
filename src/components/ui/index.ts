@@ -1,4 +1,3 @@
-export { Accordion, AccordionItem } from "./accordion";
 export {
   ACTION_ICON_POSITIONS,
   ACTION_SIZES,
@@ -22,4 +21,3 @@ export { Modal } from "./modal";
 export { PdfModal } from "./pdf-modal";
 export { SectionHeading } from "./section-heading";
 export { SectionShell } from "./section-shell";
-export { ServiceInfoModal } from "./informational-modal";

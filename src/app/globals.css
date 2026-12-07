@@ -348,33 +348,6 @@ html {
   transform-origin: center center;
 }
 
-.service-outcome {
-  transition: opacity var(--duration-interactive) var(--ease-emphasized), transform var(--duration-interactive) var(--ease-emphasized);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .service-card:hover,
-  .service-card:focus-within {
-    border-color: var(--border-strong);
-    transform: translateY(-2px);
-  }
-
-  .service-card {
-    transition: border-color var(--duration-interactive) var(--ease-emphasized), transform var(--duration-interactive) var(--ease-emphasized);
-  }
-
-  .service-card .service-outcome {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  .service-card:hover .service-outcome,
-  .service-card:focus-within .service-outcome {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .contact-illustration-reveal {
   clip-path: inset(0 0 100% 0);
   transition: clip-path 1500ms var(--ease-emphasized);

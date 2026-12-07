@@ -22,7 +22,7 @@ import {
 const NAV_ITEMS = [
   { id: "about", key: "about", icon: "about" },
   { id: "projects", key: "projects", icon: "project" },
-  { id: "services", key: "services", icon: "service" },
+  { id: "community", key: "community", icon: "handshake" },
   { id: "stack", key: "stack", icon: "toolbox" },
   { id: "contact", key: "contact", icon: "card" },
 ] as const;
@@ -65,7 +65,7 @@ function SectionLinks({
   const { dictionary } = useLanguage();
 
   return NAV_ITEMS.map((item) => {
-    const showIcon = showAllIcons || item.id === "services";
+    const showIcon = showAllIcons;
 
     return (
       <NavbarLink
@@ -178,7 +178,9 @@ export function PortfolioNavigation() {
     const sections = NAV_ITEMS.map(({ id }) => document.getElementById(id)).filter((section): section is HTMLElement => Boolean(section));
     const observer = new IntersectionObserver(
       (entries) => {
-        if (window.scrollY < HERO_THRESHOLD) {
+        // The mobile sheet's scroll lock moves the document. Ignore that shift
+        // so the open menu keeps the section that was current before it opened.
+        if (menuOpen || window.scrollY < HERO_THRESHOLD) {
           return;
         }
 
@@ -190,12 +192,14 @@ export function PortfolioNavigation() {
           setActiveSection(activeEntry.target.id);
         }
       },
-      { rootMargin: "-20% 0px -65%", threshold: [0.1, 0.35, 0.6] },
+      // 0 covers a tall section: the spy band is only 15% of the viewport, so a
+      // stacked mobile section never reaches 10% of its own height.
+      { rootMargin: "-20% 0px -65%", threshold: [0, 0.1, 0.35, 0.6] },
     );
 
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (menuOpen) {

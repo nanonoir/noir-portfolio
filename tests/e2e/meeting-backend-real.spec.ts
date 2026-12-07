@@ -63,23 +63,13 @@ test.describe("@backend real route and Firestore emulator", () => {
     await expect.poll(async () => (await createBackendTestComposition().bookingRepository.findById(body.meetingId))?.status).toBe("requested");
   });
 
-  test("submits contact and service leads through the real route with only Resend mocked", async ({ page }) => {
+  test("submits a contact lead through the real route with only Resend mocked", async ({ page }) => {
     await page.goto("/en");
     const contact = page.locator("#contact form");
     await contact.getByLabel("Email").fill("backend-contact@example.com");
     await contact.getByLabel("Message").fill("A real route lead test.");
     await contact.getByRole("button", { name: "Send message" }).click();
     await expect(page.getByRole("status")).toContainText("I received your message. I will get back to you soon.");
-
-    await page.getByRole("button", { name: "Request" }).nth(1).click();
-    const modal = page.getByRole("dialog", { name: "Landing / Business Website" });
-    await modal.getByLabel("Name").fill("Backend Service");
-    await modal.getByLabel("Email").fill("backend-service@example.com");
-    await modal.getByLabel("WhatsApp / Phone").fill("5491112345678");
-    await modal.getByRole("radio", { name: "Brand / company" }).check();
-    await modal.getByLabel("Brand / company name").fill("Backend Labs");
-    await modal.getByRole("button", { name: "Send request" }).click();
-    await expect(modal.getByRole("heading", { name: "Request sent" })).toBeVisible();
   });
 
   test("consumes confirm, decline, and propose action tokens through real browser action routes", async ({ page }) => {

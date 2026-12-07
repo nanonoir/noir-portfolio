@@ -376,31 +376,6 @@ test.describe("@wu2 @layout icon-label horizontal layout", () => {
     await expect(trigger).toBeFocused();
   });
 
-  test("desktop Services nav item renders icon and label side-by-side", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await openHomepage(page);
-
-    const servicesLink = page
-      .getByRole("navigation", { name: /primary navigation|navegación principal/i })
-      .getByRole("link", { name: /services|servicios/i });
-    await expect(servicesLink).toBeVisible();
-
-    const icon = servicesLink.locator("svg, img").first();
-    const label = servicesLink.locator("span").first();
-
-    await expect(icon).toBeVisible();
-    await expect(label).toBeVisible();
-
-    const iconBox = await icon.boundingBox();
-    const labelBox = await label.boundingBox();
-
-    expect(iconBox).not.toBeNull();
-    expect(labelBox).not.toBeNull();
-
-    const verticalDiff = Math.abs((iconBox!.y + iconBox!.height / 2) - (labelBox!.y + labelBox!.height / 2));
-    expect(verticalDiff).toBeLessThan(10);
-  });
-
   test("hero CTAs render label before icon (icon at END)", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openHomepage(page);

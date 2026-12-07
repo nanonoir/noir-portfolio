@@ -387,3 +387,16 @@ html {
     background: color-mix(in oklab, var(--foreground) 7%, var(--card));
   }
 }
+
+/*
+ * Stand-in for RAW Highlight, which is not installed.
+ * Accent yellow in both themes; the ink stays the dark accent foreground
+ * (`--nn-accent-foreground` is #111111 and is not flipped in the dark palette).
+ */
+:root [data-style="raw"] .community-highlight {
+  background-color: var(--accent);
+  box-decoration-break: clone;
+  color: var(--nn-accent-foreground);
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.15em;
+}

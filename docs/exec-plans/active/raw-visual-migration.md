@@ -808,6 +808,27 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   - Section links draw their underline in again (180ms, off under reduced motion) instead of RAW's static
     `text-decoration`; consumer override in `theme.css`. This supersedes A11 for this one interaction.
   - Projects fixed backdrop with film grain: confirmed for Phase 2, not done here.
+  - Top header centred on the page container (80rem). **Checkpoint 2 approved by the owner.**
+- 2026-12-07 — **Increment 8 (Services out, community in) done.**
+  - Removed: services section, its nav item and Hero CTA (not replaced), the service-request modal and the five
+    service forms, `ui/informational-modal.tsx`, `ui/accordion.tsx`, services-only copy and data, `.service-*` CSS.
+    No `#services` link remains.
+  - Kept untouched: services backend, lead and meeting contracts, email templates, and the `service-request`
+    modules the meeting feature still imports (not relocated). Everything left without a UI consumer is listed in
+    `docs/exec-plans/tech-debt-tracker.md`.
+  - Community section (`id="community"`) mounted in the services slot; nav "Comunidad"/"Community"; approved title
+    and recognition line; plain three-photo grid (RAW Card, shared Grid, `next/image`, natural colours).
+  - Photos: only the three owner photos without legible placement are used, as copies in `public/community/`
+    (speaker at a tech event, presentation with audience, trophy). The four that show the placement stay untracked.
+    Alt texts are neutral; the speaker photo is not described as a hackathon because that is not established.
+  - Highlight: `raw-highlight` is not installed; the recognition line uses a token-based consumer class
+    (`.community-highlight`, accent background, dark ink in both themes).
+  - Scroll spy: threshold `0` added and updates ignored while the mobile menu is open, so a tall stacked section
+    becomes current on phones and the open menu keeps the section that was current.
+  - Tests removed because their subject was the services UI: the desktop Services nav item layout test, the
+    service-request lead test, and the service halves of two combined lead tests (contact halves kept).
+  - Carried to increment 9: two `frontend-foundation` tests look for the old `button.button-feedback`, whose last
+    mounted instances were the service buttons; they fail until the planned rewrite of the `.button-*` tests.
 
 ## Validation
 
@@ -867,6 +888,12 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   Header rework after Checkpoint 2 feedback: `typecheck`, `lint`, `build` pass; the same six e2e files 39/39, no
   test changed; browser check at 1440×900 in both themes (top header static, floating bar visible past 350px with
   outline and hard shadow) and at 390×844 (single sticky bar, no horizontal overflow).
+  Increment 8 (2026-12-07): `typecheck`, `lint`, `build` pass; `tests/unit` 59/59, `tests/service` 27/27,
+  `tests/api` 36/36; production-build e2e on the six files 35/37 — the two failures are the `button-feedback`
+  tests carried to increment 9; `seo-foundation`, `public-leads`, `theme` re-run 17/17 after the alt-text and file
+  rename. Registry paths and `src/app/api` have no diff. Browser pass ES/EN, both themes, 1440×900 and 390×844:
+  community section, nav active state in the three menus, no overflow, no console errors.
+  `meeting-backend-real.spec.ts` edited, not run (needs the real backend).
   Vercel Preview for commit `f6a336d` is Ready (`nahuelnoir-eptfehl71-nanonoir.vercel.app`, build 35s).
 
 ## Final Outcome

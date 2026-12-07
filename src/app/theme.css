@@ -214,7 +214,10 @@ html {
   :root [data-style="raw"] .portfolio-header-top {
     position: static;
     padding-block: 1.5rem 0.5rem;
-    padding-inline: 1.5rem;
+    /* Centred on the page container, so the brand lines up with the hero copy. */
+    max-inline-size: 80rem;
+    margin-inline: auto;
+    padding-inline: 2rem;
     border-block-end: 0;
     background: transparent;
   }

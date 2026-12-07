@@ -184,3 +184,11 @@ html {
   max-height: none;
   overflow: hidden;
 }
+
+/*
+ * Neue Montreal has no 700: the navbar brand and the current link use 600.
+ */
+:root [data-style="raw"] .mui-raw-navbar-brand,
+:root [data-style="raw"] .mui-raw-navbar-link[aria-current] {
+  font-weight: 600;
+}

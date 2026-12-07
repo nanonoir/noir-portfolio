@@ -770,6 +770,17 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   - Consumer overrides in `theme.css`: dialog widths for `md`/`lg`/`xl` and a height cap with inner scrolling (RAW
     fixes the dialog at 32rem and scrolls the whole body). The temporary select `z-index` override was removed.
   - Escape with the call-reason popup open now closes only the popup (increment 4 open point closed).
+- 2026-12-07 — **Increment 6 (Navigation) done.**
+  - `portfolio-navigation.tsx` is built on RAW `Navbar` (`position="sticky"`, `mobileBreakpoint="lg"`): brand,
+    section links with `active`, actions (theme, language, résumé) and the mobile sheet with its own close button
+    carrying the handwritten icon (`showCloseButton={false}`). Focus trap, Escape and scroll lock of the mobile menu
+    are Base UI's; the hand-rolled drawer and its CSS are gone.
+  - Finding: the first batch install had not injected the `raw-navbar` and shared viewport registry CSS into
+    `globals.css`. Re-running `shadcn add …/raw-navbar#v0.1.0` injected it; no registry CSS is copied into
+    `theme.css`. The duplicated `@property --mui-interaction-*` blocks from the re-add were deduplicated again.
+  - Only consumer override: brand and current link use weight 600 (Neue Montreal has no 700).
+  - The header is 66px tall; `--scroll-header-offset` is 72px at every width.
+  - The Services item stays until increment 8.
 
 ## Validation
 
@@ -810,6 +821,13 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   content scrolls with the footer reachable and no horizontal overflow; PDF modal links are anchors, Escape closes,
   focus returns; contact success and error toasts in the active theme with the status text announced; no console
   errors or warnings.
+- Increment 6, Navigation (2026-12-07): `pnpm typecheck`, `pnpm lint`, `pnpm build` pass; production-build e2e
+  `frontend-foundation`, `theme`, `seo-foundation`, `public-leads`, `meeting-request`, `meeting-actions`: 39/39 with
+  the registry navbar CSS in place; `frontend-foundation` and `theme` re-run 25/25 after centring the mobile-sheet
+  actions. Navigation and drawer selectors were adapted to the new markup without changing assertions, and a
+  mobile-menu test was added (focus stays inside the sheet, Escape closes it, focus returns to the trigger). Manual
+  navigation pass on the production build before the CSS correction, both themes, desktop and mobile: 70/70 checks.
+  Screenshots reviewed after the correction: desktop header and mobile sheet in light and dark.
 
 ## Final Outcome
 

@@ -323,22 +323,21 @@ test.describe("@wu2 @layout icon-label horizontal layout", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openHomepage(page);
 
-    const menuButton = page.getByRole("button", { name: /menu|menú/i });
+    const menuButton = page.getByRole("button", { name: /^(open menu|abrir menú)$/i });
     await expect(menuButton).toBeVisible();
     await menuButton.click();
 
-    await page.waitForTimeout(300);
-    const drawerDialog = page.locator('[role="dialog"]');
+    const drawerDialog = page.getByRole("dialog", { name: /navigation menu|menú de navegación/i });
     await expect(drawerDialog).toBeVisible();
 
-    const drawerItems = page.locator('[data-drawer-item="true"]');
+    const drawerItems = drawerDialog.getByRole("navigation", { name: /mobile navigation|navegación móvil/i }).getByRole("link");
     const count = await drawerItems.count();
     expect(count).toBeGreaterThan(0);
 
     for (let i = 0; i < count; i++) {
       const item = drawerItems.nth(i);
-      const icon = item.locator("[data-action-icon]");
-      const label = item.locator("[data-action-label]");
+      const icon = item.locator("svg, img").first();
+      const label = item.locator("span").first();
 
       const iconBox = await icon.boundingBox();
       const labelBox = await label.boundingBox();
@@ -352,15 +351,42 @@ test.describe("@wu2 @layout icon-label horizontal layout", () => {
     }
   });
 
+  test("mobile menu traps focus and closes with Escape", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openHomepage(page);
+
+    const trigger = page.getByRole("button", { name: /^(open menu|abrir menú)$/i });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+
+    const dialog = page.getByRole("dialog", { name: /navigation menu|menú de navegación/i });
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+
+    await page.keyboard.press("Shift+Tab");
+    await expect.poll(() => dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+
+    for (let step = 0; step < 12; step += 1) {
+      await page.keyboard.press("Tab");
+      await expect.poll(() => dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+    }
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
   test("desktop Services nav item renders icon and label side-by-side", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openHomepage(page);
 
-    const servicesLink = page.locator('[data-action-variant="outlined"]').filter({ hasText: /service|servicio/i }).first();
+    const servicesLink = page
+      .getByRole("navigation", { name: /primary navigation|navegación principal/i })
+      .getByRole("link", { name: /services|servicios/i });
     await expect(servicesLink).toBeVisible();
 
-    const icon = servicesLink.locator("[data-action-icon]");
-    const label = servicesLink.locator("[data-action-label]");
+    const icon = servicesLink.locator("svg, img").first();
+    const label = servicesLink.locator("span").first();
 
     await expect(icon).toBeVisible();
     await expect(label).toBeVisible();

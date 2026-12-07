@@ -23,7 +23,8 @@ test.describe("@smoke @mocked-backend meeting request", () => {
     await modal.getByLabel("Name").fill("Eve Visitor");
     await modal.getByLabel("Email").fill("visitor@example.com");
     await modal.getByLabel("WhatsApp / Phone").fill("5491112345678");
-    await modal.getByLabel("Call reason").selectOption("project");
+    await modal.getByLabel("Call reason").click();
+    await page.getByRole("option", { name: "Project / service" }).click();
     await modal.getByRole("button", { name: "Choose date and time" }).click();
 
     const dateTimeModal = page.getByRole("dialog", { name: "Choose a date and time" });
@@ -56,7 +57,8 @@ test.describe("@smoke @mocked-backend meeting request on mobile", () => {
     await modal.getByLabel("Name").fill("Eve Visitor");
     await modal.getByLabel("Email").fill("visitor@example.com");
     await modal.getByLabel("WhatsApp / Phone").fill("5491112345678");
-    await modal.getByLabel("Call reason").selectOption("project");
+    await modal.getByLabel("Call reason").click();
+    await page.getByRole("option", { name: "Project / service" }).click();
     await modal.getByRole("button", { name: "Choose date and time" }).click();
     const dateTimeModal = page.getByRole("dialog", { name: "Choose a date and time" });
     await expect(dateTimeModal).toBeVisible();

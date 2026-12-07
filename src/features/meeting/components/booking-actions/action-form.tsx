@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
-import { ACTION_VARIANTS, Button } from "@/components/ui";
+import { Label } from "@/components/ui";
+import { Button } from "@/components/ui/raw/button";
+import { Textarea } from "@/components/ui/raw/textarea";
 import { contactLinks } from "@/data/content";
 import { ACTION_FORM_ACTIONS, type ActionFormAction } from "@/lib/meet/action-contract";
 import { ActionResultCard, ACTION_RESULT_VARIANTS } from "./action-result-card";
@@ -95,14 +97,20 @@ export function ActionForm({ action, allowReason = false, description, dictionar
         variant={replay ? ACTION_RESULT_VARIANTS.INFO : deliveryWarning ? ACTION_RESULT_VARIANTS.WARNING : state === ACTION_FORM_STATES.SUCCESS ? ACTION_RESULT_VARIANTS.SUCCESS : ACTION_RESULT_VARIANTS.ERROR}
       >
         {declineUnavailable ? (
-          <a
-            className="inline-flex items-center justify-center rounded-full border border-foreground/20 px-5 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:text-sm"
-            href={contactLinks.whatsApp}
-            rel="noreferrer"
-            target="_blank"
+          <Button
+            nativeButton={false}
+            render={<a href={contactLinks.whatsApp} rel="noreferrer" target="_blank" />}
+            role="link"
+            variant="outline"
+            onKeyDown={(event) => {
+              if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+            }}
+            onKeyUp={(event) => {
+              if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+            }}
           >
             {dictionary.meeting.actions.whatsapp}
-          </a>
+          </Button>
         ) : null}
       </ActionResultCard>
     );
@@ -114,23 +122,28 @@ export function ActionForm({ action, allowReason = false, description, dictionar
       {tokenReady && !hasToken ? <ActionResultCard message={dictionary.meet.action.proposalLinkNotActive} title={dictionary.meet.action.invalid} variant={ACTION_RESULT_VARIANTS.ERROR} /> : null}
       {state === ACTION_FORM_STATES.UNAVAILABLE ? (
         <ActionResultCard message={dictionary.meet.action.actionTemporarilyUnavailable} title={dictionary.meet.action.unavailable} variant={ACTION_RESULT_VARIANTS.ERROR}>
-          <a
-            className="inline-flex items-center justify-center rounded-full border border-foreground/20 px-5 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:text-sm"
-            href={contactLinks.whatsApp}
-            rel="noreferrer"
-            target="_blank"
+          <Button
+            nativeButton={false}
+            render={<a href={contactLinks.whatsApp} rel="noreferrer" target="_blank" />}
+            role="link"
+            variant="outline"
+            onKeyDown={(event) => {
+              if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+            }}
+            onKeyUp={(event) => {
+              if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+            }}
           >
             {dictionary.meeting.actions.whatsapp}
-          </a>
+          </Button>
         </ActionResultCard>
       ) : null}
       {allowReason ? (
         <div className="space-y-2">
-          <label className="text-base font-medium text-foreground md:text-sm" htmlFor="decline-reason">{dictionary.meet.action.declineReasonLabel}</label>
+          <Label htmlFor="decline-reason">{dictionary.meet.action.declineReasonLabel}</Label>
           <p className="text-base text-muted-foreground md:text-sm" id="decline-reason-hint">{dictionary.meet.action.declineReasonHint}</p>
-          <textarea
+          <Textarea
             aria-describedby="decline-reason-hint"
-            className="min-h-28 w-full rounded-2xl border border-border bg-surface/30 px-4 py-3 text-base text-foreground outline-none transition-colors focus:border-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:text-sm"
             id="decline-reason"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
@@ -139,8 +152,9 @@ export function ActionForm({ action, allowReason = false, description, dictionar
       ) : null}
       <Button
         disabled={!hasToken || isSubmitting}
+        type="button"
+        variant={action === ACTION_FORM_ACTIONS.DECLINE ? "destructive" : "default"}
         onClick={() => void handleSubmit()}
-        variant={action === ACTION_FORM_ACTIONS.DECLINE ? ACTION_VARIANTS.DANGER : undefined}
       >
         {isSubmitting ? dictionary.meet.action.submitting : submitLabel}
       </Button>

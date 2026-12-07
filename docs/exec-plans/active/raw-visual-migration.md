@@ -739,6 +739,24 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
     changed, no test disabled or removed. A blanket `react-server` resolve condition was not used because it would
     also change how React itself resolves in tests.
   - Remaining pre-PR item: `test:integration` needs the Firestore emulator and is run in the final validation.
+- 2026-12-07 — **Increment 4 (Primitives) done.**
+  - Remaining RAW items installed from `#v0.1.0`: `raw-link-button`, `raw-card`, `raw-badge`, `raw-input`,
+    `raw-textarea`, `raw-heading`, `raw-accordion`, `raw-navbar` (brings `raw-sheet` and the viewport helpers).
+    Duplicate `@property` blocks removed again.
+  - Meeting feature (modal form, date-time modal, slots, success, error, calendar controls, booking action pages)
+    and the contact form now use RAW `Button`, `Input`, `Textarea`, `Card` directly. Anchors use
+    `render={<a/>}` + `nativeButton={false}`. `SectionHeading` renders RAW `Heading` for string titles.
+    `Label`/`FormError` stay as the portfolio composite (no RAW equivalent). `IconButton` deleted (no consumers).
+  - Call-reason field: native `<select>` → RAW `Select` through RHF `Controller`, same name, values and validation.
+    Blur validation runs when the popup closes, because focus moves into the popup while it is open.
+  - The meeting form now owns its text fields instead of importing them from the service forms, which are removed
+    in increment 8. The name guard is still imported from there; the phone guard is a local copy until that file is
+    relocated or removed in increment 8.
+  - Consumer overrides added to `theme.css`: RAW headings and card titles use weight 600 (Neue Montreal has no 800,
+    the browser would synthesise it); `.mui-raw-positioner` is raised above the legacy modal — **temporary, remove
+    in increment 5** when the modal becomes a RAW dialog.
+  - The old primitives still exist for the services UI and the sections not migrated yet; they go in cleanup.
+  - Open for increment 5: Escape with the call-reason popup open can close the whole legacy modal.
 
 ## Validation
 
@@ -765,6 +783,11 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
 - Unit-test harness (2026-12-07), pnpm 12.21, `vitest@4.1.10`: `tests/unit` 24 files / 59 tests pass on Node 26.13.1
   and on Node 24.23.0; `tests/service` 4 files / 27 tests pass; `tests/api` 7 files / 36 tests pass (Node 26.13.1).
   `test:integration` (Firestore emulator) not run yet.
+- Increment 4, Primitives (2026-12-07): `pnpm typecheck` pass; `pnpm lint` pass; `pnpm build` pass; production-build
+  e2e `frontend-foundation`, `theme`, `public-leads`, `meeting-request`, `meeting-actions`: 33/33. Tests adapted
+  without changing assertions: the call-reason interaction (click trigger, pick option by role) and the contact
+  submit's icon/label locators. `meeting-backend-real.spec.ts` got the same interaction change and was not run (needs
+  the real backend). Browser check: contact form and meeting modal with the select popup in both themes.
 
 ## Final Outcome
 

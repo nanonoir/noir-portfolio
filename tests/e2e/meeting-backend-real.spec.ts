@@ -34,7 +34,8 @@ test.describe("@backend real route and Firestore emulator", () => {
     await modal.getByLabel("Name").fill("Backend Visitor");
     await modal.getByLabel("Email").fill("backend-visitor@example.com");
     await modal.getByLabel("WhatsApp / Phone").fill("5491112345678");
-    await modal.getByLabel("Call reason").selectOption("project");
+    await modal.getByLabel("Call reason").click();
+    await page.getByRole("option", { name: "Project / service" }).click();
     await modal.getByRole("button", { name: "Choose date and time" }).click();
     const dateTimeModal = page.getByRole("dialog", { name: "Choose a date and time" });
     const availabilityResponsePromise = page.waitForResponse((response) => response.url().includes("/api/availability?") && response.request().method() === "GET");

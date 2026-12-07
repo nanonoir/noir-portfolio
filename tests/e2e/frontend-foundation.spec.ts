@@ -410,8 +410,9 @@ test.describe("@wu2 @layout icon-label horizontal layout", () => {
     const submitButton = page.locator("#contact button[type='submit']");
     await expect(submitButton).toBeVisible();
 
-    const icon = submitButton.locator("[data-action-icon]");
-    const label = submitButton.locator("[data-action-label]");
+    const content = submitButton.locator(".mui-raw-button-content");
+    const icon = content.locator("svg");
+    const label = content.locator("span");
 
     await expect(icon).toBeVisible();
     await expect(label).toBeVisible();

@@ -1,7 +1,8 @@
 "use client";
 
 import type { Dictionary, Language } from "@/lib/i18n";
-import { Button, Modal } from "@/components/ui";
+import { Modal } from "@/components/ui";
+import { Button } from "@/components/ui/raw/button";
 import { DateTimeModal } from "./date-time-modal";
 import { MeetingError } from "./meeting-error";
 import { MeetingModalForm } from "./meeting-modal-form";
@@ -47,7 +48,7 @@ export function MeetingModal({
   const isSubmitting = lifecycle.step === "loading";
   const footer = lifecycle.step === "form" ? (
     <div className="flex flex-col gap-3 sm:flex-row sm:justify-between">
-      <Button className="hidden md:inline-flex" variant="outlined" onClick={lifecycle.handleClose}>{dictionary.meeting.actions.close}</Button>
+      <Button className="hidden md:inline-flex" type="button" variant="outline" onClick={lifecycle.handleClose}>{dictionary.meeting.actions.close}</Button>
       <Button disabled={isSubmitting} form={formId} type="submit">{dictionary.meeting.actions.confirm}</Button>
     </div>
   ) : null;

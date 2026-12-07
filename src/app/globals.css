@@ -17,7 +17,6 @@
   --space-section-heading-gap: 1.75rem;
 }
 
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -1113,6 +1112,12 @@ select {
   :where([data-style="raw"][data-shape="irregular"], [data-shape="irregular"]) {
     --mui-raw-media-clip: initial;
   }
+  :root,
+  [data-shape="rounded"] {
+    --shape-radius-control: 0.625rem;
+    --shape-radius-surface: 0.875rem;
+    --shape-radius-overlay: 0.875rem;
+  }
 }
 
 @layer components {
@@ -1168,6 +1173,29 @@ select {
   .mui-silhouette[data-media="true"]:hover > .mui-silhouette-visual > .mui-silhouette-media-pulse > .mui-silhouette-media-tilt {
     rotate: calc(var(--mui-interaction-motion, 1) * var(--mui-interaction-tilt-enabled, 0) * var(--mui-interaction-tilt-angle, var(--mui-interaction-default-tilt-angle, -0.8deg)));
     scale: calc(1 + var(--mui-interaction-motion, 1) * var(--mui-interaction-tilt-enabled, 0) * (var(--mui-interaction-tilt-scale, var(--mui-interaction-default-tilt-scale, 1.01)) - 1));
+    }
+  .mui-interaction-target:where(:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-pulse > .mui-interaction-tilt,
+    .mui-interaction-target:where(:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-layout > .mui-interaction-layout > .mui-interaction-pulse > .mui-interaction-tilt {
+    rotate: calc(var(--mui-interaction-motion, 1) * var(--mui-interaction-tilt-enabled, var(--mui-interaction-local-tilt, 1)) * var(--mui-interaction-tilt-angle, var(--mui-interaction-default-tilt-angle, -0.8deg)));
+    scale: calc(1 + var(--mui-interaction-motion, 1) * var(--mui-interaction-tilt-enabled, var(--mui-interaction-local-tilt, 1)) * (var(--mui-interaction-tilt-scale, var(--mui-interaction-default-tilt-scale, 1.01)) - 1));
+    }
+  .mui-interaction-target:where(:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-layout > .mui-interaction-layout > .mui-interaction-shake,
+    .mui-interaction-target:where(:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-shake {
+    --mui-interaction-gain: var(--mui-interaction-content-wobble-enabled, var(--mui-interaction-local-strength, 1));
+    animation-play-state: var(--mui-interaction-play-state, running);
+    }
+  .mui-interaction-target:where(:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-pulse,
+    .mui-interaction-target:where(:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-layout > .mui-interaction-layout > .mui-interaction-pulse {
+    animation: var(--mui-interaction-animation, var(--mui-interaction-pulse-hover-animation, none)) 280ms ease-out 1;
+    }
+  .mui-raw-button:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled]) > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline,
+    .mui-raw-card:hover > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline,
+    .mui-raw-popover:hover > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline {
+    animation-name: var(--mui-raw-shape-animation, var(--mui-interaction-animation, var(--mui-raw-morph-continuous-animation, none))), var(--mui-raw-shape-animation, var(--mui-interaction-animation, var(--mui-raw-morph-hover-animation, mui-raw-comic-frame)));
+    }
+  .mui-raw-overlay:hover > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline,
+    .mui-raw-select-trigger:hover:not([data-disabled]) > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline {
+    animation-name: var(--mui-raw-shape-animation, var(--mui-interaction-animation, var(--mui-raw-morph-continuous-animation, none))), var(--mui-raw-shape-animation, var(--mui-interaction-animation, var(--mui-raw-morph-hover-animation, mui-raw-comic-frame)));
     }
   }
 
@@ -2563,6 +2591,31 @@ select {
   .mui-silhouette[data-reveal="hover"] {
     --mui-silhouette-visible: 1;
     }
+  }
+  .mui-interaction-target:where(:active:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-pulse,
+  .mui-interaction-target:where(:active:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-layout > .mui-interaction-layout > .mui-interaction-pulse {
+    scale: calc(1 + var(--mui-interaction-motion, 1) * var(--mui-interaction-pulse-press-enabled, var(--mui-interaction-local-press, 1)) * (var(--mui-interaction-scale, var(--mui-interaction-default-scale, 0.99)) - 1));
+  }
+  .mui-raw-button:disabled > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline,
+  .mui-raw-button[aria-disabled="true"] > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline,
+  .mui-raw-button[data-disabled] > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline {
+    animation: none;
+  }
+  .mui-raw-sheet[data-side="top"] > .mui-raw-panel-body,
+  .mui-raw-sheet[data-side="bottom"] > .mui-raw-panel-body,
+  .mui-raw-drawer[data-swipe-axis="y"] > .mui-raw-panel-body {
+    flex: 1 1 auto;
+    gap: clamp(0.75rem, 2.5dvh, 1.5rem);
+    padding-block: clamp(2.5rem, 6dvh, 3rem) clamp(1rem, 4dvh, 2rem);
+  }
+  .mui-raw-sheet[data-side="top"] > .mui-raw-panel-body > *,
+  .mui-raw-sheet[data-side="bottom"] > .mui-raw-panel-body > *,
+  .mui-raw-drawer[data-swipe-axis="y"] > .mui-raw-panel-body > * {
+    flex-shrink: 0;
+  }
+  .mui-silhouette[data-reveal="hover"]:focus-within,
+  :where(a, button):focus-visible > .mui-silhouette[data-reveal="hover"] {
+    --mui-silhouette-visible: 1;
   }
 }
   @property --mui-interaction-phase {

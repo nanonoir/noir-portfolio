@@ -9,7 +9,7 @@ type LabelProps = {
 
 export function Label({ children, htmlFor, required = false }: LabelProps) {
   return (
-    <label className="text-base font-medium text-foreground md:text-sm" htmlFor={htmlFor}>
+    <label className="text-base font-semibold text-foreground md:text-sm" htmlFor={htmlFor}>
       {children}
       {required ? <span className="ml-1 text-muted-foreground" aria-hidden="true">*</span> : null}
     </label>
@@ -27,7 +27,7 @@ export function FormError({ children, id }: FormErrorProps) {
   }
 
   return (
-    <p className="inline-flex items-start gap-2 text-base text-danger md:text-sm" id={id} role="alert">
+    <p className="inline-flex items-start gap-2 text-base text-[color:var(--destructive)] md:text-sm" id={id} role="alert">
       <HandwrittenIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" icon="error" />
       <span>{children}</span>
     </p>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Heading } from "@/components/ui/raw/heading";
 
 type SectionHeadingProps = {
   label?: string;
@@ -6,6 +7,8 @@ type SectionHeadingProps = {
   description?: ReactNode;
   className?: string;
 };
+
+const headingClassName = "text-4xl text-foreground lg:text-[3.25rem]";
 
 export function SectionHeading({
   className,
@@ -28,9 +31,13 @@ export function SectionHeading({
             {label}
           </p>
         ) : null}
-        <h2 className="text-4xl font-semibold leading-[1.08] tracking-[-0.04em] text-foreground lg:text-[3.25rem] lg:leading-[1.05]">
-          {title}
-        </h2>
+        {typeof title === "string" ? (
+          <Heading as="h2" className={headingClassName}>{title}</Heading>
+        ) : (
+          <h2 className={`mui-raw-heading ${headingClassName}`}>
+            {title}
+          </h2>
+        )}
       </div>
       {description ? (
         <p className="max-w-[65ch] text-base leading-7 text-body-foreground">

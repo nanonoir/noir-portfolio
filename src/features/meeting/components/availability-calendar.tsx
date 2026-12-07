@@ -11,6 +11,7 @@ import {
   MAX_HORIZON_DAYS,
 } from "../lib/date-time-constants";
 import type { AvailabilityState } from "../lib/date-time-constants";
+import { Button } from "@/components/ui/raw/button";
 import { MeetingSlots } from "./meeting-slots";
 
 export type AvailabilityCalendarSelection = {
@@ -251,31 +252,33 @@ export function AvailabilityCalendar({
             {getMonthLabel(visibleMonth, language)}
           </h3>
           <div className="flex gap-2">
-            <button
+            <Button
               aria-label={dictionary.meeting.dateTime.previousMonth}
-              className="grid size-11 place-items-center rounded-full border border-border text-foreground transition-colors hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none"
               disabled={visibleMonth <= minimumMonth}
+              size="icon"
               type="button"
+              variant="outline"
               onClick={() => changeMonth(-1)}
             >
-              ←
-            </button>
-            <button
+              <span aria-hidden="true">←</span>
+            </Button>
+            <Button
               aria-label={dictionary.meeting.dateTime.nextMonth}
-              className="grid size-11 place-items-center rounded-full border border-border text-foreground transition-colors hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none"
               disabled={visibleMonth >= maximumMonth}
+              size="icon"
               type="button"
+              variant="outline"
               onClick={() => changeMonth(1)}
             >
-              →
-            </button>
+              <span aria-hidden="true">→</span>
+            </Button>
           </div>
         </div>
 
         <div aria-label={dictionary.meeting.dateTime.calendarLabel} className="space-y-1.5" role="grid">
           <div className="grid grid-cols-7 gap-1.5" role="row">
             {weekdayLabels.map((label) => (
-              <span className="py-1 text-center text-[10px] font-medium text-muted-foreground capitalize" key={label} role="columnheader">
+              <span className="py-1 text-center text-[10px] font-semibold text-muted-foreground capitalize" key={label} role="columnheader">
                 {label}
               </span>
             ))}
@@ -296,7 +299,7 @@ export function AvailabilityCalendar({
                       aria-label={getDateLabel(date, language)}
                       aria-pressed={selected}
                       className={[
-                        "flex min-h-11 w-full min-w-0 items-center justify-center rounded-xl border px-1 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none",
+                        "flex min-h-11 w-full min-w-0 items-center justify-center rounded-xl border px-1 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none",
                         selected
                           ? "border-foreground bg-foreground text-background"
                           : selectable

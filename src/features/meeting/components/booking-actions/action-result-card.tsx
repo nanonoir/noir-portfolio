@@ -17,10 +17,10 @@ type ActionResultCardProps = {
 };
 
 const variantClasses: Record<ActionResultVariant, string> = {
-  error: "border-red-500/40 bg-red-500/10 text-red-500",
+  error: "status-danger",
   info: "border-border bg-surface/30 text-body-foreground",
-  success: "border-foreground/30 bg-surface/40 text-foreground",
-  warning: "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  success: "border-success/30 bg-success-surface text-success",
+  warning: "status-warning",
 };
 
 export function ActionResultCard({ children, message, title, variant }: ActionResultCardProps) {

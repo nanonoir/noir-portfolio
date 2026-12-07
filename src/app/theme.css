@@ -147,3 +147,21 @@
 html {
   background: var(--nn-paper);
 }
+
+/*
+ * Neue Montreal ships 400 and 600 only. RAW headings and card titles request
+ * 800, which the browser would synthesize.
+ */
+:root [data-style="raw"] .mui-raw-heading,
+:root [data-style="raw"] .mui-raw-card-title {
+  font-weight: 600;
+}
+
+/*
+ * The portfolio modal (still the pre-Dialog adapter) is z-50 and clips overflow.
+ * RAW select popups portal to the body at the same z-index, so they would paint
+ * underneath that dialog. Remove this once the modal is a RAW dialog.
+ */
+:root [data-style="raw"] .mui-raw-positioner {
+  z-index: 70;
+}

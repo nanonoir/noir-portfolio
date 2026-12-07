@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import type { Dictionary, Language } from "@/lib/i18n";
-import { Button, Modal } from "@/components/ui";
+import { Modal } from "@/components/ui";
+import { Button } from "@/components/ui/raw/button";
 import { AvailabilityCalendar, type AvailabilityCalendarSelection } from "./availability-calendar";
 import {
   getVisitorTimeZone,
@@ -47,8 +48,8 @@ export function DateTimeModal({
       closeLabel={closeLabel}
       footer={(
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-          <Button className="hidden md:inline-flex" variant="outlined" onClick={onClose}>{dictionary.meeting.dateTime.cancel}</Button>
-          <Button disabled={!canConfirm} onClick={() => onConfirm(selection)}>
+          <Button className="hidden md:inline-flex" type="button" variant="outline" onClick={onClose}>{dictionary.meeting.dateTime.cancel}</Button>
+          <Button disabled={!canConfirm} type="button" onClick={() => onConfirm(selection)}>
             {dictionary.meeting.dateTime.confirm}
           </Button>
         </div>

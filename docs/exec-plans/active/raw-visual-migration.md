@@ -662,6 +662,10 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
     because `tests/setup.ts` imports modules guarded by `server-only`, which throws outside the `react-server`
     condition. The same failure reproduces on untouched `main` @ `7525026` in a clean worktree, so it predates the
     upgrade. Recorded for the tech-debt tracker; needs the owner's usual test environment or a separate fix.
+  - `next@16.5.1` and its companion packages are newer than pnpm's minimum release age, so pnpm added them to
+    `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` when they were requested explicitly. The exclusion is
+    committed so frozen installs resolve; it lists exact versions only and can be dropped once they age past the
+    policy window. Owner to confirm this is acceptable (alternative: pin the previous patch release).
   - `.env.test` was created locally from `.env.test.example` (git-ignored) as the test setup requires.
 - 2026-12-07 — `nanonoir/miscellaneous-ui` now has tag `v0.1.0` (`db80e8e`). No GitHub Release object exists for it
   yet; the shadcn CLI pins by git ref, so the tag is sufficient for installation.

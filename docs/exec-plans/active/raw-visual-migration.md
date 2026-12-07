@@ -854,6 +854,7 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   `h3` per project, carousel, calendar arrow keys, slot `aria-pressed`, booking pages in both themes; reduced
   motion leaves no running animation on hero buttons. Not run in this increment: `tests/unit` (no logic touched),
   `test:integration`, Firefox/WebKit (increment 10).
+  Vercel Preview for commit `f6a336d` is Ready (`nahuelnoir-eptfehl71-nanonoir.vercel.app`, build 35s).
 
 ## Final Outcome
 

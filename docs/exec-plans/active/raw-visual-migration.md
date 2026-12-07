@@ -576,7 +576,7 @@ Desktop and 390px, both themes, keyboard only where applicable:
 
 | # | Risk / blocker | Severity | Mitigation |
 | --- | --- | --- | --- |
-| R1 | RAW release `v0.1.0` not yet published | Blocker for the RAW install | Proceed with RAW-independent work; no alternative mechanism |
+| R1 | ~~RAW release `v0.1.0` not yet published~~ | Closed 2026-12-07 | Release published and certified; all adds use `#v0.1.0` |
 | R2 | RAW is designed and certified light-only; dark is portfolio-owned | High | Proven at Checkpoint 1 on one component per overlay family before extending; literals overridden from `theme.css`; if an incompatibility needs a registry edit, stop and present alternatives |
 | R3 | RAW literals not driven by tokens (destructive text, overlay scrim, decoration strokes) | Medium | Review in Foundation; consumer selectors in `theme.css` |
 | R4 | Flash of wrong theme or hydration mismatch | Medium | Inline head script, `suppressHydrationWarning`, `useSyncExternalStore`; `theme.spec.ts` |
@@ -669,6 +669,45 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   - `.env.test` was created locally from `.env.test.example` (git-ignored) as the test setup requires.
 - 2026-12-07 — `nanonoir/miscellaneous-ui` now has tag `v0.1.0` (`db80e8e`). No GitHub Release object exists for it
   yet; the shadcn CLI pins by git ref, so the tag is sufficient for installation.
+- 2026-12-07 — **Distribution blocker resolved (R1 closed).** Owner confirmed release `v0.1.0` (`db80e8e`) as published
+  and certified (GitHub Release `nanonoir/miscellaneous-ui/releases/tag/v0.1.0`; `raw-button` and `raw-catalog`
+  verified in a clean consumer on Next.js 16.3.8 / React 19; 430 internal edges pinned to `v0.1.0`). Every `add` uses
+  `#v0.1.0`.
+- 2026-12-07 — **Increment 3 (Foundation) done; waiting at Checkpoint 1.**
+  - Installed from `#v0.1.0`, one item per command, after dry runs: `raw-button`, `raw-dialog`, `raw-select`,
+    `raw-sonner`, `shared-container`, `shared-section`, `shared-stack`, `shared-grid`, `shared-cluster`. Remaining
+    items (`raw-link-button`, `raw-card`, `raw-badge`, `raw-input`, `raw-textarea`, `raw-accordion`, `raw-heading`,
+    `raw-navbar`) are installed in the increments that use them.
+  - `components.json` written by hand (no `shadcn init`). Packages added by the CLI: `@base-ui/react`, `cn`,
+    `class-variance-authority`, `lucide-react`, `sonner`, `@fontsource/archivo`, `@fontsource/barlow-condensed`.
+  - Fonts: Neue Montreal (400, 400 italic, 600) through `next/font/local`, IBM Plex Mono (400, 500) through
+    `next/font/google`; Geist, Geist Mono and Newsreader removed. The `editorial` utility now resolves to Neue
+    Montreal italic and is removed with its usages in the sections increment.
+  - `src/app/theme.css` holds both palettes and every override; the colour tokens left `globals.css`. Scope
+    attributes on `<body>` of both shells. `ThemeProvider` follows the system until an explicit choice is stored,
+    switches instantly, and the clip-path overlay is gone. The no-flash script is the first child of `<body>` (not
+    `<head>`: the shells are components outside `app/`, where `<head>` trips `@next/next/no-head-element`); it still
+    runs before any content paints.
+  - **Dark theme viability: confirmed without editing registry files.** Unlayered `:root [data-style="raw"]` rules
+    override RAW's layered defaults, including `color-scheme`. Two RAW literals needed consumer overrides: destructive
+    button text (`#fffaf1`) and the overlay backdrop (`rgb(36 31 26 / 35%)`). Sonner's fixed `theme="light"` is
+    harmless because the toast paints from tokens.
+  - **Decision for the owner at Checkpoint 1 — RAW outlines.** RAW draws outlines and hard shadows with `--border`
+    (ink in its defaults). The approved border `#D4D3CE` / `#484848` is about 1.4:1 on paper, too faint for a control
+    boundary. Implemented: portfolio dividers and hairlines use the approved border; RAW parts keep an ink outline
+    (one rule in `theme.css`, `[class*="mui-raw-"] { --border: var(--nn-ink) }`). Alternative: delete that rule so RAW
+    outlines also use the approved border (softer, weaker boundaries, loses RAW's drawn look).
+  - `@property --mui-interaction-*`: nine installs left four identical sets (12 declarations). Reviewed as harmless;
+    the three duplicate sets were deleted, as `installation.md:89` allows. Later adds append them again; dedupe once
+    more at cleanup.
+  - Blocker found and fixed: the shadcn CLI aborts when `pnpm install` exits non-zero, which the two undecided
+    `allowBuilds` placeholders caused. `@firebase/util` and `protobufjs` are now `false`, which is what was
+    effectively happening (their install scripts were already skipped).
+  - Temporary probe route `/raw-probe` (not linked, `noindex`) shows the Foundation components; `theme.spec.ts` uses
+    it for overlays until the real ones are migrated. Removed in cleanup.
+  - Intermediate state, expected until increments 4–7: the old portfolio primitives now read the new tokens, so
+    `bg-primary` elements are accent yellow. Seen and left for the sections increment: the hero photo shows a light
+    vignette in the dark theme.
 
 ## Validation
 
@@ -678,6 +717,18 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
 - Increment 2, framework upgrade (2026-12-07): `pnpm lint` pass; `pnpm typecheck` pass; `pnpm typecheck:prod` pass;
   `pnpm build` pass (all 23 routes generated); `pnpm test:e2e:foundation` 14/14 pass against the production build.
   `pnpm test:unit` not validated: 24 suites fail at import, identically on `main` before the upgrade (see Progress).
+- Increment 3, Foundation (2026-12-07), on Next.js 16.5.1 / React 19.3.1 (RAW was certified on 16.3.8):
+  `pnpm typecheck` pass; `pnpm lint` pass, no warnings; `pnpm build` pass.
+  `playwright.verify.config.ts` (production build): `frontend-foundation.spec.ts` 14/14 and `theme.spec.ts` 10/10.
+  Two foundation tests were adapted to the replaced implementation without weakening them: the typeface test now
+  asserts Neue Montreal on the body and that the 400 regular and italic faces load; the status-contrast test now
+  switches the theme on `<html>`, where the dark tokens actually live.
+  Browser checks on the production build: light and dark paper/ink exact; three Neue Montreal faces and IBM Plex Mono
+  loaded; `irregular` outlines drawn and `expressive` values active; dialog, select popup and toast render in body
+  portals with the active theme; Escape closes the dialog and focus returns to its trigger; no console errors or
+  warnings; under `prefers-reduced-motion: reduce` a hovered RAW button has no running animation or transform (two
+  running without it).
+  Not validated yet: `pnpm test:unit` (pre-existing failure, see Progress); Vercel preview build.
 
 ## Final Outcome
 

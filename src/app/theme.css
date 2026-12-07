@@ -1,0 +1,149 @@
+/*
+ * Portfolio theme. Consumer-owned and unlayered: every rule here wins over the
+ * registry-managed RAW defaults in globals.css (`@layer base` / `components`).
+ * RAW ships light-only; the dark theme is defined entirely in this file.
+ * Never edit the registry blocks to change a colour, a font or a state.
+ */
+
+/* ---- Approved palette ---------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+
+  /* Identity (approved, do not alter) */
+  --nn-paper: #f5f4ef;
+  --nn-ink: #111111;
+  --nn-card: #ffffff;
+  --nn-muted: #e8e7e2;
+  --nn-muted-foreground: #626262;
+  --nn-border: #d4d3ce;
+  --nn-accent: #facc15;
+  --nn-accent-foreground: #111111;
+
+  /* Secondary (adjustable for accessibility) */
+  --nn-body-foreground: #333333;
+  --nn-popover: #ffffff;
+  --nn-control-outline: #8a8985;
+  --nn-destructive: #b3261e;
+  --nn-destructive-foreground: #ffffff;
+  --nn-overlay-scrim: rgb(17 17 17 / 45%);
+  --nn-surface-contrast: #111111;
+  --nn-surface-contrast-foreground: #f5f4ef;
+  --nn-glass-background: rgb(245 244 239 / 72%);
+  --nn-glass-border: rgb(17 17 17 / 10%);
+  --nn-shadow-pill: 0 10px 40px -12px rgb(0 0 0 / 0.18), 0 2px 8px -2px rgb(0 0 0 / 0.06);
+
+  --success: oklch(0.36 0.1 150);
+  --success-surface: oklch(0.94 0.04 150);
+  --warning: oklch(0.4 0.1 80);
+  --warning-surface: oklch(0.95 0.04 80);
+  --danger: oklch(0.42 0.16 25);
+  --danger-surface: oklch(0.94 0.045 25);
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  --nn-paper: #202020;
+  --nn-ink: #f5f4ef;
+  --nn-card: #292929;
+  --nn-muted: #303030;
+  --nn-muted-foreground: #b0b0b0;
+  --nn-border: #484848;
+
+  --nn-body-foreground: #d2d1cc;
+  --nn-popover: #292929;
+  --nn-control-outline: #7a7a7a;
+  --nn-destructive: #f2857b;
+  --nn-destructive-foreground: #111111;
+  --nn-overlay-scrim: rgb(0 0 0 / 60%);
+  --nn-surface-contrast: #141414;
+  --nn-glass-background: rgb(32 32 32 / 62%);
+  --nn-glass-border: rgb(245 244 239 / 12%);
+  --nn-shadow-pill: 0 18px 50px -16px rgb(0 0 0 / 0.7), 0 2px 8px -2px rgb(0 0 0 / 0.4);
+
+  --success: oklch(0.82 0.1 150);
+  --success-surface: oklch(0.27 0.04 150);
+  --warning: oklch(0.85 0.1 80);
+  --warning-surface: oklch(0.28 0.04 80);
+  --danger: oklch(0.78 0.14 25);
+  --danger-surface: oklch(0.28 0.045 25);
+}
+
+/* ---- Semantic tokens ------------------------------------------------------
+ * Declared on the document and again on the RAW scope, because the registry
+ * re-declares the shadcn aliases on `[data-style="raw"]`. Both themes resolve
+ * through the palette above, so no component needs a theme condition.
+ */
+
+:root,
+:root [data-style="raw"] {
+  --background: var(--nn-paper);
+  --foreground: var(--nn-ink);
+  --body-foreground: var(--nn-body-foreground);
+  --card: var(--nn-card);
+  --card-foreground: var(--nn-ink);
+  --popover: var(--nn-popover);
+  --popover-foreground: var(--nn-ink);
+  --primary: var(--nn-accent);
+  --primary-foreground: var(--nn-accent-foreground);
+  --secondary: var(--nn-muted);
+  --secondary-foreground: var(--nn-ink);
+  --muted: var(--nn-muted);
+  --muted-foreground: var(--nn-muted-foreground);
+  --accent: var(--nn-accent);
+  --accent-foreground: var(--nn-accent-foreground);
+  --destructive: var(--nn-destructive);
+  --destructive-foreground: var(--nn-destructive-foreground);
+  --border: var(--nn-border);
+  --border-strong: var(--nn-control-outline);
+  --input: var(--nn-control-outline);
+  --ring: var(--nn-ink);
+  --surface: var(--nn-muted);
+  --surface-contrast: var(--nn-surface-contrast);
+  --surface-contrast-foreground: var(--nn-surface-contrast-foreground);
+  --overlay-scrim: var(--nn-overlay-scrim);
+  --glass-background: var(--nn-glass-background);
+  --glass-border: var(--nn-glass-border);
+  --shadow-pill: var(--nn-shadow-pill);
+}
+
+/* ---- RAW scope parameters ------------------------------------------------- */
+
+:root [data-style="raw"] {
+  --mui-raw-paper: var(--nn-paper);
+  --mui-raw-ink: var(--nn-ink);
+  --mui-raw-accent: var(--nn-accent);
+  --mui-raw-font-body: var(--font-neue-montreal), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mui-raw-font-display: var(--font-neue-montreal), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  color-scheme: light;
+}
+
+:root.dark [data-style="raw"] {
+  color-scheme: dark;
+}
+
+/*
+ * RAW draws its outlines and hard shadows with `--border`, which is ink in the
+ * registry defaults. The approved hairline border is too faint for a control
+ * boundary (about 1.4:1 on paper), so RAW parts keep an ink outline while
+ * portfolio dividers use the approved border.
+ */
+:root [data-style="raw"] [class*="mui-raw-"] {
+  --border: var(--nn-ink);
+}
+
+/* ---- RAW literals that do not follow the theme ---------------------------- */
+
+:root [data-style="raw"] .mui-raw-button-destructive {
+  color: var(--destructive-foreground);
+}
+
+:root [data-style="raw"] .mui-raw-backdrop {
+  background: var(--overlay-scrim);
+}
+
+html {
+  background: var(--nn-paper);
+}

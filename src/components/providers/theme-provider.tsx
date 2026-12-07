@@ -1,16 +1,8 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import type { CSSProperties, TransitionEvent } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
+
+import { THEME_STORAGE_KEY } from "@/components/providers/theme-constants";
 
 export type Theme = "light" | "dark";
 
@@ -18,34 +10,42 @@ type ThemeContextValue = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
-  toggleThemeAt: (origin: { x: number; y: number }) => void;
 };
 
-const STORAGE_KEY = "nn-theme";
 const THEME_CHANGE_EVENT = "nn-theme-change";
+const SYSTEM_DARK_QUERY = "(prefers-color-scheme: dark)";
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
-type ThemeTransition = { phase: "idle" | "expanding" | "foreground"; origin: { x: number; y: number }; radius: number; target: Theme };
 
 function applyTheme(theme: Theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
 }
 
-function readStoredTheme(): Theme {
-  if (typeof window === "undefined") {
-    return "light";
+function readStoredTheme(): Theme | null {
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return stored === "dark" || stored === "light" ? stored : null;
+  } catch {
+    return null;
   }
+}
 
-  return window.localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";
+/** An explicit stored choice wins; otherwise the system preference decides. */
+function readTheme(): Theme {
+  return readStoredTheme() ?? (window.matchMedia(SYSTEM_DARK_QUERY).matches ? "dark" : "light");
 }
 
 function subscribeToTheme(callback: () => void) {
+  const systemPreference = window.matchMedia(SYSTEM_DARK_QUERY);
+
   window.addEventListener("storage", callback);
   window.addEventListener(THEME_CHANGE_EVENT, callback);
+  systemPreference.addEventListener("change", callback);
 
   return () => {
     window.removeEventListener("storage", callback);
     window.removeEventListener(THEME_CHANGE_EVENT, callback);
+    systemPreference.removeEventListener("change", callback);
   };
 }
 
@@ -54,85 +54,32 @@ function getServerThemeSnapshot(): Theme {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const theme = useSyncExternalStore(
-    subscribeToTheme,
-    readStoredTheme,
-    getServerThemeSnapshot,
-  );
-  const [transition, setTransition] = useState<ThemeTransition>({ phase: "idle", origin: { x: 0, y: 0 }, radius: 0, target: "light" });
-  const pendingThemeRef = useRef<Theme | null>(null);
+  const theme = useSyncExternalStore(subscribeToTheme, readTheme, getServerThemeSnapshot);
 
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
 
+  // Phase 1 switches instantly. A transition can be added here in Phase 2.
   const setTheme = useCallback((nextTheme: Theme) => {
-    window.localStorage.setItem(STORAGE_KEY, nextTheme);
-    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // Storage unavailable: the choice applies to this page view only.
+    }
     applyTheme(nextTheme);
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   }, []);
 
   const toggleTheme = useCallback(() => {
     setTheme(theme === "dark" ? "light" : "dark");
   }, [setTheme, theme]);
 
-  const toggleThemeAt = useCallback((origin: { x: number; y: number }) => {
-    if (transition.phase !== "idle") return;
-    const nextTheme = theme === "dark" ? "light" : "dark";
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setTheme(nextTheme);
-      return;
-    }
-
-    const radius = Math.hypot(
-      Math.max(origin.x, window.innerWidth - origin.x),
-      Math.max(origin.y, window.innerHeight - origin.y),
-    ) + 12;
-    pendingThemeRef.current = nextTheme;
-    setTransition({ phase: "expanding", origin, radius, target: nextTheme });
-  }, [setTheme, theme, transition.phase]);
-
-  function handleTransitionEnd(event: TransitionEvent<HTMLDivElement>) {
-    if (event.target !== event.currentTarget || event.propertyName !== "clip-path") return;
-    const nextTheme = pendingThemeRef.current;
-    if (!nextTheme) return;
-    pendingThemeRef.current = null;
-    setTheme(nextTheme);
-    window.dispatchEvent(new CustomEvent("theme-transition-foreground", { detail: { duration: 220 } }));
-    setTransition((current) => ({ ...current, phase: "foreground" }));
-    window.setTimeout(() => {
-      setTransition((current) => ({ ...current, phase: "idle" }));
-    }, 220);
-  }
-
-  const value = useMemo(
-    () => ({ theme, setTheme, toggleTheme, toggleThemeAt }),
-    [setTheme, theme, toggleTheme, toggleThemeAt],
-  );
-
-  const overlayStyle = {
-    "--theme-origin-x": `${transition.origin.x}px`,
-    "--theme-origin-y": `${transition.origin.y}px`,
-    "--theme-reveal-radius": `${transition.radius}px`,
-  } as CSSProperties;
+  const value = useMemo(() => ({ theme, setTheme, toggleTheme }), [setTheme, theme, toggleTheme]);
 
   return (
     <ThemeContext.Provider value={value}>
-      <div
-        className="theme-transition-content"
-        data-theme-busy={transition.phase !== "idle" ? "true" : undefined}
-        data-theme-foreground={transition.phase === "foreground" ? "true" : undefined}
-      >
-        {children}
-      </div>
-      <div
-        aria-hidden="true"
-        className="theme-transition-overlay"
-        data-theme-target={transition.target}
-        data-theme-transition={transition.phase}
-        onTransitionEnd={handleTransitionEnd}
-        style={overlayStyle}
-      />
+      <div className="theme-transition-content">{children}</div>
     </ThemeContext.Provider>
   );
 }

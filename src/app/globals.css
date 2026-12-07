@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "@fontsource/barlow-condensed/800.css";
+@import "@fontsource/archivo/400.css";
+@import "@fontsource/archivo/600.css";
+@import "./theme.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -6,26 +10,6 @@
   /* Responsive sticky-header offset used for scroll-margin-top and
      scroll-padding-top. Mobile: ~72px; tablet/desktop: ~88px. */
   --scroll-header-offset: 72px;
-  --background: oklch(0.995 0 0);
-  --foreground: oklch(0.1 0 0);
-  --body-foreground: oklch(0.32 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --card: oklch(1 0 0);
-  --surface: oklch(0.975 0 0);
-  --border: oklch(0.91 0 0);
-  --border-strong: oklch(0.82 0 0);
-  --primary: oklch(0.1 0 0);
-  --primary-foreground: oklch(0.995 0 0);
-  --success: oklch(0.36 0.1 150);
-  --success-surface: oklch(0.94 0.04 150);
-  --warning: oklch(0.4 0.1 80);
-  --warning-surface: oklch(0.95 0.04 80);
-  --danger: oklch(0.42 0.16 25);
-  --danger-surface: oklch(0.94 0.045 25);
-  --glass-background: oklab(1 0 0 / 0.7);
-  --glass-border: oklab(0 0 0 / 0.1);
-  --shadow-pill: 0 10px 40px -12px rgb(0 0 0 / 0.18),
-    0 2px 8px -2px rgb(0 0 0 / 0.06);
   --duration-press: 140ms;
   --duration-interactive: 240ms;
   --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
@@ -33,28 +17,6 @@
   --space-section-heading-gap: 1.75rem;
 }
 
-.dark {
-  --background: oklch(0.12 0 0);
-  --foreground: oklch(0.96 0 0);
-  --body-foreground: oklch(0.78 0 0);
-  --muted-foreground: oklch(0.68 0 0);
-  --card: oklch(0.16 0 0);
-  --surface: oklch(0.16 0 0);
-  --border: oklch(0.26 0 0);
-  --border-strong: oklch(0.36 0 0);
-  --primary: oklch(0.96 0 0);
-  --primary-foreground: oklch(0.12 0 0);
-  --success: oklch(0.82 0.1 150);
-  --success-surface: oklch(0.22 0.04 150);
-  --warning: oklch(0.85 0.1 80);
-  --warning-surface: oklch(0.23 0.04 80);
-  --danger: oklch(0.78 0.14 25);
-  --danger-surface: oklch(0.23 0.045 25);
-  --glass-background: oklab(0 0 0 / 0.55);
-  --glass-border: oklab(1 0 0 / 0.12);
-  --shadow-pill: 0 18px 50px -16px rgb(0 0 0 / 0.7),
-    0 2px 8px -2px rgb(0 0 0 / 0.4);
-}
 
 @theme inline {
   --color-background: var(--background);
@@ -73,16 +35,18 @@
   --color-warning-surface: var(--warning-surface);
   --color-danger: var(--danger);
   --color-danger-surface: var(--danger-surface);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-editorial: var(--font-newsreader);
+  --font-sans: var(--font-neue-montreal);
+  --font-mono: var(--font-ibm-plex-mono);
   --shadow-pill: var(--shadow-pill);
+  --radius-control: var(--shape-radius-control);
+  --radius-surface: var(--shape-radius-surface);
+  --radius-overlay: var(--shape-radius-overlay);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-neue-montreal), "Helvetica Neue", Helvetica, Arial, sans-serif;
   text-rendering: optimizeLegibility;
 }
 
@@ -108,30 +72,6 @@ html {
   will-change: transform, opacity;
 }
 
-.theme-transition-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  visibility: hidden;
-  clip-path: circle(0 at var(--theme-origin-x) var(--theme-origin-y));
-}
-
-.theme-transition-overlay[data-theme-target="light"] {
-  background: oklch(0.995 0 0);
-}
-
-.theme-transition-overlay[data-theme-target="dark"] {
-  background: oklch(0.12 0 0);
-}
-
-.theme-transition-overlay[data-theme-transition="expanding"] {
-  visibility: visible;
-  clip-path: circle(var(--theme-reveal-radius) at var(--theme-origin-x) var(--theme-origin-y));
-  transition: clip-path 600ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: clip-path;
-}
-
 .theme-transition-content {
   position: relative;
 }
@@ -144,36 +84,6 @@ html {
 .theme-transition-hero > section > .relative.mx-auto {
   position: relative;
   z-index: 2;
-}
-
-.theme-transition-content[data-theme-foreground="true"] :where(
-  p,
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  a,
-  span,
-  svg,
-  [data-action-icon]
-) {
-  transition-property: color, background-color, border-color, fill, stroke;
-  transition-duration: 220ms;
-  transition-timing-function: var(--ease-emphasized);
-}
-
-.theme-transition-content[data-theme-busy="true"] {
-  pointer-events: none;
-}
-
-.theme-transition-content[data-theme-foreground="true"] :where(input, textarea, select) {
-  transition: color 220ms var(--ease-emphasized), border-color 220ms var(--ease-emphasized);
-}
-
-.theme-transition-content[data-theme-foreground="true"] canvas {
-  transition: color 220ms var(--ease-emphasized);
 }
 
 .language-transition-overlay {
@@ -211,11 +121,11 @@ html {
 }
 
 @utility mono {
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 @utility editorial {
-  font-family: var(--font-newsreader), Georgia, serif;
+  font-family: var(--font-neue-montreal), "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-style: italic;
   font-weight: 400;
   line-height: 1.1;
@@ -736,4 +646,1937 @@ select {
     border-color: var(--border-strong);
     background-color: color-mix(in oklab, var(--foreground) 7%, var(--surface));
   }
+}
+
+@layer base {
+  :root,
+  [data-shape="rounded"] {
+    --shape-radius-control: 0.625rem;
+    --shape-radius-surface: 0.875rem;
+    --shape-radius-overlay: 0.875rem;
+  }
+  [data-shape="square"] {
+    --shape-radius-control: 0px;
+    --shape-radius-surface: 0px;
+    --shape-radius-overlay: 0px;
+  }
+  [data-shape="soft"] {
+    --shape-radius-control: 0.25rem;
+    --shape-radius-surface: 0.5rem;
+    --shape-radius-overlay: 0.375rem;
+  }
+  [data-shape="full"] {
+    --shape-radius-control: 9999px;
+    --shape-radius-surface: 1.5rem;
+    --shape-radius-overlay: 1.5rem;
+  }
+  [data-interaction="none"] {
+    --mui-interaction-motion: 0;
+    --mui-interaction-animation: none;
+    --mui-interaction-transition-duration: 0ms;
+    --mui-interaction-tilt-angle: 0deg;
+    --mui-interaction-tilt-scale: 1;
+    --mui-interaction-angle: 0deg;
+    --mui-interaction-scale: 1;
+    --mui-interaction-morph: 0;
+    --mui-interaction-play-state: paused;
+  }
+  [data-interaction="subtle"] {
+    --mui-interaction-motion: 1;
+    --mui-interaction-animation: initial;
+    --mui-interaction-transition-duration: initial;
+    --mui-interaction-tilt-angle: -0.8deg;
+    --mui-interaction-tilt-scale: 1.01;
+    --mui-interaction-angle: 0.6deg;
+    --mui-interaction-scale: 0.99;
+    --mui-interaction-morph: 0.33;
+    --mui-interaction-play-state: running;
+  }
+  [data-interaction="expressive"] {
+    --mui-interaction-motion: 1;
+    --mui-interaction-animation: initial;
+    --mui-interaction-transition-duration: initial;
+    --mui-interaction-tilt-angle: -2deg;
+    --mui-interaction-tilt-scale: 1.025;
+    --mui-interaction-angle: 2deg;
+    --mui-interaction-scale: 0.97;
+    --mui-interaction-morph: 1;
+    --mui-interaction-play-state: running;
+  }
+  [data-style="default"] {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+    --font-sans: var(--mui-default-font-sans, Arial, sans-serif);
+    --font-heading: var(--mui-default-font-heading, Arial, sans-serif);
+    --font-mono: var(--mui-default-font-mono, monospace);
+    --mui-raw-path-display: none;
+    --mui-raw-shape-animation: none;
+    --mui-raw-conventional-display: block;
+    --mui-raw-whole-gain: 1;
+    --mui-raw-content-gain: 0;
+    --mui-raw-control-radius: var(--shape-radius-control);
+    --mui-raw-surface-radius: var(--shape-radius-surface);
+    --mui-raw-overlay-radius: var(--shape-radius-overlay);
+    --mui-raw-angle: 0.6deg;
+    --mui-raw-scale: 0.99;
+    --mui-interaction-default-angle: 0.6deg;
+    --mui-interaction-default-scale: 0.99;
+    --mui-interaction-default-tilt-angle: -0.8deg;
+    --mui-interaction-default-tilt-scale: 1.01;
+    --mui-raw-morph: 0.33;
+    --mui-pixelart-geometry: conventional;
+    --mui-pixelart-notch: 0;
+    --mui-pixelart-stair: 0;
+    --mui-pixelart-control-path: initial;
+    --mui-pixelart-surface-path: initial;
+    --mui-pixelart-path-anchor: 50% 50%;
+    --mui-pixelart-intensity: 1;
+    --mui-pixelart-lighting: 0;
+    --mui-pixelart-lighting-color: initial;
+    --mui-pixelart-electric: 0;
+    --mui-pixelart-electric-color: initial;
+    --mui-pixelart-impact: 0;
+    --mui-pixelart-vibration: 0;
+    --mui-pixelart-crumble: 0;
+    --mui-pixelart-paused: 0;
+    --mui-onflow-brand-shape: 0;
+    --mui-onflow-control-radius: var(--shape-radius-control);
+    --mui-onflow-surface-radius: var(--shape-radius-surface);
+    --mui-onflow-overlay-radius: var(--shape-radius-overlay);
+    --mui-onflow-macro-radius: var(--shape-radius-surface);
+    --mui-onflow-cta-radius: var(--shape-radius-control);
+    --mui-onflow-icon-radius: var(--shape-radius-control);
+    --mui-onflow-brand-control-radius: initial;
+    --mui-onflow-brand-surface-radius: initial;
+    --mui-onflow-brand-overlay-radius: initial;
+    --mui-onflow-brand-macro-radius: initial;
+    --mui-onflow-brand-cta-radius: initial;
+    --mui-onflow-brand-icon-radius: initial;
+    --mui-onflow-flow-blue: initial;
+    --mui-onflow-mist: initial;
+    --mui-onflow-deep-flow: initial;
+    --mui-onflow-surface: initial;
+    --mui-onflow-subtle: initial;
+    --mui-onflow-hover: initial;
+    --mui-onflow-muted-foreground: initial;
+    --mui-onflow-boundary: initial;
+    --mui-onflow-interactive: initial;
+    --mui-onflow-danger: initial;
+    --mui-onflow-success: initial;
+    --mui-onflow-shadow-overlay: initial;
+    --mui-onflow-font-body: initial;
+    --mui-onflow-font-display: initial;
+    --mui-onflow-font-mono: initial;
+    --mui-onflow-motion-response: initial;
+    --mui-onflow-motion-presence-short: initial;
+    --mui-onflow-motion-presence: initial;
+    --mui-onflow-motion-presence-long: initial;
+    --mui-onflow-motion-ease: initial;
+    --mui-onflow-motion-trail: initial;
+    color-scheme: light;
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+  [data-style="default"][data-color-scheme="dark"] {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+    --font-sans: var(--mui-default-font-sans, Arial, sans-serif);
+    --font-heading: var(--mui-default-font-heading, Arial, sans-serif);
+    --font-mono: var(--mui-default-font-mono, monospace);
+    --mui-raw-path-display: none;
+    --mui-raw-shape-animation: none;
+    --mui-raw-conventional-display: block;
+    --mui-raw-whole-gain: 1;
+    --mui-raw-content-gain: 0;
+    --mui-raw-control-radius: var(--shape-radius-control);
+    --mui-raw-surface-radius: var(--shape-radius-surface);
+    --mui-raw-overlay-radius: var(--shape-radius-overlay);
+    --mui-raw-angle: 0.6deg;
+    --mui-raw-scale: 0.99;
+    --mui-interaction-default-angle: 0.6deg;
+    --mui-interaction-default-scale: 0.99;
+    --mui-interaction-default-tilt-angle: -0.8deg;
+    --mui-interaction-default-tilt-scale: 1.01;
+    --mui-raw-morph: 0.33;
+    --mui-pixelart-geometry: conventional;
+    --mui-pixelart-notch: 0;
+    --mui-pixelart-stair: 0;
+    --mui-pixelart-control-path: initial;
+    --mui-pixelart-surface-path: initial;
+    --mui-pixelart-path-anchor: 50% 50%;
+    --mui-pixelart-intensity: 1;
+    --mui-pixelart-lighting: 0;
+    --mui-pixelart-lighting-color: initial;
+    --mui-pixelart-electric: 0;
+    --mui-pixelart-electric-color: initial;
+    --mui-pixelart-impact: 0;
+    --mui-pixelart-vibration: 0;
+    --mui-pixelart-crumble: 0;
+    --mui-pixelart-paused: 0;
+    --mui-onflow-brand-shape: 0;
+    --mui-onflow-control-radius: var(--shape-radius-control);
+    --mui-onflow-surface-radius: var(--shape-radius-surface);
+    --mui-onflow-overlay-radius: var(--shape-radius-overlay);
+    --mui-onflow-macro-radius: var(--shape-radius-surface);
+    --mui-onflow-cta-radius: var(--shape-radius-control);
+    --mui-onflow-icon-radius: var(--shape-radius-control);
+    --mui-onflow-brand-control-radius: initial;
+    --mui-onflow-brand-surface-radius: initial;
+    --mui-onflow-brand-overlay-radius: initial;
+    --mui-onflow-brand-macro-radius: initial;
+    --mui-onflow-brand-cta-radius: initial;
+    --mui-onflow-brand-icon-radius: initial;
+    --mui-onflow-flow-blue: initial;
+    --mui-onflow-mist: initial;
+    --mui-onflow-deep-flow: initial;
+    --mui-onflow-surface: initial;
+    --mui-onflow-subtle: initial;
+    --mui-onflow-hover: initial;
+    --mui-onflow-muted-foreground: initial;
+    --mui-onflow-boundary: initial;
+    --mui-onflow-interactive: initial;
+    --mui-onflow-danger: initial;
+    --mui-onflow-success: initial;
+    --mui-onflow-shadow-overlay: initial;
+    --mui-onflow-font-body: initial;
+    --mui-onflow-font-display: initial;
+    --mui-onflow-font-mono: initial;
+    --mui-onflow-motion-response: initial;
+    --mui-onflow-motion-presence-short: initial;
+    --mui-onflow-motion-presence: initial;
+    --mui-onflow-motion-presence-long: initial;
+    --mui-onflow-motion-ease: initial;
+    --mui-onflow-motion-trail: initial;
+    color-scheme: dark;
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+  [data-style="raw"] {
+    --mui-raw-paper: #f4efe5;
+    --mui-raw-ink: #241f1a;
+    --mui-raw-accent: #e06d2d;
+    --mui-raw-font-body: "Archivo", Arial, sans-serif;
+    --mui-raw-font-display: "Barlow Condensed", Impact, "Arial Narrow", sans-serif;
+    --background: var(--mui-raw-paper);
+    --foreground: var(--mui-raw-ink);
+    --card: #fffaf1;
+    --card-foreground: var(--mui-raw-ink);
+    --popover: #fffaf1;
+    --popover-foreground: var(--mui-raw-ink);
+    --primary: var(--mui-raw-accent);
+    --primary-foreground: var(--mui-raw-ink);
+    --secondary: #e8dfd1;
+    --secondary-foreground: var(--mui-raw-ink);
+    --muted: #e8dfd1;
+    --muted-foreground: #62574b;
+    --accent: var(--mui-raw-accent);
+    --accent-foreground: var(--mui-raw-ink);
+    --destructive: #a32620;
+    --border: var(--mui-raw-ink);
+    --input: var(--mui-raw-ink);
+    --ring: var(--mui-raw-ink);
+    --chart-1: #843b19;
+    --chart-2: #62574b;
+    --chart-3: #a32620;
+    --chart-4: #241f1a;
+    --chart-5: #e06d2d;
+    --sidebar: var(--mui-raw-paper);
+    --sidebar-foreground: var(--mui-raw-ink);
+    --sidebar-primary: var(--mui-raw-accent);
+    --sidebar-primary-foreground: var(--mui-raw-ink);
+    --sidebar-accent: #e8dfd1;
+    --sidebar-accent-foreground: var(--mui-raw-ink);
+    --sidebar-border: var(--mui-raw-ink);
+    --sidebar-ring: var(--mui-raw-ink);
+    --radius: 0.5rem;
+    --font-sans: var(--mui-raw-font-body);
+    --font-heading: var(--mui-raw-font-display);
+    --font-mono: monospace;
+    --mui-raw-angle: 2deg;
+    --mui-raw-scale: 0.97;
+    --mui-interaction-default-angle: var(--mui-raw-angle);
+    --mui-interaction-default-scale: var(--mui-raw-scale);
+    --mui-interaction-default-tilt-angle: -2deg;
+    --mui-interaction-default-tilt-scale: 1.025;
+    --mui-raw-morph: 1;
+    --mui-pixelart-geometry: conventional;
+    --mui-pixelart-notch: 0;
+    --mui-pixelart-stair: 0;
+    --mui-pixelart-control-path: initial;
+    --mui-pixelart-surface-path: initial;
+    --mui-pixelart-path-anchor: 50% 50%;
+    --mui-pixelart-intensity: 1;
+    --mui-pixelart-lighting: 0;
+    --mui-pixelart-lighting-color: initial;
+    --mui-pixelart-electric: 0;
+    --mui-pixelart-electric-color: initial;
+    --mui-pixelart-impact: 0;
+    --mui-pixelart-vibration: 0;
+    --mui-pixelart-crumble: 0;
+    --mui-pixelart-paused: 0;
+    --mui-onflow-brand-shape: 0;
+    --mui-onflow-control-radius: var(--shape-radius-control);
+    --mui-onflow-surface-radius: var(--shape-radius-surface);
+    --mui-onflow-overlay-radius: var(--shape-radius-overlay);
+    --mui-onflow-macro-radius: var(--shape-radius-surface);
+    --mui-onflow-cta-radius: var(--shape-radius-control);
+    --mui-onflow-icon-radius: var(--shape-radius-control);
+    --mui-onflow-brand-control-radius: initial;
+    --mui-onflow-brand-surface-radius: initial;
+    --mui-onflow-brand-overlay-radius: initial;
+    --mui-onflow-brand-macro-radius: initial;
+    --mui-onflow-brand-cta-radius: initial;
+    --mui-onflow-brand-icon-radius: initial;
+    --mui-onflow-flow-blue: initial;
+    --mui-onflow-mist: initial;
+    --mui-onflow-deep-flow: initial;
+    --mui-onflow-surface: initial;
+    --mui-onflow-subtle: initial;
+    --mui-onflow-hover: initial;
+    --mui-onflow-muted-foreground: initial;
+    --mui-onflow-boundary: initial;
+    --mui-onflow-interactive: initial;
+    --mui-onflow-danger: initial;
+    --mui-onflow-success: initial;
+    --mui-onflow-shadow-overlay: initial;
+    --mui-onflow-font-body: initial;
+    --mui-onflow-font-display: initial;
+    --mui-onflow-font-mono: initial;
+    --mui-onflow-motion-response: initial;
+    --mui-onflow-motion-presence-short: initial;
+    --mui-onflow-motion-presence: initial;
+    --mui-onflow-motion-presence-long: initial;
+    --mui-onflow-motion-ease: initial;
+    --mui-onflow-motion-trail: initial;
+    --mui-raw-path-display: none;
+    --mui-raw-shape-animation: none;
+    --mui-raw-conventional-display: block;
+    --mui-raw-whole-gain: 1;
+    --mui-raw-content-gain: 0;
+    --mui-raw-control-radius: var(--shape-radius-control);
+    --mui-raw-surface-radius: var(--shape-radius-surface);
+    --mui-raw-overlay-radius: var(--shape-radius-overlay);
+    font-family: var(--font-sans);
+    color-scheme: light;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+  [data-shape="irregular"] {
+    --mui-raw-shape-animation: initial;
+    --mui-raw-path-display: block;
+    --mui-raw-conventional-display: none;
+    --mui-raw-whole-gain: 0;
+    --mui-raw-content-gain: 1;
+    --mui-raw-control-radius: 0.375rem;
+    --mui-raw-surface-radius: 0.5rem;
+    --mui-raw-overlay-radius: 0.5rem;
+  }
+  [data-shape="square"], [data-shape="soft"], [data-shape="rounded"], [data-shape="full"] {
+    --mui-raw-shape-animation: none;
+    --mui-raw-path-display: none;
+    --mui-raw-conventional-display: block;
+    --mui-raw-whole-gain: 1;
+    --mui-raw-content-gain: 0;
+    --mui-raw-control-radius: var(--shape-radius-control);
+    --mui-raw-surface-radius: var(--shape-radius-surface);
+    --mui-raw-overlay-radius: var(--shape-radius-overlay);
+  }
+  :where([data-style="raw"]) {
+    --mui-raw-compact-rest: path("M 9 6.73077 C 19 5.76923 26 6.53846 35 6.15385 C 46 5.76923 55 6.73077 65 6.15385 C 76 5.57692 83 5.76923 90 6.92308 C 95 7.69231 98 12.5 98 21.15385 C 98.2 36.53846 97.4 48.07692 97.7 61.53846 C 97.8 71.15385 97.4 76.92308 97 82.69231 C 96.6 90.38462 93.8 93.26923 89 93.26923 C 79 93.07692 72 94.03846 62 93.46154 C 51 92.69231 43 93.65385 33 93.46154 C 23 93.26923 16 93.84615 9 93.07692 C 4 92.69231 1.5 88.46154 1.5 80.76923 C 1.4 65.38462 1.7 53.84615 1.5 40.38462 C 1.3 30.76923 1.4 25 1.5 19.23077 C 1.6 10.57692 4.5 7.30769 9 6.73077 Z");
+    --mui-raw-wide-rest: path("M 5.83333 6.25 C 15.83333 5.35714 24.58333 6.42857 34.16667 5.89286 C 45 5.35714 55 6.42857 64.58333 5.71429 C 75.83333 5 85.41667 5.53571 92.91667 6.78571 C 96.66667 7.5 98.75 12.5 98.75 21.42857 C 98.83333 35.71429 98.41667 46.42857 98.54167 60.71429 C 98.58333 71.42857 98.33333 78.57143 98.08333 83.92857 C 97.75 91.07143 95.83333 93.75 92.5 93.75 C 82.5 93.57143 73.33333 94.64286 63.75 94.10714 C 53.33333 93.21429 45 94.28571 34.16667 93.92857 C 23.75 93.75 15.41667 94.46429 6.25 93.75 C 2.91667 93.39286 1.25 88.39286 1.25 80.35714 C 1.16667 66.07143 1.41667 51.78571 1.25 39.28571 C 1.125 30.35714 1.16667 23.21429 1.25 17.85714 C 1.375 9.82143 3.125 6.78571 5.83333 6.25 Z");
+    --mui-raw-multiline-rest: path("M 6.36364 4.16667 C 15.90909 3.64583 25.45455 4.47917 35.45455 4.16667 C 45.90909 3.85417 56.36364 4.6875 65.90909 4.16667 C 75.45455 3.64583 85.45455 3.95833 92.27273 4.6875 C 95.90909 5.20833 98.18182 8.33333 98.18182 14.58333 C 98.36364 30.20833 97.95455 43.75 98.18182 57.29167 C 98.36364 71.875 98.09091 81.25 97.95455 86.45833 C 97.72727 92.70833 95.45455 95.83333 91.81818 95.83333 C 82.27273 95.83333 74.09091 96.5625 64.54545 96.14583 C 54.54545 95.52083 45.90909 96.35417 35.90909 95.83333 C 25.90909 95.3125 16.36364 96.25 6.81818 95.83333 C 3.18182 95.52083 1.81818 91.66667 1.81818 85.41667 C 1.59091 69.79167 2 55.20833 1.81818 41.66667 C 1.63636 29.16667 1.77273 20.83333 1.81818 14.58333 C 1.86364 8.33333 3.40909 4.47917 6.36364 4.16667 Z");
+    --mui-raw-landscape-rest: path("M 3.46154 2.30769 C 13.07692 1.92308 23.26923 2.57692 34.03846 2.30769 C 44.80769 2.03846 55.76923 2.69231 66.15385 2.30769 C 76.92308 1.92308 87.69231 2.15385 96.15385 2.5 C 97.88462 2.69231 98.84615 4.23077 98.84615 7.30769 C 98.98077 22.69231 98.71154 37.69231 98.84615 52.69231 C 98.96154 69.23077 98.78846 82.69231 98.75 92.30769 C 98.65385 95.76923 97.69231 97.69231 95.96154 97.69231 C 86.15385 97.5 76.34615 98.15385 65.96154 97.80769 C 55.19231 97.42308 44.42308 98.07692 34.03846 97.69231 C 22.88462 97.30769 12.69231 98 3.65385 97.69231 C 1.92308 97.57692 1.15385 95.76923 1.15385 92.30769 C 1.01923 76.53846 1.28846 61.15385 1.15385 46.15385 C 1.01923 30.38462 1.11538 17.69231 1.15385 7.30769 C 1.17308 4.23077 1.92308 2.42308 3.46154 2.30769 Z");
+    --mui-raw-portrait-rest: path("M 6 1.57895 C 14.33333 1.44737 24 1.76316 35.33333 1.57895 C 45.66667 1.39474 56 1.84211 66 1.57895 C 76.66667 1.31579 86.33333 1.5 93.66667 1.71053 C 96.33333 1.84211 98 2.89474 98 5.26316 C 98.23333 21.05263 97.73333 35.52632 98 50.26316 C 98.23333 65.78947 97.9 81.31579 97.83333 94.73684 C 97.66667 97.10526 96 98.42105 93 98.42105 C 83.66667 98.26316 75.33333 98.71053 65.33333 98.5 C 55 98.23684 45.33333 98.68421 35 98.42105 C 25 98.21053 15.33333 98.63158 6.66667 98.42105 C 3.66667 98.34211 2 97.10526 2 94.73684 C 1.73333 80 2.23333 65.26316 2 50.26316 C 1.76667 34.21053 1.93333 20.26316 2 5.26316 C 2.03333 2.89474 3.33333 1.68421 6 1.57895 Z");
+    --mui-raw-overlay-rest: path("M 5 2.14286 C 13.33333 1.96429 23.05556 2.39286 34.16667 2.14286 C 45.27778 1.89286 56.11111 2.5 66.11111 2.14286 C 76.94444 1.78571 87.77778 2.03571 94.72222 2.32143 C 96.94444 2.5 98.33333 3.92857 98.33333 7.14286 C 98.52778 22.85714 98.11111 37.5 98.33333 52.14286 C 98.52778 67.85714 98.25 81.07143 98.19444 92.85714 C 98.05556 96.07143 96.66667 97.85714 94.16667 97.85714 C 84.72222 97.64286 75.83333 98.25 65.83333 97.96429 C 55.27778 97.60714 44.72222 98.21429 33.88889 97.85714 C 23.88889 97.57143 13.88889 98.14286 5.55556 97.85714 C 3.05556 97.75 1.66667 96.07143 1.66667 92.85714 C 1.44444 78.57143 1.86111 63.92857 1.66667 49.28571 C 1.47222 33.57143 1.61111 19.64286 1.66667 7.14286 C 1.69444 3.92857 2.77778 2.28571 5 2.14286 Z");
+    --mui-raw-compact-fallback-b: path("M 9 6.73077 C 19 5 26 4.80769 35 5.96154 C 46 8.07692 55 8.26923 65 6.73077 C 76 5 83 6.15385 90 6.92308 C 95 7.69231 98 12.5 98 21.15385 C 97.3 36.53846 97.4 48.07692 98 61.53846 C 98.2 71.15385 97.4 76.92308 97 82.69231 C 96.6 90.38462 93.8 93.26923 89 93.26923 C 79 94.42308 72 94.61538 62 93.07692 C 51 91.73077 43 92.69231 33 94.23077 C 23 94.42308 16 93.84615 9 93.07692 C 4 92.69231 1.5 88.46154 1.5 80.76923 C 2.1 65.38462 2 53.84615 1.4 40.38462 C 1.1 30.76923 1.4 25 1.5 19.23077 C 1.6 10.57692 4.5 7.30769 9 6.73077 Z");
+    --mui-raw-wide-fallback-b: path("M 5.83333 6.25 C 15.83333 4.46429 24.58333 4.82143 34.16667 5.53571 C 45 6.78571 55 7.67857 64.58333 6.25 C 75.83333 5 85.41667 5.53571 92.91667 6.78571 C 96.66667 7.5 98.75 12.5 98.75 21.42857 C 98.83333 35.71429 98.41667 46.42857 98.54167 60.71429 C 98.58333 71.42857 98.33333 78.57143 98.08333 83.92857 C 97.75 91.07143 95.83333 93.75 92.5 93.75 C 82.5 94.82143 73.33333 95.35714 63.75 93.75 C 53.33333 93.21429 45 94.28571 34.16667 93.92857 C 23.75 93.75 15.41667 94.46429 6.25 93.75 C 2.91667 93.39286 1.25 88.39286 1.25 80.35714 C 1.16667 66.07143 1.41667 51.78571 1.25 39.28571 C 1.125 30.35714 1.16667 23.21429 1.25 17.85714 C 1.375 9.82143 3.125 6.78571 5.83333 6.25 Z");
+    --mui-raw-multiline-fallback-b: path("M 6.36364 4.16667 C 15.90909 3.125 25.45455 3.64583 35.45455 3.95833 C 45.90909 3.85417 56.36364 4.6875 65.90909 4.16667 C 75.45455 3.64583 85.45455 3.95833 92.27273 4.6875 C 95.90909 5.20833 98.18182 8.33333 98.18182 14.58333 C 98.36364 30.20833 97.95455 43.75 98.18182 57.29167 C 98.36364 71.875 98.09091 81.25 97.95455 86.45833 C 97.72727 92.70833 95.45455 95.83333 91.81818 95.83333 C 82.27273 96.5625 74.09091 97.08333 64.54545 95.9375 C 54.54545 95.52083 45.90909 96.35417 35.90909 95.83333 C 25.90909 95.3125 16.36364 96.25 6.81818 95.83333 C 3.18182 95.52083 1.81818 91.66667 1.81818 85.41667 C 1.59091 69.79167 2 55.20833 1.81818 41.66667 C 1.63636 29.16667 1.77273 20.83333 1.81818 14.58333 C 1.86364 8.33333 3.40909 4.47917 6.36364 4.16667 Z");
+    --mui-raw-landscape-fallback-b: path("M 3.46154 2.30769 C 13.07692 1.61538 23.26923 2.07692 34.03846 2.11538 C 44.80769 2.03846 55.76923 2.69231 66.15385 2.30769 C 76.92308 1.92308 87.69231 2.15385 96.15385 2.5 C 97.88462 2.69231 98.84615 4.23077 98.84615 7.30769 C 98.98077 22.69231 98.71154 37.69231 98.84615 52.69231 C 98.96154 69.23077 98.78846 82.69231 98.75 92.30769 C 98.65385 95.76923 97.69231 97.69231 95.96154 97.69231 C 86.15385 97.84615 76.34615 98.61538 65.96154 97.73077 C 55.19231 97.42308 44.42308 98.07692 34.03846 97.69231 C 22.88462 97.30769 12.69231 98 3.65385 97.69231 C 1.92308 97.57692 1.15385 95.76923 1.15385 92.30769 C 1.01923 76.53846 1.28846 61.15385 1.15385 46.15385 C 1.01923 30.38462 1.11538 17.69231 1.15385 7.30769 C 1.17308 4.23077 1.92308 2.42308 3.46154 2.30769 Z");
+    --mui-raw-portrait-fallback-b: path("M 6 1.57895 C 14.33333 1.44737 24 1.76316 35.33333 1.57895 C 45.66667 1.39474 56 1.84211 66 1.57895 C 76.66667 1.31579 86.33333 1.5 93.66667 1.71053 C 96.33333 1.84211 98 2.89474 98 5.26316 C 98.5 21.05263 98.03333 35.52632 98.06667 50.26316 C 98.23333 65.78947 97.9 81.31579 97.83333 94.73684 C 97.66667 97.10526 96 98.42105 93 98.42105 C 83.66667 98.26316 75.33333 98.71053 65.33333 98.5 C 55 98.23684 45.33333 98.68421 35 98.42105 C 25 98.21053 15.33333 98.63158 6.66667 98.42105 C 3.66667 98.34211 2 97.10526 2 94.73684 C 1.46667 80 1.93333 65.26316 1.93333 50.26316 C 1.76667 34.21053 1.93333 20.26316 2 5.26316 C 2.03333 2.89474 3.33333 1.68421 6 1.57895 Z");
+    --mui-raw-overlay-fallback-b: path("M 5 2.14286 C 13.33333 1.67857 23.05556 2 34.16667 2 C 45.27778 1.89286 56.11111 2.5 66.11111 2.14286 C 76.94444 1.78571 87.77778 2.03571 94.72222 2.32143 C 96.94444 2.5 98.33333 3.92857 98.33333 7.14286 C 98.52778 22.85714 98.11111 37.5 98.33333 52.14286 C 98.52778 67.85714 98.25 81.07143 98.19444 92.85714 C 98.05556 96.07143 96.66667 97.85714 94.16667 97.85714 C 84.72222 97.92857 75.83333 98.64286 65.83333 97.89286 C 55.27778 97.60714 44.72222 98.21429 33.88889 97.85714 C 23.88889 97.57143 13.88889 98.14286 5.55556 97.85714 C 3.05556 97.75 1.66667 96.07143 1.66667 92.85714 C 1.44444 78.57143 1.86111 63.92857 1.66667 49.28571 C 1.47222 33.57143 1.61111 19.64286 1.66667 7.14286 C 1.69444 3.92857 2.77778 2.28571 5 2.14286 Z");
+    --mui-raw-compact-fallback-c: path("M 9 6.73077 C 19 7.30769 26 8.07692 35 7.30769 C 46 5.19231 55 5 65 6.34615 C 76 7.69231 83 7.11538 90 6.92308 C 95 7.69231 98 12.5 98 21.15385 C 98.4 36.53846 98 48.07692 97.2 61.53846 C 96.9 71.15385 97.4 76.92308 97 82.69231 C 96.6 90.38462 93.8 93.26923 89 93.26923 C 79 92.30769 72 91.73077 62 92.69231 C 51 94.61538 43 94.42308 33 92.88462 C 23 92.11538 16 92.69231 9 93.07692 C 4 92.69231 1.5 88.46154 1.5 80.76923 C 1 65.38462 1.2 53.84615 2.1 40.38462 C 2.2 30.76923 1.4 25 1.5 19.23077 C 1.6 10.57692 4.5 7.30769 9 6.73077 Z");
+    --mui-raw-wide-fallback-c: path("M 5.83333 6.25 C 15.83333 6.60714 24.58333 7.5 34.16667 6.60714 C 45 4.82143 55 5 64.58333 5.53571 C 75.83333 5 85.41667 5.53571 92.91667 6.78571 C 96.66667 7.5 98.75 12.5 98.75 21.42857 C 98.83333 35.71429 98.41667 46.42857 98.54167 60.71429 C 98.58333 71.42857 98.33333 78.57143 98.08333 83.92857 C 97.75 91.07143 95.83333 93.75 92.5 93.75 C 82.5 92.85714 73.33333 92.67857 63.75 93.39286 C 53.33333 93.21429 45 94.28571 34.16667 93.92857 C 23.75 93.75 15.41667 94.46429 6.25 93.75 C 2.91667 93.39286 1.25 88.39286 1.25 80.35714 C 1.16667 66.07143 1.41667 51.78571 1.25 39.28571 C 1.125 30.35714 1.16667 23.21429 1.25 17.85714 C 1.375 9.82143 3.125 6.78571 5.83333 6.25 Z");
+    --mui-raw-multiline-fallback-c: path("M 6.36364 4.16667 C 15.90909 4.27083 25.45455 5.20833 35.45455 4.58333 C 45.90909 3.85417 56.36364 4.6875 65.90909 4.16667 C 75.45455 3.64583 85.45455 3.95833 92.27273 4.6875 C 95.90909 5.20833 98.18182 8.33333 98.18182 14.58333 C 98.36364 30.20833 97.95455 43.75 98.18182 57.29167 C 98.36364 71.875 98.09091 81.25 97.95455 86.45833 C 97.72727 92.70833 95.45455 95.83333 91.81818 95.83333 C 82.27273 95.41667 74.09091 95.625 64.54545 95.83333 C 54.54545 95.52083 45.90909 96.35417 35.90909 95.83333 C 25.90909 95.3125 16.36364 96.25 6.81818 95.83333 C 3.18182 95.52083 1.81818 91.66667 1.81818 85.41667 C 1.59091 69.79167 2 55.20833 1.81818 41.66667 C 1.63636 29.16667 1.77273 20.83333 1.81818 14.58333 C 1.86364 8.33333 3.40909 4.47917 6.36364 4.16667 Z");
+    --mui-raw-landscape-fallback-c: path("M 3.46154 2.30769 C 13.07692 2.30769 23.26923 3.07692 34.03846 2.53846 C 44.80769 2.03846 55.76923 2.69231 66.15385 2.30769 C 76.92308 1.92308 87.69231 2.15385 96.15385 2.5 C 97.88462 2.69231 98.84615 4.23077 98.84615 7.30769 C 98.98077 22.69231 98.71154 37.69231 98.84615 52.69231 C 98.96154 69.23077 98.78846 82.69231 98.75 92.30769 C 98.65385 95.76923 97.69231 97.69231 95.96154 97.69231 C 86.15385 97.19231 76.34615 97.69231 65.96154 97.65385 C 55.19231 97.42308 44.42308 98.07692 34.03846 97.69231 C 22.88462 97.30769 12.69231 98 3.65385 97.69231 C 1.92308 97.57692 1.15385 95.76923 1.15385 92.30769 C 1.01923 76.53846 1.28846 61.15385 1.15385 46.15385 C 1.01923 30.38462 1.11538 17.69231 1.15385 7.30769 C 1.17308 4.23077 1.92308 2.42308 3.46154 2.30769 Z");
+    --mui-raw-portrait-fallback-c: path("M 6 1.57895 C 14.33333 1.44737 24 1.76316 35.33333 1.57895 C 45.66667 1.39474 56 1.84211 66 1.57895 C 76.66667 1.31579 86.33333 1.5 93.66667 1.71053 C 96.33333 1.84211 98 2.89474 98 5.26316 C 97.96667 21.05263 97.43333 35.52632 97.93333 50.26316 C 98.23333 65.78947 97.9 81.31579 97.83333 94.73684 C 97.66667 97.10526 96 98.42105 93 98.42105 C 83.66667 98.26316 75.33333 98.71053 65.33333 98.5 C 55 98.23684 45.33333 98.68421 35 98.42105 C 25 98.21053 15.33333 98.63158 6.66667 98.42105 C 3.66667 98.34211 2 97.10526 2 94.73684 C 2 80 2.53333 65.26316 2.06667 50.26316 C 1.76667 34.21053 1.93333 20.26316 2 5.26316 C 2.03333 2.89474 3.33333 1.68421 6 1.57895 Z");
+    --mui-raw-overlay-fallback-c: path("M 5 2.14286 C 13.33333 2.25 23.05556 2.78571 34.16667 2.28571 C 45.27778 1.89286 56.11111 2.5 66.11111 2.14286 C 76.94444 1.78571 87.77778 2.03571 94.72222 2.32143 C 96.94444 2.5 98.33333 3.92857 98.33333 7.14286 C 98.52778 22.85714 98.11111 37.5 98.33333 52.14286 C 98.52778 67.85714 98.25 81.07143 98.19444 92.85714 C 98.05556 96.07143 96.66667 97.85714 94.16667 97.85714 C 84.72222 97.35714 75.83333 97.85714 65.83333 97.82143 C 55.27778 97.60714 44.72222 98.21429 33.88889 97.85714 C 23.88889 97.57143 13.88889 98.14286 5.55556 97.85714 C 3.05556 97.75 1.66667 96.07143 1.66667 92.85714 C 1.44444 78.57143 1.86111 63.92857 1.66667 49.28571 C 1.47222 33.57143 1.61111 19.64286 1.66667 7.14286 C 1.69444 3.92857 2.77778 2.28571 5 2.14286 Z");
+  }
+  :where([data-interaction="none"]) {
+    --mui-raw-compact-b: path("M 9 6.73077 C 19 5.76923 26 6.53846 35 6.15385 C 46 5.76923 55 6.73077 65 6.15385 C 76 5.57692 83 5.76923 90 6.92308 C 95 7.69231 98 12.5 98 21.15385 C 98.2 36.53846 97.4 48.07692 97.7 61.53846 C 97.8 71.15385 97.4 76.92308 97 82.69231 C 96.6 90.38462 93.8 93.26923 89 93.26923 C 79 93.07692 72 94.03846 62 93.46154 C 51 92.69231 43 93.65385 33 93.46154 C 23 93.26923 16 93.84615 9 93.07692 C 4 92.69231 1.5 88.46154 1.5 80.76923 C 1.4 65.38462 1.7 53.84615 1.5 40.38462 C 1.3 30.76923 1.4 25 1.5 19.23077 C 1.6 10.57692 4.5 7.30769 9 6.73077 Z");
+    --mui-raw-wide-b: path("M 5.83333 6.25 C 15.83333 5.35714 24.58333 6.42857 34.16667 5.89286 C 45 5.35714 55 6.42857 64.58333 5.71429 C 75.83333 5 85.41667 5.53571 92.91667 6.78571 C 96.66667 7.5 98.75 12.5 98.75 21.42857 C 98.83333 35.71429 98.41667 46.42857 98.54167 60.71429 C 98.58333 71.42857 98.33333 78.57143 98.08333 83.92857 C 97.75 91.07143 95.83333 93.75 92.5 93.75 C 82.5 93.57143 73.33333 94.64286 63.75 94.10714 C 53.33333 93.21429 45 94.28571 34.16667 93.92857 C 23.75 93.75 15.41667 94.46429 6.25 93.75 C 2.91667 93.39286 1.25 88.39286 1.25 80.35714 C 1.16667 66.07143 1.41667 51.78571 1.25 39.28571 C 1.125 30.35714 1.16667 23.21429 1.25 17.85714 C 1.375 9.82143 3.125 6.78571 5.83333 6.25 Z");
+    --mui-raw-multiline-b: path("M 6.36364 4.16667 C 15.90909 3.64583 25.45455 4.47917 35.45455 4.16667 C 45.90909 3.85417 56.36364 4.6875 65.90909 4.16667 C 75.45455 3.64583 85.45455 3.95833 92.27273 4.6875 C 95.90909 5.20833 98.18182 8.33333 98.18182 14.58333 C 98.36364 30.20833 97.95455 43.75 98.18182 57.29167 C 98.36364 71.875 98.09091 81.25 97.95455 86.45833 C 97.72727 92.70833 95.45455 95.83333 91.81818 95.83333 C 82.27273 95.83333 74.09091 96.5625 64.54545 96.14583 C 54.54545 95.52083 45.90909 96.35417 35.90909 95.83333 C 25.90909 95.3125 16.36364 96.25 6.81818 95.83333 C 3.18182 95.52083 1.81818 91.66667 1.81818 85.41667 C 1.59091 69.79167 2 55.20833 1.81818 41.66667 C 1.63636 29.16667 1.77273 20.83333 1.81818 14.58333 C 1.86364 8.33333 3.40909 4.47917 6.36364 4.16667 Z");
+    --mui-raw-landscape-b: path("M 3.46154 2.30769 C 13.07692 1.92308 23.26923 2.57692 34.03846 2.30769 C 44.80769 2.03846 55.76923 2.69231 66.15385 2.30769 C 76.92308 1.92308 87.69231 2.15385 96.15385 2.5 C 97.88462 2.69231 98.84615 4.23077 98.84615 7.30769 C 98.98077 22.69231 98.71154 37.69231 98.84615 52.69231 C 98.96154 69.23077 98.78846 82.69231 98.75 92.30769 C 98.65385 95.76923 97.69231 97.69231 95.96154 97.69231 C 86.15385 97.5 76.34615 98.15385 65.96154 97.80769 C 55.19231 97.42308 44.42308 98.07692 34.03846 97.69231 C 22.88462 97.30769 12.69231 98 3.65385 97.69231 C 1.92308 97.57692 1.15385 95.76923 1.15385 92.30769 C 1.01923 76.53846 1.28846 61.15385 1.15385 46.15385 C 1.01923 30.38462 1.11538 17.69231 1.15385 7.30769 C 1.17308 4.23077 1.92308 2.42308 3.46154 2.30769 Z");
+    --mui-raw-portrait-b: path("M 6 1.57895 C 14.33333 1.44737 24 1.76316 35.33333 1.57895 C 45.66667 1.39474 56 1.84211 66 1.57895 C 76.66667 1.31579 86.33333 1.5 93.66667 1.71053 C 96.33333 1.84211 98 2.89474 98 5.26316 C 98.23333 21.05263 97.73333 35.52632 98 50.26316 C 98.23333 65.78947 97.9 81.31579 97.83333 94.73684 C 97.66667 97.10526 96 98.42105 93 98.42105 C 83.66667 98.26316 75.33333 98.71053 65.33333 98.5 C 55 98.23684 45.33333 98.68421 35 98.42105 C 25 98.21053 15.33333 98.63158 6.66667 98.42105 C 3.66667 98.34211 2 97.10526 2 94.73684 C 1.73333 80 2.23333 65.26316 2 50.26316 C 1.76667 34.21053 1.93333 20.26316 2 5.26316 C 2.03333 2.89474 3.33333 1.68421 6 1.57895 Z");
+    --mui-raw-overlay-b: path("M 5 2.14286 C 13.33333 1.96429 23.05556 2.39286 34.16667 2.14286 C 45.27778 1.89286 56.11111 2.5 66.11111 2.14286 C 76.94444 1.78571 87.77778 2.03571 94.72222 2.32143 C 96.94444 2.5 98.33333 3.92857 98.33333 7.14286 C 98.52778 22.85714 98.11111 37.5 98.33333 52.14286 C 98.52778 67.85714 98.25 81.07143 98.19444 92.85714 C 98.05556 96.07143 96.66667 97.85714 94.16667 97.85714 C 84.72222 97.64286 75.83333 98.25 65.83333 97.96429 C 55.27778 97.60714 44.72222 98.21429 33.88889 97.85714 C 23.88889 97.57143 13.88889 98.14286 5.55556 97.85714 C 3.05556 97.75 1.66667 96.07143 1.66667 92.85714 C 1.44444 78.57143 1.86111 63.92857 1.66667 49.28571 C 1.47222 33.57143 1.61111 19.64286 1.66667 7.14286 C 1.69444 3.92857 2.77778 2.28571 5 2.14286 Z");
+    --mui-raw-compact-c: path("M 9 6.73077 C 19 5.76923 26 6.53846 35 6.15385 C 46 5.76923 55 6.73077 65 6.15385 C 76 5.57692 83 5.76923 90 6.92308 C 95 7.69231 98 12.5 98 21.15385 C 98.2 36.53846 97.4 48.07692 97.7 61.53846 C 97.8 71.15385 97.4 76.92308 97 82.69231 C 96.6 90.38462 93.8 93.26923 89 93.26923 C 79 93.07692 72 94.03846 62 93.46154 C 51 92.69231 43 93.65385 33 93.46154 C 23 93.26923 16 93.84615 9 93.07692 C 4 92.69231 1.5 88.46154 1.5 80.76923 C 1.4 65.38462 1.7 53.84615 1.5 40.38462 C 1.3 30.76923 1.4 25 1.5 19.23077 C 1.6 10.57692 4.5 7.30769 9 6.73077 Z");
+    --mui-raw-wide-c: path("M 5.83333 6.25 C 15.83333 5.35714 24.58333 6.42857 34.16667 5.89286 C 45 5.35714 55 6.42857 64.58333 5.71429 C 75.83333 5 85.41667 5.53571 92.91667 6.78571 C 96.66667 7.5 98.75 12.5 98.75 21.42857 C 98.83333 35.71429 98.41667 46.42857 98.54167 60.71429 C 98.58333 71.42857 98.33333 78.57143 98.08333 83.92857 C 97.75 91.07143 95.83333 93.75 92.5 93.75 C 82.5 93.57143 73.33333 94.64286 63.75 94.10714 C 53.33333 93.21429 45 94.28571 34.16667 93.92857 C 23.75 93.75 15.41667 94.46429 6.25 93.75 C 2.91667 93.39286 1.25 88.39286 1.25 80.35714 C 1.16667 66.07143 1.41667 51.78571 1.25 39.28571 C 1.125 30.35714 1.16667 23.21429 1.25 17.85714 C 1.375 9.82143 3.125 6.78571 5.83333 6.25 Z");
+    --mui-raw-multiline-c: path("M 6.36364 4.16667 C 15.90909 3.64583 25.45455 4.47917 35.45455 4.16667 C 45.90909 3.85417 56.36364 4.6875 65.90909 4.16667 C 75.45455 3.64583 85.45455 3.95833 92.27273 4.6875 C 95.90909 5.20833 98.18182 8.33333 98.18182 14.58333 C 98.36364 30.20833 97.95455 43.75 98.18182 57.29167 C 98.36364 71.875 98.09091 81.25 97.95455 86.45833 C 97.72727 92.70833 95.45455 95.83333 91.81818 95.83333 C 82.27273 95.83333 74.09091 96.5625 64.54545 96.14583 C 54.54545 95.52083 45.90909 96.35417 35.90909 95.83333 C 25.90909 95.3125 16.36364 96.25 6.81818 95.83333 C 3.18182 95.52083 1.81818 91.66667 1.81818 85.41667 C 1.59091 69.79167 2 55.20833 1.81818 41.66667 C 1.63636 29.16667 1.77273 20.83333 1.81818 14.58333 C 1.86364 8.33333 3.40909 4.47917 6.36364 4.16667 Z");
+    --mui-raw-landscape-c: path("M 3.46154 2.30769 C 13.07692 1.92308 23.26923 2.57692 34.03846 2.30769 C 44.80769 2.03846 55.76923 2.69231 66.15385 2.30769 C 76.92308 1.92308 87.69231 2.15385 96.15385 2.5 C 97.88462 2.69231 98.84615 4.23077 98.84615 7.30769 C 98.98077 22.69231 98.71154 37.69231 98.84615 52.69231 C 98.96154 69.23077 98.78846 82.69231 98.75 92.30769 C 98.65385 95.76923 97.69231 97.69231 95.96154 97.69231 C 86.15385 97.5 76.34615 98.15385 65.96154 97.80769 C 55.19231 97.42308 44.42308 98.07692 34.03846 97.69231 C 22.88462 97.30769 12.69231 98 3.65385 97.69231 C 1.92308 97.57692 1.15385 95.76923 1.15385 92.30769 C 1.01923 76.53846 1.28846 61.15385 1.15385 46.15385 C 1.01923 30.38462 1.11538 17.69231 1.15385 7.30769 C 1.17308 4.23077 1.92308 2.42308 3.46154 2.30769 Z");
+    --mui-raw-portrait-c: path("M 6 1.57895 C 14.33333 1.44737 24 1.76316 35.33333 1.57895 C 45.66667 1.39474 56 1.84211 66 1.57895 C 76.66667 1.31579 86.33333 1.5 93.66667 1.71053 C 96.33333 1.84211 98 2.89474 98 5.26316 C 98.23333 21.05263 97.73333 35.52632 98 50.26316 C 98.23333 65.78947 97.9 81.31579 97.83333 94.73684 C 97.66667 97.10526 96 98.42105 93 98.42105 C 83.66667 98.26316 75.33333 98.71053 65.33333 98.5 C 55 98.23684 45.33333 98.68421 35 98.42105 C 25 98.21053 15.33333 98.63158 6.66667 98.42105 C 3.66667 98.34211 2 97.10526 2 94.73684 C 1.73333 80 2.23333 65.26316 2 50.26316 C 1.76667 34.21053 1.93333 20.26316 2 5.26316 C 2.03333 2.89474 3.33333 1.68421 6 1.57895 Z");
+    --mui-raw-overlay-c: path("M 5 2.14286 C 13.33333 1.96429 23.05556 2.39286 34.16667 2.14286 C 45.27778 1.89286 56.11111 2.5 66.11111 2.14286 C 76.94444 1.78571 87.77778 2.03571 94.72222 2.32143 C 96.94444 2.5 98.33333 3.92857 98.33333 7.14286 C 98.52778 22.85714 98.11111 37.5 98.33333 52.14286 C 98.52778 67.85714 98.25 81.07143 98.19444 92.85714 C 98.05556 96.07143 96.66667 97.85714 94.16667 97.85714 C 84.72222 97.64286 75.83333 98.25 65.83333 97.96429 C 55.27778 97.60714 44.72222 98.21429 33.88889 97.85714 C 23.88889 97.57143 13.88889 98.14286 5.55556 97.85714 C 3.05556 97.75 1.66667 96.07143 1.66667 92.85714 C 1.44444 78.57143 1.86111 63.92857 1.66667 49.28571 C 1.47222 33.57143 1.61111 19.64286 1.66667 7.14286 C 1.69444 3.92857 2.77778 2.28571 5 2.14286 Z");
+  }
+  :where([data-interaction="subtle"]) {
+    --mui-raw-compact-b: path("M 9 6.73077 C 19 5.38462 26 5.96154 35 6.05769 C 46 5.76923 55 6.73077 65 6.15385 C 76 5.57692 83 5.76923 90 6.92308 C 95 7.69231 98 12.5 98 21.15385 C 98.2 36.53846 97.4 48.07692 97.7 61.53846 C 97.8 71.15385 97.4 76.92308 97 82.69231 C 96.6 90.38462 93.8 93.26923 89 93.26923 C 79 93.65385 72 94.23077 62 93.26923 C 51 92.69231 43 93.65385 33 93.46154 C 23 93.26923 16 93.84615 9 93.07692 C 4 92.69231 1.5 88.46154 1.5 80.76923 C 1.4 65.38462 1.7 53.84615 1.5 40.38462 C 1.3 30.76923 1.4 25 1.5 19.23077 C 1.6 10.57692 4.5 7.30769 9 6.73077 Z");
+    --mui-raw-wide-b: path("M 5.83333 6.25 C 15.83333 5 24.58333 5.71429 34.16667 5.71429 C 45 5.35714 55 6.42857 64.58333 5.71429 C 75.83333 5 85.41667 5.53571 92.91667 6.78571 C 96.66667 7.5 98.75 12.5 98.75 21.42857 C 98.83333 35.71429 98.41667 46.42857 98.54167 60.71429 C 98.58333 71.42857 98.33333 78.57143 98.08333 83.92857 C 97.75 91.07143 95.83333 93.75 92.5 93.75 C 82.5 94.10714 73.33333 95 63.75 93.92857 C 53.33333 93.21429 45 94.28571 34.16667 93.92857 C 23.75 93.75 15.41667 94.46429 6.25 93.75 C 2.91667 93.39286 1.25 88.39286 1.25 80.35714 C 1.16667 66.07143 1.41667 51.78571 1.25 39.28571 C 1.125 30.35714 1.16667 23.21429 1.25 17.85714 C 1.375 9.82143 3.125 6.78571 5.83333 6.25 Z");
+    --mui-raw-multiline-b: path("M 6.36364 4.16667 C 15.90909 3.4375 25.45455 4.16667 35.45455 4.0625 C 45.90909 3.85417 56.36364 4.6875 65.90909 4.16667 C 75.45455 3.64583 85.45455 3.95833 92.27273 4.6875 C 95.90909 5.20833 98.18182 8.33333 98.18182 14.58333 C 98.36364 30.20833 97.95455 43.75 98.18182 57.29167 C 98.36364 71.875 98.09091 81.25 97.95455 86.45833 C 97.72727 92.70833 95.45455 95.83333 91.81818 95.83333 C 82.27273 95.83333 74.09091 96.5625 64.54545 96.14583 C 54.54545 95.52083 45.90909 96.35417 35.90909 95.83333 C 25.90909 95.3125 16.36364 96.25 6.81818 95.83333 C 3.18182 95.52083 1.81818 91.66667 1.81818 85.41667 C 1.59091 69.79167 2 55.20833 1.81818 41.66667 C 1.63636 29.16667 1.77273 20.83333 1.81818 14.58333 C 1.86364 8.33333 3.40909 4.47917 6.36364 4.16667 Z");
+    --mui-raw-landscape-b: path("M 3.46154 2.30769 C 13.07692 1.80769 23.26923 2.38462 34.03846 2.23077 C 44.80769 2.03846 55.76923 2.69231 66.15385 2.30769 C 76.92308 1.92308 87.69231 2.15385 96.15385 2.5 C 97.88462 2.69231 98.84615 4.23077 98.84615 7.30769 C 98.98077 22.69231 98.71154 37.69231 98.84615 52.69231 C 98.96154 69.23077 98.78846 82.69231 98.75 92.30769 C 98.65385 95.76923 97.69231 97.69231 95.96154 97.69231 C 86.15385 97.5 76.34615 98.15385 65.96154 97.80769 C 55.19231 97.42308 44.42308 98.07692 34.03846 97.69231 C 22.88462 97.30769 12.69231 98 3.65385 97.69231 C 1.92308 97.57692 1.15385 95.76923 1.15385 92.30769 C 1.01923 76.53846 1.28846 61.15385 1.15385 46.15385 C 1.01923 30.38462 1.11538 17.69231 1.15385 7.30769 C 1.17308 4.23077 1.92308 2.42308 3.46154 2.30769 Z");
+    --mui-raw-portrait-b: path("M 6 1.57895 C 14.33333 1.44737 24 1.76316 35.33333 1.57895 C 45.66667 1.39474 56 1.84211 66 1.57895 C 76.66667 1.31579 86.33333 1.5 93.66667 1.71053 C 96.33333 1.84211 98 2.89474 98 5.26316 C 98.33333 21.05263 97.83333 35.52632 98 50.26316 C 98.23333 65.78947 97.9 81.31579 97.83333 94.73684 C 97.66667 97.10526 96 98.42105 93 98.42105 C 83.66667 98.26316 75.33333 98.71053 65.33333 98.5 C 55 98.23684 45.33333 98.68421 35 98.42105 C 25 98.21053 15.33333 98.63158 6.66667 98.42105 C 3.66667 98.34211 2 97.10526 2 94.73684 C 1.73333 80 2.23333 65.26316 2 50.26316 C 1.76667 34.21053 1.93333 20.26316 2 5.26316 C 2.03333 2.89474 3.33333 1.68421 6 1.57895 Z");
+    --mui-raw-overlay-b: path("M 5 2.14286 C 13.33333 1.85714 23.05556 2.25 34.16667 2.10714 C 45.27778 1.89286 56.11111 2.5 66.11111 2.14286 C 76.94444 1.78571 87.77778 2.03571 94.72222 2.32143 C 96.94444 2.5 98.33333 3.92857 98.33333 7.14286 C 98.52778 22.85714 98.11111 37.5 98.33333 52.14286 C 98.52778 67.85714 98.25 81.07143 98.19444 92.85714 C 98.05556 96.07143 96.66667 97.85714 94.16667 97.85714 C 84.72222 97.64286 75.83333 98.25 65.83333 97.96429 C 55.27778 97.60714 44.72222 98.21429 33.88889 97.85714 C 23.88889 97.57143 13.88889 98.14286 5.55556 97.85714 C 3.05556 97.75 1.66667 96.07143 1.66667 92.85714 C 1.44444 78.57143 1.86111 63.92857 1.66667 49.28571 C 1.47222 33.57143 1.61111 19.64286 1.66667 7.14286 C 1.69444 3.92857 2.77778 2.28571 5 2.14286 Z");
+    --mui-raw-compact-c: path("M 9 6.73077 C 19 6.34615 26 7.11538 35 6.53846 C 46 5.76923 55 6.73077 65 6.15385 C 76 5.57692 83 5.76923 90 6.92308 C 95 7.69231 98 12.5 98 21.15385 C 98.2 36.53846 97.4 48.07692 97.7 61.53846 C 97.8 71.15385 97.4 76.92308 97 82.69231 C 96.6 90.38462 93.8 93.26923 89 93.26923 C 79 92.69231 72 93.26923 62 93.07692 C 51 92.69231 43 93.65385 33 93.46154 C 23 93.26923 16 93.84615 9 93.07692 C 4 92.69231 1.5 88.46154 1.5 80.76923 C 1.4 65.38462 1.7 53.84615 1.5 40.38462 C 1.3 30.76923 1.4 25 1.5 19.23077 C 1.6 10.57692 4.5 7.30769 9 6.73077 Z");
+    --mui-raw-wide-c: path("M 5.83333 6.25 C 15.83333 5.89286 24.58333 6.96429 34.16667 6.25 C 45 5.35714 55 6.42857 64.58333 5.71429 C 75.83333 5 85.41667 5.53571 92.91667 6.78571 C 96.66667 7.5 98.75 12.5 98.75 21.42857 C 98.83333 35.71429 98.41667 46.42857 98.54167 60.71429 C 98.58333 71.42857 98.33333 78.57143 98.08333 83.92857 C 97.75 91.07143 95.83333 93.75 92.5 93.75 C 82.5 93.21429 73.33333 93.92857 63.75 93.75 C 53.33333 93.21429 45 94.28571 34.16667 93.92857 C 23.75 93.75 15.41667 94.46429 6.25 93.75 C 2.91667 93.39286 1.25 88.39286 1.25 80.35714 C 1.16667 66.07143 1.41667 51.78571 1.25 39.28571 C 1.125 30.35714 1.16667 23.21429 1.25 17.85714 C 1.375 9.82143 3.125 6.78571 5.83333 6.25 Z");
+    --mui-raw-multiline-c: path("M 6.36364 4.16667 C 15.90909 3.95833 25.45455 4.79167 35.45455 4.375 C 45.90909 3.85417 56.36364 4.6875 65.90909 4.16667 C 75.45455 3.64583 85.45455 3.95833 92.27273 4.6875 C 95.90909 5.20833 98.18182 8.33333 98.18182 14.58333 C 98.36364 30.20833 97.95455 43.75 98.18182 57.29167 C 98.36364 71.875 98.09091 81.25 97.95455 86.45833 C 97.72727 92.70833 95.45455 95.83333 91.81818 95.83333 C 82.27273 95.83333 74.09091 96.5625 64.54545 96.14583 C 54.54545 95.52083 45.90909 96.35417 35.90909 95.83333 C 25.90909 95.3125 16.36364 96.25 6.81818 95.83333 C 3.18182 95.52083 1.81818 91.66667 1.81818 85.41667 C 1.59091 69.79167 2 55.20833 1.81818 41.66667 C 1.63636 29.16667 1.77273 20.83333 1.81818 14.58333 C 1.86364 8.33333 3.40909 4.47917 6.36364 4.16667 Z");
+    --mui-raw-landscape-c: path("M 3.46154 2.30769 C 13.07692 2.07692 23.26923 2.76923 34.03846 2.38462 C 44.80769 2.03846 55.76923 2.69231 66.15385 2.30769 C 76.92308 1.92308 87.69231 2.15385 96.15385 2.5 C 97.88462 2.69231 98.84615 4.23077 98.84615 7.30769 C 98.98077 22.69231 98.71154 37.69231 98.84615 52.69231 C 98.96154 69.23077 98.78846 82.69231 98.75 92.30769 C 98.65385 95.76923 97.69231 97.69231 95.96154 97.69231 C 86.15385 97.5 76.34615 98.15385 65.96154 97.80769 C 55.19231 97.42308 44.42308 98.07692 34.03846 97.69231 C 22.88462 97.30769 12.69231 98 3.65385 97.69231 C 1.92308 97.57692 1.15385 95.76923 1.15385 92.30769 C 1.01923 76.53846 1.28846 61.15385 1.15385 46.15385 C 1.01923 30.38462 1.11538 17.69231 1.15385 7.30769 C 1.17308 4.23077 1.92308 2.42308 3.46154 2.30769 Z");
+    --mui-raw-portrait-c: path("M 6 1.57895 C 14.33333 1.44737 24 1.76316 35.33333 1.57895 C 45.66667 1.39474 56 1.84211 66 1.57895 C 76.66667 1.31579 86.33333 1.5 93.66667 1.71053 C 96.33333 1.84211 98 2.89474 98 5.26316 C 98.13333 21.05263 97.63333 35.52632 97.96667 50.26316 C 98.23333 65.78947 97.9 81.31579 97.83333 94.73684 C 97.66667 97.10526 96 98.42105 93 98.42105 C 83.66667 98.26316 75.33333 98.71053 65.33333 98.5 C 55 98.23684 45.33333 98.68421 35 98.42105 C 25 98.21053 15.33333 98.63158 6.66667 98.42105 C 3.66667 98.34211 2 97.10526 2 94.73684 C 1.73333 80 2.23333 65.26316 2 50.26316 C 1.76667 34.21053 1.93333 20.26316 2 5.26316 C 2.03333 2.89474 3.33333 1.68421 6 1.57895 Z");
+    --mui-raw-overlay-c: path("M 5 2.14286 C 13.33333 2.07143 23.05556 2.53571 34.16667 2.17857 C 45.27778 1.89286 56.11111 2.5 66.11111 2.14286 C 76.94444 1.78571 87.77778 2.03571 94.72222 2.32143 C 96.94444 2.5 98.33333 3.92857 98.33333 7.14286 C 98.52778 22.85714 98.11111 37.5 98.33333 52.14286 C 98.52778 67.85714 98.25 81.07143 98.19444 92.85714 C 98.05556 96.07143 96.66667 97.85714 94.16667 97.85714 C 84.72222 97.64286 75.83333 98.25 65.83333 97.96429 C 55.27778 97.60714 44.72222 98.21429 33.88889 97.85714 C 23.88889 97.57143 13.88889 98.14286 5.55556 97.85714 C 3.05556 97.75 1.66667 96.07143 1.66667 92.85714 C 1.44444 78.57143 1.86111 63.92857 1.66667 49.28571 C 1.47222 33.57143 1.61111 19.64286 1.66667 7.14286 C 1.69444 3.92857 2.77778 2.28571 5 2.14286 Z");
+  }
+  :where([data-interaction="expressive"]) {
+    --mui-raw-compact-b: path("M 9 6.73077 C 19 5 26 4.80769 35 5.96154 C 46 8.07692 55 8.26923 65 6.73077 C 76 5 83 6.15385 90 6.92308 C 95 7.69231 98 12.5 98 21.15385 C 97.3 36.53846 97.4 48.07692 98 61.53846 C 98.2 71.15385 97.4 76.92308 97 82.69231 C 96.6 90.38462 93.8 93.26923 89 93.26923 C 79 94.42308 72 94.61538 62 93.07692 C 51 91.73077 43 92.69231 33 94.23077 C 23 94.42308 16 93.84615 9 93.07692 C 4 92.69231 1.5 88.46154 1.5 80.76923 C 2.1 65.38462 2 53.84615 1.4 40.38462 C 1.1 30.76923 1.4 25 1.5 19.23077 C 1.6 10.57692 4.5 7.30769 9 6.73077 Z");
+    --mui-raw-wide-b: path("M 5.83333 6.25 C 15.83333 4.46429 24.58333 4.82143 34.16667 5.53571 C 45 6.78571 55 7.67857 64.58333 6.25 C 75.83333 5 85.41667 5.53571 92.91667 6.78571 C 96.66667 7.5 98.75 12.5 98.75 21.42857 C 98.83333 35.71429 98.41667 46.42857 98.54167 60.71429 C 98.58333 71.42857 98.33333 78.57143 98.08333 83.92857 C 97.75 91.07143 95.83333 93.75 92.5 93.75 C 82.5 94.82143 73.33333 95.35714 63.75 93.75 C 53.33333 93.21429 45 94.28571 34.16667 93.92857 C 23.75 93.75 15.41667 94.46429 6.25 93.75 C 2.91667 93.39286 1.25 88.39286 1.25 80.35714 C 1.16667 66.07143 1.41667 51.78571 1.25 39.28571 C 1.125 30.35714 1.16667 23.21429 1.25 17.85714 C 1.375 9.82143 3.125 6.78571 5.83333 6.25 Z");
+    --mui-raw-multiline-b: path("M 6.36364 4.16667 C 15.90909 3.125 25.45455 3.64583 35.45455 3.95833 C 45.90909 3.85417 56.36364 4.6875 65.90909 4.16667 C 75.45455 3.64583 85.45455 3.95833 92.27273 4.6875 C 95.90909 5.20833 98.18182 8.33333 98.18182 14.58333 C 98.36364 30.20833 97.95455 43.75 98.18182 57.29167 C 98.36364 71.875 98.09091 81.25 97.95455 86.45833 C 97.72727 92.70833 95.45455 95.83333 91.81818 95.83333 C 82.27273 96.5625 74.09091 97.08333 64.54545 95.9375 C 54.54545 95.52083 45.90909 96.35417 35.90909 95.83333 C 25.90909 95.3125 16.36364 96.25 6.81818 95.83333 C 3.18182 95.52083 1.81818 91.66667 1.81818 85.41667 C 1.59091 69.79167 2 55.20833 1.81818 41.66667 C 1.63636 29.16667 1.77273 20.83333 1.81818 14.58333 C 1.86364 8.33333 3.40909 4.47917 6.36364 4.16667 Z");
+    --mui-raw-landscape-b: path("M 3.46154 2.30769 C 13.07692 1.61538 23.26923 2.07692 34.03846 2.11538 C 44.80769 2.03846 55.76923 2.69231 66.15385 2.30769 C 76.92308 1.92308 87.69231 2.15385 96.15385 2.5 C 97.88462 2.69231 98.84615 4.23077 98.84615 7.30769 C 98.98077 22.69231 98.71154 37.69231 98.84615 52.69231 C 98.96154 69.23077 98.78846 82.69231 98.75 92.30769 C 98.65385 95.76923 97.69231 97.69231 95.96154 97.69231 C 86.15385 97.84615 76.34615 98.61538 65.96154 97.73077 C 55.19231 97.42308 44.42308 98.07692 34.03846 97.69231 C 22.88462 97.30769 12.69231 98 3.65385 97.69231 C 1.92308 97.57692 1.15385 95.76923 1.15385 92.30769 C 1.01923 76.53846 1.28846 61.15385 1.15385 46.15385 C 1.01923 30.38462 1.11538 17.69231 1.15385 7.30769 C 1.17308 4.23077 1.92308 2.42308 3.46154 2.30769 Z");
+    --mui-raw-portrait-b: path("M 6 1.57895 C 14.33333 1.44737 24 1.76316 35.33333 1.57895 C 45.66667 1.39474 56 1.84211 66 1.57895 C 76.66667 1.31579 86.33333 1.5 93.66667 1.71053 C 96.33333 1.84211 98 2.89474 98 5.26316 C 98.5 21.05263 98.03333 35.52632 98.06667 50.26316 C 98.23333 65.78947 97.9 81.31579 97.83333 94.73684 C 97.66667 97.10526 96 98.42105 93 98.42105 C 83.66667 98.26316 75.33333 98.71053 65.33333 98.5 C 55 98.23684 45.33333 98.68421 35 98.42105 C 25 98.21053 15.33333 98.63158 6.66667 98.42105 C 3.66667 98.34211 2 97.10526 2 94.73684 C 1.46667 80 1.93333 65.26316 1.93333 50.26316 C 1.76667 34.21053 1.93333 20.26316 2 5.26316 C 2.03333 2.89474 3.33333 1.68421 6 1.57895 Z");
+    --mui-raw-overlay-b: path("M 5 2.14286 C 13.33333 1.67857 23.05556 2 34.16667 2 C 45.27778 1.89286 56.11111 2.5 66.11111 2.14286 C 76.94444 1.78571 87.77778 2.03571 94.72222 2.32143 C 96.94444 2.5 98.33333 3.92857 98.33333 7.14286 C 98.52778 22.85714 98.11111 37.5 98.33333 52.14286 C 98.52778 67.85714 98.25 81.07143 98.19444 92.85714 C 98.05556 96.07143 96.66667 97.85714 94.16667 97.85714 C 84.72222 97.92857 75.83333 98.64286 65.83333 97.89286 C 55.27778 97.60714 44.72222 98.21429 33.88889 97.85714 C 23.88889 97.57143 13.88889 98.14286 5.55556 97.85714 C 3.05556 97.75 1.66667 96.07143 1.66667 92.85714 C 1.44444 78.57143 1.86111 63.92857 1.66667 49.28571 C 1.47222 33.57143 1.61111 19.64286 1.66667 7.14286 C 1.69444 3.92857 2.77778 2.28571 5 2.14286 Z");
+    --mui-raw-compact-c: path("M 9 6.73077 C 19 7.30769 26 8.07692 35 7.30769 C 46 5.19231 55 5 65 6.34615 C 76 7.69231 83 7.11538 90 6.92308 C 95 7.69231 98 12.5 98 21.15385 C 98.4 36.53846 98 48.07692 97.2 61.53846 C 96.9 71.15385 97.4 76.92308 97 82.69231 C 96.6 90.38462 93.8 93.26923 89 93.26923 C 79 92.30769 72 91.73077 62 92.69231 C 51 94.61538 43 94.42308 33 92.88462 C 23 92.11538 16 92.69231 9 93.07692 C 4 92.69231 1.5 88.46154 1.5 80.76923 C 1 65.38462 1.2 53.84615 2.1 40.38462 C 2.2 30.76923 1.4 25 1.5 19.23077 C 1.6 10.57692 4.5 7.30769 9 6.73077 Z");
+    --mui-raw-wide-c: path("M 5.83333 6.25 C 15.83333 6.60714 24.58333 7.5 34.16667 6.60714 C 45 4.82143 55 5 64.58333 5.53571 C 75.83333 5 85.41667 5.53571 92.91667 6.78571 C 96.66667 7.5 98.75 12.5 98.75 21.42857 C 98.83333 35.71429 98.41667 46.42857 98.54167 60.71429 C 98.58333 71.42857 98.33333 78.57143 98.08333 83.92857 C 97.75 91.07143 95.83333 93.75 92.5 93.75 C 82.5 92.85714 73.33333 92.67857 63.75 93.39286 C 53.33333 93.21429 45 94.28571 34.16667 93.92857 C 23.75 93.75 15.41667 94.46429 6.25 93.75 C 2.91667 93.39286 1.25 88.39286 1.25 80.35714 C 1.16667 66.07143 1.41667 51.78571 1.25 39.28571 C 1.125 30.35714 1.16667 23.21429 1.25 17.85714 C 1.375 9.82143 3.125 6.78571 5.83333 6.25 Z");
+    --mui-raw-multiline-c: path("M 6.36364 4.16667 C 15.90909 4.27083 25.45455 5.20833 35.45455 4.58333 C 45.90909 3.85417 56.36364 4.6875 65.90909 4.16667 C 75.45455 3.64583 85.45455 3.95833 92.27273 4.6875 C 95.90909 5.20833 98.18182 8.33333 98.18182 14.58333 C 98.36364 30.20833 97.95455 43.75 98.18182 57.29167 C 98.36364 71.875 98.09091 81.25 97.95455 86.45833 C 97.72727 92.70833 95.45455 95.83333 91.81818 95.83333 C 82.27273 95.41667 74.09091 95.625 64.54545 95.83333 C 54.54545 95.52083 45.90909 96.35417 35.90909 95.83333 C 25.90909 95.3125 16.36364 96.25 6.81818 95.83333 C 3.18182 95.52083 1.81818 91.66667 1.81818 85.41667 C 1.59091 69.79167 2 55.20833 1.81818 41.66667 C 1.63636 29.16667 1.77273 20.83333 1.81818 14.58333 C 1.86364 8.33333 3.40909 4.47917 6.36364 4.16667 Z");
+    --mui-raw-landscape-c: path("M 3.46154 2.30769 C 13.07692 2.30769 23.26923 3.07692 34.03846 2.53846 C 44.80769 2.03846 55.76923 2.69231 66.15385 2.30769 C 76.92308 1.92308 87.69231 2.15385 96.15385 2.5 C 97.88462 2.69231 98.84615 4.23077 98.84615 7.30769 C 98.98077 22.69231 98.71154 37.69231 98.84615 52.69231 C 98.96154 69.23077 98.78846 82.69231 98.75 92.30769 C 98.65385 95.76923 97.69231 97.69231 95.96154 97.69231 C 86.15385 97.19231 76.34615 97.69231 65.96154 97.65385 C 55.19231 97.42308 44.42308 98.07692 34.03846 97.69231 C 22.88462 97.30769 12.69231 98 3.65385 97.69231 C 1.92308 97.57692 1.15385 95.76923 1.15385 92.30769 C 1.01923 76.53846 1.28846 61.15385 1.15385 46.15385 C 1.01923 30.38462 1.11538 17.69231 1.15385 7.30769 C 1.17308 4.23077 1.92308 2.42308 3.46154 2.30769 Z");
+    --mui-raw-portrait-c: path("M 6 1.57895 C 14.33333 1.44737 24 1.76316 35.33333 1.57895 C 45.66667 1.39474 56 1.84211 66 1.57895 C 76.66667 1.31579 86.33333 1.5 93.66667 1.71053 C 96.33333 1.84211 98 2.89474 98 5.26316 C 97.96667 21.05263 97.43333 35.52632 97.93333 50.26316 C 98.23333 65.78947 97.9 81.31579 97.83333 94.73684 C 97.66667 97.10526 96 98.42105 93 98.42105 C 83.66667 98.26316 75.33333 98.71053 65.33333 98.5 C 55 98.23684 45.33333 98.68421 35 98.42105 C 25 98.21053 15.33333 98.63158 6.66667 98.42105 C 3.66667 98.34211 2 97.10526 2 94.73684 C 2 80 2.53333 65.26316 2.06667 50.26316 C 1.76667 34.21053 1.93333 20.26316 2 5.26316 C 2.03333 2.89474 3.33333 1.68421 6 1.57895 Z");
+    --mui-raw-overlay-c: path("M 5 2.14286 C 13.33333 2.25 23.05556 2.78571 34.16667 2.28571 C 45.27778 1.89286 56.11111 2.5 66.11111 2.14286 C 76.94444 1.78571 87.77778 2.03571 94.72222 2.32143 C 96.94444 2.5 98.33333 3.92857 98.33333 7.14286 C 98.52778 22.85714 98.11111 37.5 98.33333 52.14286 C 98.52778 67.85714 98.25 81.07143 98.19444 92.85714 C 98.05556 96.07143 96.66667 97.85714 94.16667 97.85714 C 84.72222 97.35714 75.83333 97.85714 65.83333 97.82143 C 55.27778 97.60714 44.72222 98.21429 33.88889 97.85714 C 23.88889 97.57143 13.88889 98.14286 5.55556 97.85714 C 3.05556 97.75 1.66667 96.07143 1.66667 92.85714 C 1.44444 78.57143 1.86111 63.92857 1.66667 49.28571 C 1.47222 33.57143 1.61111 19.64286 1.66667 7.14286 C 1.69444 3.92857 2.77778 2.28571 5 2.14286 Z");
+  }
+  :where([data-style="raw"], [data-style="default"]) {
+    --mui-raw-media-clip: none;
+  }
+  :where([data-style="default"], [data-shape="square"], [data-shape="soft"], [data-shape="rounded"], [data-shape="full"]) {
+    --mui-raw-media-clip: none;
+  }
+  :where([data-style="raw"][data-shape="irregular"], [data-shape="irregular"]) {
+    --mui-raw-media-clip: initial;
+  }
+}
+
+@layer components {
+  .mui-interaction-tilt {
+    rotate: 0deg;
+    scale: 1;
+    transition: rotate var(--mui-interaction-transition-duration, 180ms) ease-out, scale var(--mui-interaction-transition-duration, 180ms) ease-out;
+  }
+
+@media (hover: hover) and (pointer: fine) {
+  .mui-interaction-target:where(:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-pulse > .mui-interaction-tilt,
+    .mui-interaction-target:where(:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-layout > .mui-interaction-layout > .mui-interaction-pulse > .mui-interaction-tilt {
+    rotate: calc(var(--mui-interaction-motion, 1) * var(--mui-interaction-tilt-enabled, var(--mui-interaction-local-tilt, 1)) * var(--mui-interaction-tilt-angle, var(--mui-interaction-default-tilt-angle, -0.8deg)));
+    scale: calc(1 + var(--mui-interaction-motion, 1) * var(--mui-interaction-tilt-enabled, var(--mui-interaction-local-tilt, 1)) * (var(--mui-interaction-tilt-scale, var(--mui-interaction-default-tilt-scale, 1.01)) - 1));
+    }
+  .mui-interaction-target:where(:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-layout > .mui-interaction-layout > .mui-interaction-shake,
+    .mui-interaction-target:where(:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-shake {
+    --mui-interaction-gain: var(--mui-interaction-content-wobble-enabled, var(--mui-interaction-local-strength, 1));
+    animation-play-state: var(--mui-interaction-play-state, running);
+    }
+  .mui-interaction-target:where(:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-pulse,
+    .mui-interaction-target:where(:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-layout > .mui-interaction-layout > .mui-interaction-pulse {
+    animation: var(--mui-interaction-animation, var(--mui-interaction-pulse-hover-animation, none)) 280ms ease-out 1;
+    }
+  .mui-raw-button:hover:not(:disabled):not([aria-disabled="true"]):not([data-disabled]) > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline,
+    .mui-raw-card:hover > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline,
+    .mui-raw-popover:hover > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline {
+    animation-name: var(--mui-raw-shape-animation, var(--mui-interaction-animation, var(--mui-raw-morph-continuous-animation, none))), var(--mui-raw-shape-animation, var(--mui-interaction-animation, var(--mui-raw-morph-hover-animation, mui-raw-comic-frame)));
+    }
+  .mui-raw-button:hover:not(:disabled):not([aria-disabled="true"]) > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration {
+    filter: brightness(0.96);
+    }
+  .mui-raw-button:hover:not(:disabled):not([aria-disabled="true"]) .mui-raw-button-face {
+    filter: none;
+    }
+  .mui-raw-button:hover:not(:disabled):not([aria-disabled="true"]) > .mui-raw-button-presentation > .mui-raw-button-face {
+    filter: none;
+    }
+  .mui-raw-overlay:hover > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline,
+    .mui-raw-select-trigger:hover:not([data-disabled]) > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline {
+    animation-name: var(--mui-raw-shape-animation, var(--mui-interaction-animation, var(--mui-raw-morph-continuous-animation, none))), var(--mui-raw-shape-animation, var(--mui-interaction-animation, var(--mui-raw-morph-hover-animation, mui-raw-comic-frame)));
+    }
+  .mui-raw-tooltip[data-open][data-hover-activated] > .mui-raw-tooltip-assembly {
+    --mui-interaction-gain: var(--mui-interaction-content-wobble-enabled, 1);
+    animation-play-state: var(--mui-interaction-play-state, running);
+    }
+  .mui-silhouette[data-reveal="hover"]:hover {
+    --mui-silhouette-visible: 1;
+    }
+  .mui-silhouette[data-media="true"]:hover > .mui-silhouette-visual > .mui-silhouette-media-pulse {
+    animation: var(--mui-interaction-animation, var(--mui-interaction-pulse-hover-animation, none)) 280ms ease-out 1;
+    }
+  .mui-silhouette[data-media="true"]:hover > .mui-silhouette-visual > .mui-silhouette-media-pulse > .mui-silhouette-media-tilt {
+    rotate: calc(var(--mui-interaction-motion, 1) * var(--mui-interaction-tilt-enabled, 0) * var(--mui-interaction-tilt-angle, var(--mui-interaction-default-tilt-angle, -0.8deg)));
+    scale: calc(1 + var(--mui-interaction-motion, 1) * var(--mui-interaction-tilt-enabled, 0) * (var(--mui-interaction-tilt-scale, var(--mui-interaction-default-tilt-scale, 1.01)) - 1));
+    }
+  }
+
+@media (prefers-reduced-motion: reduce) {
+  .mui-interaction-tilt {
+    rotate: 0deg !important;
+    scale: 1 !important;
+    transition: none;
+    }
+  .mui-interaction-shake {
+    rotate: 0deg !important;
+    animation-play-state: paused !important;
+    --mui-interaction-gain: 0 !important;
+    }
+  .mui-interaction-pulse {
+    scale: 1 !important;
+    animation: none !important;
+    }
+  .mui-raw-outline {
+    animation: none !important;
+    scale: 1 !important;
+    }
+  .mui-raw-popover {
+    transition: none;
+    }
+  .mui-raw-accordion-panel {
+    transition: none;
+    }
+  .mui-raw-overlay, .mui-raw-backdrop, .mui-raw-sheet, .mui-raw-drawer, .mui-raw-drawer-body {
+    transition-duration: 0ms;
+    }
+  .mui-raw-toast-loading {
+    animation: none;
+    }
+  .mui-silhouette-paint {
+    transition: none !important;
+    }
+  }
+
+@keyframes mui-interaction-see-saw {
+  0%, 100% {
+    --mui-interaction-phase: -1;
+    }
+  50% {
+    --mui-interaction-phase: 1;
+    }
+  }
+  .mui-interaction-shake {
+    --mui-interaction-gain: 0;
+    --mui-interaction-amplitude: var(--mui-interaction-angle, var(--mui-interaction-default-angle, 0.6deg));
+    rotate: calc(var(--mui-interaction-motion, 1) * var(--mui-interaction-phase) * var(--mui-interaction-gain) * var(--mui-interaction-amplitude));
+    animation: mui-interaction-see-saw 800ms ease-in-out infinite paused;
+    transition: --mui-interaction-gain 200ms cubic-bezier(0.23, 1, 0.32, 1), --mui-interaction-amplitude 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .mui-interaction-pulse {
+    scale: 1;
+    transition: scale var(--mui-interaction-transition-duration, 120ms) ease-out;
+  }
+  .mui-interaction-target:where(:active:not(:disabled):not([aria-disabled="true"])) .mui-interaction-pulse {
+    scale: 1;
+  }
+  .mui-interaction-target:where(:active:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-pulse,
+  .mui-interaction-target:where(:active:not(:disabled):not([aria-disabled="true"]):not([data-disabled])) > .mui-interaction-layout > .mui-interaction-layout > .mui-interaction-pulse {
+    scale: calc(1 + var(--mui-interaction-motion, 1) * var(--mui-interaction-pulse-press-enabled, var(--mui-interaction-local-press, 1)) * (var(--mui-interaction-scale, var(--mui-interaction-default-scale, 0.99)) - 1));
+  }
+
+@keyframes mui-interaction-hover-pulse {
+  0%, 100% {
+    scale: 1;
+    }
+  45% {
+    scale: var(--mui-interaction-scale, var(--mui-interaction-default-scale, 0.99));
+    }
+  }
+  .mui-raw-outline[data-proportion="compact"] {
+    --mui-raw-contour-rest: var(--mui-raw-compact-rest);
+    --mui-raw-contour-b: var(--mui-raw-compact-b, var(--mui-raw-compact-fallback-b));
+    --mui-raw-contour-c: var(--mui-raw-compact-c, var(--mui-raw-compact-fallback-c));
+  }
+  .mui-raw-outline[data-proportion="wide"] {
+    --mui-raw-contour-rest: var(--mui-raw-wide-rest);
+    --mui-raw-contour-b: var(--mui-raw-wide-b, var(--mui-raw-wide-fallback-b));
+    --mui-raw-contour-c: var(--mui-raw-wide-c, var(--mui-raw-wide-fallback-c));
+  }
+  .mui-raw-outline[data-proportion="multiline"] {
+    --mui-raw-contour-rest: var(--mui-raw-multiline-rest);
+    --mui-raw-contour-b: var(--mui-raw-multiline-b, var(--mui-raw-multiline-fallback-b));
+    --mui-raw-contour-c: var(--mui-raw-multiline-c, var(--mui-raw-multiline-fallback-c));
+  }
+  .mui-raw-outline[data-proportion="landscape"] {
+    --mui-raw-contour-rest: var(--mui-raw-landscape-rest);
+    --mui-raw-contour-b: var(--mui-raw-landscape-b, var(--mui-raw-landscape-fallback-b));
+    --mui-raw-contour-c: var(--mui-raw-landscape-c, var(--mui-raw-landscape-fallback-c));
+  }
+  .mui-raw-outline[data-proportion="portrait"] {
+    --mui-raw-contour-rest: var(--mui-raw-portrait-rest);
+    --mui-raw-contour-b: var(--mui-raw-portrait-b, var(--mui-raw-portrait-fallback-b));
+    --mui-raw-contour-c: var(--mui-raw-portrait-c, var(--mui-raw-portrait-fallback-c));
+  }
+  .mui-raw-outline[data-proportion="overlay"] {
+    --mui-raw-contour-rest: var(--mui-raw-overlay-rest);
+    --mui-raw-contour-b: var(--mui-raw-overlay-b, var(--mui-raw-overlay-fallback-b));
+    --mui-raw-contour-c: var(--mui-raw-overlay-c, var(--mui-raw-overlay-fallback-c));
+  }
+  .mui-raw-outline {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    display: var(--mui-raw-path-display);
+    transform-origin: center;
+    --mui-raw-current-contour: var(--mui-raw-contour-rest);
+    animation: var(--mui-raw-shape-animation, var(--mui-interaction-animation, var(--mui-raw-morph-continuous-animation, none))) 360ms steps(1, end) infinite;
+  }
+  .mui-raw-outline path {
+    d: var(--mui-raw-current-contour);
+    transition: none;
+    transition-property: none;
+    transition-duration: 0s;
+  }
+  .mui-raw-outline-ink {
+    fill: var(--mui-raw-fill, var(--card));
+    stroke: var(--border);
+    stroke-width: 1.5px;
+  }
+  .mui-raw-outline-shadow {
+    fill: var(--border);
+    translate: 3px 4px;
+  }
+  .mui-raw-button {
+    --mui-raw-fill: var(--primary);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--primary-foreground);
+    font: 600 1rem/1.4 var(--font-sans);
+    vertical-align: middle;
+    cursor: pointer;
+    isolation: isolate;
+    border-radius: var(--mui-raw-control-radius);
+  }
+  .mui-raw-button > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline > .mui-raw-outline-ink {
+    stroke: none;
+  }
+  .mui-raw-button > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline > .mui-raw-outline-shadow {
+    translate: 4px 12.5px;
+  }
+  .mui-raw-button-outline > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline > .mui-raw-outline-ink {
+    stroke: var(--border);
+  }
+  .mui-raw-button-presentation {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: inherit;
+    pointer-events: none;
+  }
+  .mui-raw-button-face {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: inherit;
+    padding: 0.85rem 1.5rem;
+  }
+  .mui-raw-button-conventional {
+    position: absolute;
+    inset: 0;
+    display: var(--mui-raw-conventional-display);
+    border: 1.5px solid var(--border);
+    border-radius: var(--mui-raw-control-radius);
+    background: var(--mui-raw-fill);
+    box-shadow: 3px 4px 0 var(--border);
+  }
+  .mui-raw-button-content {
+    --mui-interaction-local-strength: 1;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-align: center;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .mui-raw-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 6px;
+  }
+  .mui-raw-button:disabled, .mui-raw-button[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .mui-raw-button:active:not(:disabled):not([aria-disabled="true"]) > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration {
+    filter: brightness(0.96);
+  }
+  .mui-raw-button:active:not(:disabled):not([aria-disabled="true"]) .mui-raw-button-face {
+    filter: none;
+  }
+  .mui-raw-button[aria-invalid="true"] {
+    outline: 2px solid var(--destructive);
+    outline-offset: 6px;
+  }
+  .mui-raw-button-outline {
+    --mui-raw-fill: var(--background);
+    color: var(--foreground);
+  }
+  .mui-raw-button-secondary {
+    --mui-raw-fill: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .mui-raw-button-destructive {
+    --mui-raw-fill: var(--destructive);
+    color: #fffaf1;
+  }
+  .mui-raw-button-ghost, .mui-raw-button-link {
+    --mui-raw-fill: transparent;
+    color: var(--foreground);
+  }
+  .mui-raw-button-ghost .mui-raw-outline, .mui-raw-button-link .mui-raw-outline {
+    display: none;
+  }
+  .mui-raw-button-ghost .mui-raw-button-conventional, .mui-raw-button-link .mui-raw-button-conventional {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .mui-raw-button-link .mui-raw-button-content {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .mui-raw-button-xs {
+    font-size: 0.8rem;
+  }
+  .mui-raw-button-sm {
+    font-size: 0.9rem;
+  }
+  .mui-raw-button-lg {
+    min-height: 3.5rem;
+  }
+  .mui-raw-button-icon {
+    width: 3rem;
+  }
+  .mui-raw-button-icon .mui-raw-button-face {
+    padding: 0.75rem;
+  }
+  .mui-raw-card, .mui-raw-popover {
+    position: relative;
+    isolation: isolate;
+    color: var(--card-foreground);
+    --mui-raw-fill: var(--card);
+  }
+  .mui-raw-card-body, .mui-raw-popover-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 2rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .mui-raw-card[data-size="sm"] > .mui-raw-card-body {
+    padding: 1.5rem;
+  }
+  .mui-raw-surface-conventional {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: var(--mui-raw-conventional-display);
+    border: 2px solid var(--border);
+    border-radius: var(--mui-raw-surface-radius);
+    background: var(--mui-raw-fill);
+    box-shadow: 5px 6px 0 var(--border);
+  }
+  .mui-raw-card > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline > .mui-raw-outline-ink, .mui-raw-popover > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline > .mui-raw-outline-ink {
+    stroke: none;
+  }
+  .mui-raw-card > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline > .mui-raw-outline-shadow, .mui-raw-popover > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline > .mui-raw-outline-shadow {
+    translate: 3px 6px;
+  }
+  .mui-raw-card-title {
+    font: 800 2rem/1.05 var(--font-heading);
+  }
+  .mui-raw-card-header {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .mui-raw-card-description {
+    color: var(--muted-foreground);
+    line-height: 1.6;
+  }
+  .mui-raw-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+  }
+  .mui-raw-popover-positioner {
+    z-index: 50;
+  }
+  .mui-raw-popover {
+    --mui-raw-fill: var(--popover);
+    color: var(--popover-foreground);
+    width: min(360px, calc(100vw - 32px));
+    max-height: var(--available-height);
+    transform-origin: var(--transform-origin);
+    outline: none;
+    transition: opacity 160ms ease;
+  }
+  .mui-raw-popover[data-starting-style], .mui-raw-popover[data-ending-style] {
+    opacity: 0;
+  }
+  .mui-raw-popover > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-surface-conventional {
+    border-radius: var(--mui-raw-overlay-radius);
+  }
+  .mui-raw-popover-body {
+    overflow-y: auto;
+    max-height: var(--available-height);
+  }
+  .mui-raw-decoration {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform-origin: center;
+  }
+  .mui-raw-card > .mui-raw-decoration, .mui-raw-popover > .mui-raw-decoration {
+    --mui-interaction-local-tilt: 0;
+    --mui-interaction-local-press: 0;
+  }
+  .mui-raw-button:disabled > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline,
+  .mui-raw-button[aria-disabled="true"] > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline,
+  .mui-raw-button[data-disabled] > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline {
+    animation: none;
+  }
+
+@keyframes mui-raw-comic-frame {
+  0%, 100% {
+    --mui-raw-current-contour: var(--mui-raw-contour-rest);
+    scale: 1;
+    }
+  33.333333% {
+    --mui-raw-current-contour: var(--mui-raw-contour-b);
+    scale: calc(1 + 0.012 * var(--mui-interaction-morph, 1)) calc(1 - 0.01 * var(--mui-interaction-morph, 1));
+    }
+  66.666667% {
+    --mui-raw-current-contour: var(--mui-raw-contour-c);
+    scale: calc(1 - 0.005 * var(--mui-interaction-morph, 1)) calc(1 + 0.01 * var(--mui-interaction-morph, 1));
+    }
+  }
+  .mui-raw-input, .mui-raw-textarea, .mui-raw-input-group {
+    width: 100%;
+    min-width: 0;
+    border: 1.5px solid var(--input);
+    border-radius: var(--mui-raw-control-radius);
+    background: var(--card);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+  }
+  .mui-raw-input {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .mui-raw-textarea {
+    display: block;
+    min-height: 6rem;
+    padding: 0.75rem;
+    field-sizing: content;
+    resize: vertical;
+  }
+  .mui-raw-input::placeholder, .mui-raw-textarea::placeholder {
+    color: var(--muted-foreground);
+  }
+  .mui-raw-input::file-selector-button {
+    border: 0;
+    border-inline-end: 1px solid var(--border);
+    margin-inline-end: 0.75rem;
+    padding: 0.25rem 0.75rem 0.25rem 0;
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+  }
+  .mui-raw-input:focus-visible, .mui-raw-textarea:focus-visible, .mui-raw-checkbox:focus-visible, .mui-raw-radio:focus-visible, .mui-raw-switch:focus-visible, .mui-raw-tabs-trigger:focus-visible, .mui-raw-tabs-content:focus-visible, .mui-raw-accordion-trigger:focus-visible, .mui-raw-badge:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .mui-raw-input:disabled, .mui-raw-textarea:disabled, .mui-raw-checkbox[data-disabled], .mui-raw-radio[data-disabled], .mui-raw-switch[data-disabled], .mui-raw-tabs-trigger[data-disabled], .mui-raw-accordion-trigger[data-disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .mui-raw-input[aria-invalid="true"], .mui-raw-textarea[aria-invalid="true"], .mui-raw-checkbox[aria-invalid="true"], .mui-raw-switch[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+  .mui-raw-checkbox, .mui-raw-radio {
+    display: inline-flex;
+    position: relative;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1.5px solid var(--input);
+    background: var(--card);
+    color: var(--primary-foreground);
+    vertical-align: middle;
+  }
+  .mui-raw-checkbox {
+    border-radius: var(--mui-raw-control-radius);
+  }
+  .mui-raw-checkbox[data-checked], .mui-raw-checkbox[data-indeterminate], .mui-raw-radio[data-checked] {
+    background: var(--primary);
+    border-color: var(--foreground);
+  }
+  .mui-raw-checkbox-indicator {
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .mui-raw-checkbox-indicator > svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .mui-raw-checkbox-mixed {
+    display: none;
+  }
+  .mui-raw-checkbox[data-indeterminate] > .mui-raw-checkbox-indicator > .mui-raw-checkbox-check {
+    display: none;
+  }
+  .mui-raw-checkbox[data-indeterminate] > .mui-raw-checkbox-indicator > .mui-raw-checkbox-mixed {
+    display: block;
+  }
+  .mui-raw-radio {
+    border-radius: 50%;
+  }
+  .mui-raw-radio-indicator {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--foreground);
+    pointer-events: none;
+  }
+  .mui-raw-radio-group {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .mui-raw-radio-group[aria-invalid="true"] {
+    outline: 1.5px solid var(--destructive);
+    outline-offset: 4px;
+  }
+  .mui-raw-switch {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    width: 2.75rem;
+    height: 1.5rem;
+    padding: 2px;
+    border: 1.5px solid var(--foreground);
+    border-radius: 999px;
+    background: var(--muted);
+  }
+  .mui-raw-switch[data-checked] {
+    background: var(--primary);
+  }
+  .mui-raw-switch[data-size="sm"] {
+    width: 2.25rem;
+    height: 1.25rem;
+  }
+  .mui-raw-switch-thumb {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+    background: var(--foreground);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .mui-raw-switch[data-checked] > .mui-raw-switch-thumb {
+    translate: 1.125rem 0;
+  }
+  .mui-raw-switch[data-size="sm"] > .mui-raw-switch-thumb {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  .mui-raw-switch[data-size="sm"][data-checked] > .mui-raw-switch-thumb {
+    translate: 0.875rem 0;
+  }
+  .mui-raw-accordion {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+  .mui-raw-accordion-item {
+    border-block-end: 1.5px solid var(--border);
+  }
+  .mui-raw-accordion-header {
+    display: flex;
+    margin: 0;
+  }
+  .mui-raw-accordion-trigger {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3rem;
+    padding: 0.75rem 0;
+    background: transparent;
+    color: var(--foreground);
+    border: 0;
+    text-align: start;
+    font: inherit;
+    font-weight: 600;
+    border-radius: var(--mui-raw-control-radius);
+  }
+  .mui-raw-accordion-chevron {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+  .mui-raw-accordion-trigger[aria-expanded="true"] > .mui-raw-accordion-chevron {
+    rotate: 180deg;
+  }
+  .mui-raw-accordion-panel {
+    height: var(--accordion-panel-height);
+    transition: height 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .mui-raw-accordion-panel[data-starting-style], .mui-raw-accordion-panel[data-ending-style] {
+    height: 0;
+    overflow: clip;
+  }
+  .mui-raw-accordion-body {
+    padding: 0.5rem 0 1rem;
+  }
+  .mui-raw-tabs {
+    display: flex;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .mui-raw-tabs[data-orientation="horizontal"] {
+    flex-direction: column;
+  }
+  .mui-raw-tabs-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.25rem;
+    background: var(--muted);
+    border-radius: var(--mui-raw-control-radius);
+  }
+  .mui-raw-tabs-list[data-orientation="vertical"] {
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .mui-raw-tabs-trigger {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1.5px solid transparent;
+    border-radius: var(--mui-raw-control-radius);
+    background: transparent;
+    color: var(--foreground);
+    font: inherit;
+  }
+  .mui-raw-tabs-trigger[data-active] {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .mui-raw-tabs-line {
+    background: transparent;
+    padding: 0;
+    border-block-end: 1px solid var(--border);
+    border-radius: 0;
+  }
+  .mui-raw-tabs-line > .mui-raw-tabs-trigger[data-active] {
+    background: transparent;
+    color: var(--foreground);
+    border-block-end-color: var(--foreground);
+    border-radius: 0;
+  }
+  .mui-raw-tabs-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .mui-raw-badge {
+    --mui-raw-fill: var(--primary);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 0.25rem 0.625rem;
+    color: var(--primary-foreground);
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: var(--mui-raw-control-radius);
+    vertical-align: middle;
+  }
+  .mui-raw-badge-decoration {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .mui-raw-badge-decoration > .mui-raw-outline {
+    animation: none;
+  }
+  .mui-raw-badge-decoration > .mui-raw-outline > .mui-raw-outline-shadow {
+    display: none;
+  }
+  .mui-raw-badge-conventional {
+    display: var(--mui-raw-conventional-display);
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--border);
+    background: var(--mui-raw-fill);
+    border-radius: var(--mui-raw-control-radius);
+  }
+  .mui-raw-badge-content {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    overflow-wrap: anywhere;
+  }
+  .mui-raw-badge-content > svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    pointer-events: none;
+  }
+  .mui-raw-badge-secondary {
+    --mui-raw-fill: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .mui-raw-badge-destructive {
+    --mui-raw-fill: var(--destructive);
+    color: var(--background);
+  }
+  .mui-raw-badge-outline {
+    --mui-raw-fill: var(--card);
+    color: var(--foreground);
+  }
+  .mui-raw-badge-ghost, .mui-raw-badge-link {
+    color: var(--foreground);
+  }
+  .mui-raw-badge-ghost > .mui-raw-badge-decoration, .mui-raw-badge-link > .mui-raw-badge-decoration {
+    display: none;
+  }
+  .mui-raw-badge-link {
+    color: var(--foreground);
+    text-decoration: underline;
+  }
+  .mui-raw-input-group {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .mui-raw-input-group:focus-within {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .mui-raw-input-group:has(> [aria-invalid="true"]) {
+    border-color: var(--destructive);
+  }
+  .mui-raw-input-group:has(> [data-align="block-start"]), .mui-raw-input-group:has(> [data-align="block-end"]) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mui-raw-input-group > .mui-raw-input-group-control {
+    flex: 1;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    outline: none;
+    box-shadow: none;
+  }
+  .mui-raw-input-group-addon {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    color: var(--muted-foreground);
+    cursor: text;
+  }
+  .mui-raw-input-group-addon[data-align="inline-start"], .mui-raw-input-group-addon[data-align="block-start"] {
+    order: -1;
+  }
+  .mui-raw-input-group-addon[data-align="inline-end"], .mui-raw-input-group-addon[data-align="block-end"] {
+    order: 1;
+  }
+  .mui-raw-input-group-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .mui-raw-input-group-button {
+    min-height: 2rem;
+  }
+  .mui-raw-input-group-button > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-outline > .mui-raw-outline-shadow {
+    display: none;
+  }
+  .mui-raw-input-group-button > .mui-raw-button-presentation > .mui-raw-button-face > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-button-conventional {
+    box-shadow: none;
+  }
+  .mui-raw-heading {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    line-height: 0.95;
+    overflow-wrap: anywhere;
+  }
+  .mui-raw-heading-word {
+    display: inline-block;
+    animation-duration: var(--mui-raw-word-duration);
+    animation-delay: var(--mui-raw-word-delay);
+  }
+  .mui-raw-positioner {
+    z-index: 50;
+  }
+  .mui-raw-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgb(36 31 26 / 35%);
+    transition: opacity 180ms ease;
+  }
+  .mui-raw-backdrop[data-starting-style], .mui-raw-backdrop[data-ending-style] {
+    opacity: 0;
+  }
+  .mui-raw-overlay {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    --mui-raw-fill: var(--popover);
+    color: var(--popover-foreground);
+    border-radius: var(--mui-raw-overlay-radius);
+    outline: none;
+    transition: opacity 160ms ease;
+  }
+  .mui-raw-overlay[data-starting-style], .mui-raw-overlay[data-ending-style] {
+    opacity: 0;
+  }
+  .mui-raw-overlay > .mui-raw-decoration {
+    --mui-interaction-local-tilt: 0;
+    --mui-interaction-local-press: 0;
+  }
+  .mui-raw-overlay > .mui-raw-decoration > .mui-raw-decoration > .mui-raw-surface-conventional {
+    border-radius: var(--mui-raw-overlay-radius);
+    box-shadow: 3px 4px 0 var(--border);
+  }
+  .mui-raw-overlay-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+    max-height: calc(100dvh - 4rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 2.5rem 2rem 2rem;
+    overflow-wrap: anywhere;
+  }
+  .mui-raw-dialog {
+    position: fixed;
+    z-index: 50;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(32rem, calc(100vw - 2rem));
+  }
+  .mui-raw-overlay-close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
+  }
+  .mui-raw-overlay-close svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .mui-raw-menu, .mui-raw-select-popup {
+    min-width: min(12rem, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
+  }
+  .mui-raw-menu {
+    width: max-content;
+  }
+  .mui-raw-list-body {
+    position: relative;
+    min-width: 0;
+    max-height: min(24rem, var(--available-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem;
+    scroll-padding: 0.75rem;
+  }
+  .mui-raw-list-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--mui-raw-control-radius);
+    color: var(--popover-foreground);
+    font: 400 1rem/1.4 var(--font-sans);
+    cursor: default;
+    outline: none;
+    overflow-wrap: anywhere;
+  }
+  .mui-raw-list-item[data-highlighted], .mui-raw-list-item[data-popup-open], .mui-raw-list-item[data-selected="true"] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .mui-raw-list-item:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .mui-raw-list-item[data-disabled]:not([data-disabled="false"]) {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .mui-raw-list-item[data-variant="destructive"] {
+    color: var(--destructive);
+  }
+  .mui-raw-list-item[data-variant="destructive"][data-highlighted] {
+    background: var(--destructive);
+    color: var(--background);
+  }
+  .mui-raw-list-item[data-inset] {
+    padding-inline-start: 2rem;
+  }
+  .mui-raw-list-item svg, .mui-raw-select-scroll svg, .mui-raw-command svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+  .mui-raw-list-label {
+    padding: 0.5rem 0.75rem;
+    font: 600 0.85rem/1.4 var(--font-sans);
+    color: var(--muted-foreground);
+  }
+  .mui-raw-list-label[data-inset] {
+    padding-inline-start: 2rem;
+  }
+  .mui-raw-list-separator {
+    height: 1px;
+    margin-block: 0.5rem;
+    background: var(--border);
+  }
+  .mui-raw-shortcut {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+    font-size: 0.8rem;
+  }
+  .mui-raw-select-trigger {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3rem;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.75rem 1rem;
+    border: 0;
+    border-radius: var(--mui-raw-control-radius);
+    background: transparent;
+    color: var(--foreground);
+    --mui-raw-fill: var(--background);
+    font: 600 1rem/1.4 var(--font-sans);
+    cursor: pointer;
+  }
+  .mui-raw-select-trigger[data-size="sm"] {
+    min-height: 2.5rem;
+    padding-block: 0.5rem;
+  }
+  .mui-raw-select-icon {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .mui-raw-select-icon svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .mui-raw-select-trigger:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 6px;
+  }
+  .mui-raw-select-trigger[aria-invalid="true"] {
+    outline: 2px solid var(--destructive);
+    outline-offset: 6px;
+  }
+  .mui-raw-select-trigger[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .mui-raw-select-value {
+    position: relative;
+    min-width: 0;
+    display: inline-flex;
+    overflow-wrap: anywhere;
+  }
+  .mui-raw-select-popup {
+    width: var(--anchor-width);
+  }
+  .mui-raw-select-scroll {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 1.75rem;
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+  .mui-raw-select-scroll[data-direction="up"] {
+    top: 0;
+    inset-inline: 0;
+    z-index: 1;
+  }
+  .mui-raw-select-scroll[data-direction="down"] {
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 1;
+  }
+  .mui-raw-command {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    color: var(--popover-foreground);
+  }
+  .mui-raw-command-input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.75rem;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    font: 400 1rem/1.4 var(--font-sans);
+    outline: none;
+  }
+  .mui-raw-command-list {
+    max-height: min(20rem, 50dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding: 0.5rem;
+    padding: 0.25rem;
+  }
+  .mui-raw-command-empty {
+    padding: 1.5rem 0.75rem;
+    text-align: center;
+  }
+  .mui-raw-command-group > [cmdk-group-heading] {
+    padding: 0.5rem 0.75rem;
+    color: var(--muted-foreground);
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+  .mui-raw-edge-panel {
+    position: fixed;
+    z-index: 50;
+    min-width: 0;
+    min-height: 0;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border: 2px solid var(--border);
+    border-radius: var(--mui-raw-overlay-radius);
+    outline: none;
+    box-shadow: 3px 4px 0 var(--border);
+  }
+  .mui-raw-panel-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+    padding: 3rem calc(1.5rem + 1.5%) 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  .mui-raw-panel-body > .mui-raw-button {
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+  }
+  .mui-raw-sheet {
+    display: flex;
+    transition: translate 200ms ease, opacity 200ms ease;
+  }
+  .mui-raw-sheet[data-side="right"], .mui-raw-sheet[data-side="left"] {
+    inset-block: 0;
+    width: min(26rem, calc(100vw - 2rem));
+  }
+  .mui-raw-sheet[data-side="right"] {
+    right: 0;
+    border-radius: var(--mui-raw-overlay-radius) 0 0 var(--mui-raw-overlay-radius);
+    --mui-raw-sheet-exit: 2.5rem 0;
+  }
+  .mui-raw-sheet[data-side="left"] {
+    left: 0;
+    border-radius: 0 var(--mui-raw-overlay-radius) var(--mui-raw-overlay-radius) 0;
+    --mui-raw-sheet-exit: -2.5rem 0;
+  }
+  .mui-raw-sheet[data-side="top"], .mui-raw-sheet[data-side="bottom"] {
+    inset-inline: 0;
+    max-height: calc(100dvh - 2rem);
+    flex-direction: column;
+  }
+  .mui-raw-sheet[data-side="top"] > .mui-raw-panel-body,
+  .mui-raw-sheet[data-side="bottom"] > .mui-raw-panel-body,
+  .mui-raw-drawer[data-swipe-axis="y"] > .mui-raw-panel-body {
+    flex: 1 1 auto;
+    gap: clamp(0.75rem, 2.5dvh, 1.5rem);
+    padding-block: clamp(2.5rem, 6dvh, 3rem) clamp(1rem, 4dvh, 2rem);
+  }
+  .mui-raw-sheet[data-side="top"] > .mui-raw-panel-body > *,
+  .mui-raw-sheet[data-side="bottom"] > .mui-raw-panel-body > *,
+  .mui-raw-drawer[data-swipe-axis="y"] > .mui-raw-panel-body > * {
+    flex-shrink: 0;
+  }
+  .mui-raw-sheet[data-side="top"] {
+    top: 0;
+    border-radius: 0 0 var(--mui-raw-overlay-radius) var(--mui-raw-overlay-radius);
+    --mui-raw-sheet-exit: 0 -2.5rem;
+  }
+  .mui-raw-sheet[data-side="bottom"] {
+    bottom: 0;
+    border-radius: var(--mui-raw-overlay-radius) var(--mui-raw-overlay-radius) 0 0;
+    --mui-raw-sheet-exit: 0 2.5rem;
+  }
+  .mui-raw-sheet[data-starting-style], .mui-raw-sheet[data-ending-style] {
+    opacity: 0;
+    translate: var(--mui-raw-sheet-exit);
+  }
+  .mui-raw-drawer-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .mui-raw-drawer-viewport[data-modal="true"] {
+    pointer-events: auto;
+  }
+  .mui-raw-drawer {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    height: var(--drawer-content-height, auto);
+    max-height: var(--drawer-content-max-height, none);
+    width: var(--drawer-content-width, auto);
+    transform: translate3d(var(--mui-raw-drawer-x, 0px), var(--mui-raw-drawer-y, 0px), 0) scale(var(--mui-raw-stack-scale));
+    transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1), height 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: var(--mui-raw-drawer-origin);
+    --mui-raw-stack-height: var(--drawer-frontmost-height, var(--drawer-height, 0px));
+    --mui-raw-stack-progress: clamp(0, var(--drawer-swipe-progress, 0), 1);
+    --mui-raw-stack-scale: clamp(0, calc(1 - var(--nested-drawers, 0) * 0.05 + 0.05 * var(--mui-raw-stack-progress)), 1);
+    --mui-raw-stack-shrink: calc(1 - var(--mui-raw-stack-scale));
+    --mui-raw-stack-peek: max(0px, calc((var(--nested-drawers, 0) - var(--mui-raw-stack-progress)) * 1rem));
+  }
+  .mui-raw-drawer[data-swipe-axis="y"] {
+    inset-inline: 0;
+    --drawer-content-max-height: calc(100dvh - 3rem);
+  }
+  .mui-raw-drawer[data-swipe-axis="y"][data-snap-points] {
+    --drawer-content-height: 100dvh;
+  }
+  .mui-raw-drawer[data-swipe-axis="y"][data-nested-drawer-open] {
+    height: var(--mui-raw-stack-height);
+  }
+  .mui-raw-drawer[data-swipe-axis="x"] {
+    inset-block: 0;
+    flex-direction: row;
+    --drawer-content-width: min(26rem, calc(100vw - 2rem));
+  }
+  .mui-raw-drawer::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    background: var(--popover);
+  }
+  .mui-raw-drawer[data-swipe-direction="down"]::after {
+    top: 100%;
+    inset-inline: -2px;
+    height: 3rem;
+  }
+  .mui-raw-drawer[data-swipe-direction="up"]::after {
+    bottom: 100%;
+    inset-inline: -2px;
+    height: 3rem;
+  }
+  .mui-raw-drawer[data-swipe-direction="left"]::after {
+    right: 100%;
+    inset-block: -2px;
+    width: 3rem;
+  }
+  .mui-raw-drawer[data-swipe-direction="right"]::after {
+    left: 100%;
+    inset-block: -2px;
+    width: 3rem;
+  }
+  .mui-raw-drawer[data-swipe-direction="down"] {
+    bottom: 0;
+    border-radius: var(--mui-raw-overlay-radius) var(--mui-raw-overlay-radius) 0 0;
+    --mui-raw-drawer-origin: bottom;
+    --mui-raw-drawer-closed: translate3d(0, calc(100% + 2px), 0);
+    --mui-raw-drawer-y: calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px) - var(--mui-raw-stack-peek) - var(--mui-raw-stack-shrink) * var(--mui-raw-stack-height));
+  }
+  .mui-raw-drawer[data-swipe-direction="up"] {
+    top: 0;
+    border-radius: 0 0 var(--mui-raw-overlay-radius) var(--mui-raw-overlay-radius);
+    --mui-raw-drawer-origin: top;
+    --mui-raw-drawer-closed: translate3d(0, calc(-100% - 2px), 0);
+    --mui-raw-drawer-y: calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px) + var(--mui-raw-stack-peek) + var(--mui-raw-stack-shrink) * var(--mui-raw-stack-height));
+  }
+  .mui-raw-drawer[data-swipe-direction="left"] {
+    left: 0;
+    border-radius: 0 var(--mui-raw-overlay-radius) var(--mui-raw-overlay-radius) 0;
+    --mui-raw-drawer-origin: left;
+    --mui-raw-drawer-closed: translate3d(calc(-100% - 2px), 0, 0);
+    --mui-raw-drawer-x: calc(var(--drawer-swipe-movement-x, 0px) + var(--mui-raw-stack-peek) + var(--mui-raw-stack-shrink) * 100%);
+  }
+  .mui-raw-drawer[data-swipe-direction="right"] {
+    right: 0;
+    border-radius: var(--mui-raw-overlay-radius) 0 0 var(--mui-raw-overlay-radius);
+    --mui-raw-drawer-origin: right;
+    --mui-raw-drawer-closed: translate3d(calc(100% + 2px), 0, 0);
+    --mui-raw-drawer-x: calc(var(--drawer-swipe-movement-x, 0px) - var(--mui-raw-stack-peek) - var(--mui-raw-stack-shrink) * 100%);
+  }
+  .mui-raw-drawer[data-starting-style], .mui-raw-drawer[data-ending-style] {
+    transform: var(--mui-raw-drawer-closed);
+  }
+  .mui-raw-drawer[data-swiping], .mui-raw-drawer[data-nested-drawer-swiping] {
+    transition-duration: 0ms;
+  }
+  .mui-raw-drawer[data-ending-style] {
+    transition-duration: calc(var(--drawer-swipe-strength, 1) * 400ms);
+  }
+  .mui-raw-drawer-backdrop {
+    opacity: max(var(--mui-raw-drawer-min-opacity, 0), calc(1 - var(--drawer-swipe-progress, 0)));
+  }
+  .mui-raw-drawer-backdrop[data-snap-points] {
+    --mui-raw-drawer-min-opacity: 0.5;
+  }
+  .mui-raw-drawer-backdrop[data-swiping] {
+    transition-duration: 0ms;
+  }
+  .mui-raw-drawer-backdrop[data-starting-style], .mui-raw-drawer-backdrop[data-ending-style] {
+    opacity: 0;
+  }
+  .mui-raw-drawer-body {
+    transition: opacity 300ms ease;
+  }
+  .mui-raw-drawer[data-nested-drawer-open] > .mui-raw-drawer-body {
+    opacity: 0;
+  }
+  .mui-raw-drawer[data-nested-drawer-swiping] > .mui-raw-drawer-body {
+    opacity: 1;
+  }
+  .mui-raw-drawer-handle {
+    flex-shrink: 0;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+  }
+  .mui-raw-drawer-handle::after {
+    content: "";
+    width: 5rem;
+    height: 0.25rem;
+    border-radius: 99px;
+    background: var(--border);
+  }
+  .mui-raw-drawer[data-swipe-direction="up"] > .mui-raw-drawer-handle {
+    order: 1;
+  }
+  .mui-raw-drawer[data-swipe-axis="x"] > .mui-raw-drawer-handle {
+    width: 1.5rem;
+    height: 100%;
+  }
+  .mui-raw-drawer[data-swipe-axis="x"] > .mui-raw-drawer-handle::after {
+    width: 0.25rem;
+    height: 5rem;
+  }
+  .mui-raw-drawer[data-swipe-direction="left"] > .mui-raw-drawer-handle {
+    order: 1;
+  }
+  .mui-raw-drawer-menu-item {
+    width: fit-content;
+    max-width: 100%;
+    justify-content: start;
+    font: 800 1.75rem/1.2 var(--font-heading);
+  }
+  .mui-raw-tooltip {
+    max-width: min(20rem, calc(100vw - 2rem));
+    transition: opacity 140ms ease;
+  }
+  .mui-raw-tooltip[data-starting-style], .mui-raw-tooltip[data-ending-style] {
+    opacity: 0;
+  }
+  .mui-raw-tooltip-assembly {
+    position: relative;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--mui-raw-control-radius);
+    background: var(--foreground);
+    color: var(--background);
+    font: 600 0.875rem/1.4 var(--font-sans);
+    transform-origin: center;
+  }
+  .mui-raw-tooltip-arrow {
+    position: absolute;
+    color: var(--foreground);
+    width: 12px;
+    height: 6px;
+    display: flex;
+  }
+  .mui-raw-tooltip-arrow[data-side="top"] {
+    bottom: -6px;
+  }
+  .mui-raw-tooltip-arrow[data-side="bottom"] {
+    top: -6px;
+    rotate: 180deg;
+  }
+  .mui-raw-tooltip-arrow[data-side="left"] {
+    right: -9px;
+    rotate: -90deg;
+  }
+  .mui-raw-tooltip-arrow[data-side="right"] {
+    left: -9px;
+    rotate: 90deg;
+  }
+  .mui-raw-toaster {
+    font-family: var(--font-sans);
+  }
+  .mui-raw-toaster .mui-raw-toast {
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border: 1.5px solid var(--border);
+    border-radius: var(--mui-raw-overlay-radius);
+    box-shadow: 3px 4px 0 var(--border);
+  }
+  .mui-raw-toaster .mui-raw-toast-title {
+    font-weight: 600;
+  }
+  .mui-raw-toaster .mui-raw-toast-description {
+    color: var(--muted-foreground);
+  }
+  .mui-raw-toaster .mui-raw-toast-action {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--mui-raw-control-radius);
+  }
+  .mui-raw-toaster .mui-raw-toast-cancel {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .mui-raw-toaster svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .mui-raw-toast-loading {
+    animation: mui-raw-toast-spin 1s linear infinite;
+  }
+
+@keyframes mui-raw-toast-spin {
+  to {
+    rotate: 360deg;
+    }
+  }
+  .mui-silhouette {
+    background: transparent;
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    --mui-interaction-local-strength: 0;
+    --mui-interaction-local-tilt: 0;
+    --mui-interaction-local-press: 0;
+    --mui-silhouette-visible: 1;
+  }
+  .mui-silhouette-visual, .mui-silhouette-media-pulse, .mui-silhouette-media-tilt {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .mui-silhouette[data-media="true"] > .mui-silhouette-visual {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  :where(button:disabled, a[aria-disabled="true"], button[aria-disabled="true"], a[data-disabled], button[data-disabled]) > .mui-silhouette {
+    --mui-interaction-motion: 0;
+    --mui-interaction-animation: none;
+    --mui-interaction-play-state: paused;
+    --mui-interaction-transition-duration: 0ms;
+  }
+  .mui-silhouette-decoration {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .mui-silhouette-paint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    translate: var(--mui-silhouette-x) var(--mui-silhouette-y);
+    scale: var(--mui-silhouette-scale);
+    opacity: calc(var(--mui-silhouette-opacity) * var(--mui-silhouette-visible));
+    transform-origin: center;
+    transition: opacity 160ms ease-out;
+  }
+  .mui-silhouette-contour {
+    display: var(--mui-raw-path-display, none);
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: currentColor;
+  }
+  .mui-silhouette-conventional {
+    display: var(--mui-raw-conventional-display, block);
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    border-radius: var(--mui-raw-surface-radius, var(--radius-surface));
+  }
+  .mui-silhouette-contour[data-custom="true"] {
+    display: block;
+  }
+  .mui-silhouette-conventional[data-custom="true"] {
+    display: none;
+  }
+  .mui-silhouette-alpha {
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    mask-repeat: no-repeat;
+  }
+  .mui-silhouette-image {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  .mui-silhouette-image[data-mode="mask"] {
+    clip-path: var(--mui-raw-media-clip, var(--mui-silhouette-clip));
+    border-radius: var(--mui-raw-surface-radius, var(--radius-surface));
+  }
+  .mui-silhouette-image[data-custom="true"][data-mode="mask"] {
+    clip-path: var(--mui-silhouette-clip);
+    border-radius: 0;
+  }
+  .mui-silhouette-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .mui-silhouette-content {
+    position: relative;
+  }
+  .mui-silhouette[data-reveal="hover"] {
+    --mui-silhouette-visible: 0;
+  }
+  .mui-silhouette[data-reveal="hover"]:focus-within,
+  :where(a, button):focus-visible > .mui-silhouette[data-reveal="hover"] {
+    --mui-silhouette-visible: 1;
+  }
+  .mui-silhouette[data-media="false"]:active > .mui-silhouette-decoration {
+    scale: 1;
+  }
+  :where(a, button):active:not(:disabled):not([aria-disabled="true"]):not([data-disabled]) > .mui-silhouette[data-media="true"] > .mui-silhouette-visual > .mui-silhouette-media-pulse {
+    scale: calc(1 + var(--mui-interaction-motion, 1) * var(--mui-interaction-pulse-press-enabled, 0) * (var(--mui-interaction-scale, var(--mui-interaction-default-scale, 0.99)) - 1));
+  }
+
+@media (hover: none) {
+  .mui-silhouette[data-reveal="hover"] {
+    --mui-silhouette-visible: 1;
+    }
+  }
+}
+  @property --mui-interaction-phase {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+  @property --mui-interaction-gain {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+  @property --mui-interaction-amplitude {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
 }

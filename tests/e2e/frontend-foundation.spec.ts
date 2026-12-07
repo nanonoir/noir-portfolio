@@ -38,7 +38,7 @@ test.describe("@wu1 @foundation frontend foundation", () => {
     expect(errors).toEqual([]);
   });
 
-  test("loads Newsreader through the editorial utility", async ({ page }) => {
+  test("loads Neue Montreal as the primary typeface, including the italic", async ({ page }) => {
     await openHomepage(page);
 
     const font = await page.evaluate(async () => {
@@ -50,16 +50,25 @@ test.describe("@wu1 @foundation frontend foundation", () => {
       document.body.appendChild(element);
 
       const rootVariable = getComputedStyle(document.documentElement)
-        .getPropertyValue("--font-newsreader")
+        .getPropertyValue("--font-neue-montreal")
         .trim();
       const family = getComputedStyle(element).fontFamily;
+      const bodyFamily = getComputedStyle(document.body).fontFamily;
       element.remove();
 
-      return { family, rootVariable };
+      const loaded = (weight: string, style: string) =>
+        Array.from(document.fonts).some(
+          (face) => face.status === "loaded" && /neueMontreal/i.test(face.family) && face.weight === weight && face.style === style,
+        );
+
+      return { bodyFamily, family, italicLoaded: loaded("400", "italic"), regularLoaded: loaded("400", "normal"), rootVariable };
     });
 
     expect(font.rootVariable).not.toBe("");
-    expect(font.family.toLowerCase()).toContain("newsreader");
+    expect(font.family).toMatch(/neueMontreal/i);
+    expect(font.bodyFamily).toMatch(/neueMontreal/i);
+    expect(font.regularLoaded).toBe(true);
+    expect(font.italicLoaded).toBe(true);
   });
 
   test("preserves theme parity through the real theme control", async ({ page }) => {
@@ -226,8 +235,9 @@ test.describe("@wu1 @foundation frontend foundation", () => {
         return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
       };
       const measure = (dark: boolean) => {
+        const hadDark = document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", dark);
         const wrapper = document.createElement("div");
-        if (dark) wrapper.className = "dark";
         document.body.appendChild(wrapper);
 
         const result = Object.fromEntries(
@@ -242,6 +252,7 @@ test.describe("@wu1 @foundation frontend foundation", () => {
         );
 
         wrapper.remove();
+        document.documentElement.classList.toggle("dark", hadDark);
         return result;
       };
 

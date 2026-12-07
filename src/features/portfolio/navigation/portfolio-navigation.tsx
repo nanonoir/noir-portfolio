@@ -120,17 +120,14 @@ function NavigationLinks({ activeSection, onNavigate }: { activeSection: string 
 
 function ThemeToggle() {
   const { dictionary } = useLanguage();
-  const { theme, toggleThemeAt } = useTheme();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <Button
       aria-label={dictionary.navigation.themeToggleLabel}
       className="text-muted-foreground"
       icon={<HandwrittenIcon className="size-4" icon={theme === "dark" ? "sun" : "moon"} />}
-      onClick={(event) => {
-        const rect = event.currentTarget.getBoundingClientRect();
-        toggleThemeAt({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-      }}
+      onClick={toggleTheme}
       size="icon"
       variant="icon"
     />
@@ -180,7 +177,7 @@ function DrawerLanguageButton({ onNavigate }: { onNavigate?: () => void }) {
 
 function DrawerThemeButton() {
   const { dictionary } = useLanguage();
-  const { theme, toggleThemeAt } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const icon = theme === "dark" ? "sun" : "moon";
   const label = theme === "dark" ? dictionary.navigation.lightTheme : dictionary.navigation.darkTheme;
 
@@ -191,10 +188,7 @@ function DrawerThemeButton() {
       icon={<HandwrittenIcon className="size-5 opacity-70" icon={icon} size={20} />}
       iconPosition="start"
       label={label}
-      onClick={(event) => {
-        const rect = event.currentTarget.getBoundingClientRect();
-        toggleThemeAt({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-      }}
+      onClick={toggleTheme}
       size="md"
       variant="ghost"
     />

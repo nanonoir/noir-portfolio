@@ -69,3 +69,6 @@ ui-debug.log
 # Playwright output
 test-results/
 playwright-report/
+
+# Local verification captures
+/recordings/

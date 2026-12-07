@@ -200,6 +200,79 @@ html {
 }
 
 /*
+ * Header structure kept from the previous design, on RAW Navbar parts.
+ * From lg up the top header sits in the page flow without a divider, and a
+ * floating bar (ink outline, hard shadow) appears once the page scrolls.
+ * Below lg the top header stays the sticky bar and the floating one is off.
+ */
+@media (min-width: 1024px) {
+  /* Floating bar: 1rem offset plus its own height. */
+  html:root {
+    --scroll-header-offset: 88px;
+  }
+
+  :root [data-style="raw"] .portfolio-header-top {
+    position: static;
+    padding-block: 1.5rem 0.5rem;
+    padding-inline: 1.5rem;
+    border-block-end: 0;
+    background: transparent;
+  }
+}
+
+:root [data-style="raw"] .portfolio-header-floating {
+  inline-size: fit-content;
+  flex-wrap: nowrap;
+  box-shadow: 3px 4px 0 var(--border);
+}
+
+@media not all and (min-width: 1024px) {
+  :root [data-style="raw"] .portfolio-header-floating {
+    display: none;
+  }
+}
+
+/*
+ * Section links draw their underline in from the left, as before, instead of
+ * RAW's static text-decoration. The sheet links keep RAW's own treatment.
+ */
+:root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link {
+  position: relative;
+  text-decoration: none;
+}
+
+:root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link::after {
+  position: absolute;
+  inset-inline: 0.75rem;
+  inset-block-end: 0.3rem;
+  block-size: 2px;
+  content: "";
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 180ms var(--ease-emphasized);
+}
+
+:root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link[aria-current]::after,
+:root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link::after {
+    transition: none;
+  }
+}
+
+/*
  * Hero photograph. The blurred copy behind the portrait is a light halo on
  * dark paper, so its opacity is a token (0 in the dark theme). The dark mask
  * uses a tighter blur than the light one: the shared soft mask leaves a pale

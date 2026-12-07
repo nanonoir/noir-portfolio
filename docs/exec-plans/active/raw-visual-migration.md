@@ -798,6 +798,16 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   - Navigation follow-up: below `lg` the résumé button is only in the mobile menu; in the bar it truncated the brand.
   - The Hero services CTA is restyled and stays until increment 8.
   - Open for the owner: booking result card nested in the page card shows a strong inner hard shadow in dark.
+- 2026-12-07 — **Checkpoint 2 feedback (owner).**
+  - Header: the previous structure is restored on RAW Navbar parts — increment 6 had collapsed it into one sticky
+    bar. From `lg` up the top header sits in the page flow without a divider, and a second `Navbar`
+    (`position="fixed"`, `layout="floating"`, `visibility` after 350px) carries the home link, section links and
+    actions with RAW's ink outline and hard shadow (owner's choice). Below `lg` the top header stays the sticky bar
+    that owns the mobile menu and the floating one is not rendered. While hidden, RAW marks the floating bar
+    `inert` and `aria-hidden`. `--scroll-header-offset` is 88px from `lg` up.
+  - Section links draw their underline in again (180ms, off under reduced motion) instead of RAW's static
+    `text-decoration`; consumer override in `theme.css`. This supersedes A11 for this one interaction.
+  - Projects fixed backdrop with film grain: confirmed for Phase 2, not done here.
 
 ## Validation
 
@@ -854,6 +864,9 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   `h3` per project, carousel, calendar arrow keys, slot `aria-pressed`, booking pages in both themes; reduced
   motion leaves no running animation on hero buttons. Not run in this increment: `tests/unit` (no logic touched),
   `test:integration`, Firefox/WebKit (increment 10).
+  Header rework after Checkpoint 2 feedback: `typecheck`, `lint`, `build` pass; the same six e2e files 39/39, no
+  test changed; browser check at 1440×900 in both themes (top header static, floating bar visible past 350px with
+  outline and hard shadow) and at 390×844 (single sticky bar, no horizontal overflow).
   Vercel Preview for commit `f6a336d` is Ready (`nahuelnoir-eptfehl71-nanonoir.vercel.app`, build 35s).
 
 ## Final Outcome

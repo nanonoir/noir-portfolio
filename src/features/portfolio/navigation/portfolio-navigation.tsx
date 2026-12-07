@@ -28,6 +28,7 @@ const NAV_ITEMS = [
 ] as const;
 
 const HERO_THRESHOLD = 120;
+const FLOATING_THRESHOLD = 350;
 
 export function scrollToHash(hash: string, delay = 0) {
   window.dispatchEvent(new CustomEvent("portfolio:navigation-intent", {
@@ -248,9 +249,19 @@ export function PortfolioNavigation() {
 
   return (
     <>
-      <Navbar mobileBreakpoint="lg" onOpenChange={setMenuOpen} open={menuOpen} position="sticky">
+      {/*
+        Top header. Below lg it is the sticky bar that owns the mobile menu; from lg up it sits in the page flow
+        and the floating bar below takes over once the page scrolls.
+      */}
+      <Navbar
+        className="portfolio-header-top"
+        mobileBreakpoint="lg"
+        onOpenChange={setMenuOpen}
+        open={menuOpen}
+        position="sticky"
+      >
         <NavbarBrand
-          className="max-lg:min-w-0 max-lg:flex-1 max-lg:truncate text-lg font-semibold tracking-tight"
+          className="max-lg:min-w-0 max-lg:flex-1 max-lg:truncate text-lg font-semibold tracking-tight lg:text-2xl"
           render={<a href="#top" onClick={(event) => onNavigate(event, "#top")} />}
         >
           {dictionary.meta.siteName}
@@ -292,6 +303,31 @@ export function PortfolioNavigation() {
             <ThemeToggle labelled />
           </div>
         </NavbarMobileContent>
+      </Navbar>
+
+      <Navbar
+        className="portfolio-header-floating"
+        layout="floating"
+        position="fixed"
+        visibility={{ mode: "after-threshold", threshold: FLOATING_THRESHOLD }}
+      >
+        <NavbarBrand
+          aria-label={dictionary.navigation.homeLabel}
+          render={<a href="#top" onClick={(event) => onNavigate(event, "#top")} />}
+        >
+          <HandwrittenIcon className="size-4" icon="home" />
+        </NavbarBrand>
+
+        <NavbarContent aria-label={dictionary.navigation.stickyNavigationLabel}>
+          <SectionLinks activeSection={activeSection} onNavigate={onNavigate} showAllIcons={false} />
+        </NavbarContent>
+
+        <NavbarActions>
+          <span aria-hidden="true" className="h-5 w-px bg-border" />
+          <ThemeToggle />
+          <LanguageToggle />
+          <ResumeButton onOpen={() => openResume(false)} />
+        </NavbarActions>
       </Navbar>
 
       <PdfModal

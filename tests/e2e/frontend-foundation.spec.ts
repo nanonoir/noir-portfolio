@@ -22,8 +22,30 @@ function heroActions(page: Page) {
   return page.locator("#top .mui-raw-button");
 }
 
+// Hero actions fade and slide in after the headline; interact only once they are opaque and still.
+async function waitUntilSettled(button: ReturnType<Page["locator"]>) {
+  await expect
+    .poll(async () =>
+      button.evaluate(async (element) => {
+        const read = () => {
+          const bounds = element.getBoundingClientRect();
+          let opacity = 1;
+          for (let node: Element | null = element; node; node = node.parentElement) {
+            opacity *= Number(getComputedStyle(node).opacity);
+          }
+          return `${bounds.x.toFixed(1)},${bounds.y.toFixed(1)},${opacity}`;
+        };
+        const first = read();
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return first === read() && first.endsWith(",1");
+      }),
+    )
+    .toBe(true);
+}
+
 async function pressPulseScale(page: Page, button: ReturnType<Page["locator"]>) {
   await button.evaluate((element) => element.scrollIntoView({ block: "center", inline: "nearest" }));
+  await waitUntilSettled(button);
   const box = await button.boundingBox();
   expect(box).not.toBeNull();
   await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
@@ -143,6 +165,12 @@ test.describe("@wu1 @foundation frontend foundation", () => {
     );
 
     expect(overflowingHeadings).toEqual([]);
+
+    // The whole document, not only the headings, must stay within the viewport.
+    const documentOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(documentOverflow).toBeLessThanOrEqual(0);
   });
 
   test("provides tactile button feedback for normal motion", async ({ page }) => {
@@ -201,6 +229,7 @@ test.describe("@wu1 @foundation frontend foundation", () => {
 
     for (const control of [outlined, ghost]) {
       await control.evaluate((element) => element.scrollIntoView({ block: "center", inline: "nearest" }));
+      await waitUntilSettled(control);
       const tilt = control.locator(".mui-interaction-tilt");
       expect(rotateIsRest(await tilt.evaluate((element) => getComputedStyle(element).rotate))).toBe(true);
       await control.hover();
@@ -483,6 +512,7 @@ test.describe("@wu2 @layout icon-label horizontal layout", () => {
     await expect(outlined).toBeVisible();
     await expect(icon).toBeVisible();
 
+    await waitUntilSettled(outlined);
     await outlined.hover();
 
     const visible = await icon.evaluate((element) => {

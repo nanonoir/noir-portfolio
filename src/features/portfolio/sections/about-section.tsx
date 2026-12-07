@@ -91,7 +91,7 @@ function AboutResponsiveCard({ profileAlt }: { profileAlt: string }) {
   return (
     <div className="about-static lg:hidden">
       <Card>
-        <div className="flex items-center gap-5">
+        <div className="flex flex-wrap items-center gap-5">
           <div className="size-28 shrink-0 overflow-hidden rounded-full border border-border">
             <Image alt={profileAlt} className="h-full w-full object-cover grayscale" height={112} src={assets.profile} width={112} />
           </div>

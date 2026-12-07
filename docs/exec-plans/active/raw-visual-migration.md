@@ -844,6 +844,17 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
     solid accent with dark ink in both themes (the registry default mixes the accent with paper and inherits the
     text colour). `.community-highlight` removed.
   - README has a "Design system" section. Registry-managed paths have no diff against the CLI output.
+- 2026-12-07 — **Increment 10 (Final validation) done. Stopped at Checkpoint 3.**
+  - Independent review of `e15fc30`: accept with findings. Fixed: at 390px with a 200% root font the About card
+    overflowed by 40px (the avatar row now wraps); the enlarged-text test also asserts the document's scroll width;
+    an English home scan was added to `accessibility.spec.ts`.
+  - Two rewritten button tests were timing-sensitive under parallel load (hero actions fade and slide in after
+    the headline). They now wait until the control is opaque and still before pressing or hovering; assertions
+    unchanged.
+  - Not validated, environment limits: `pnpm test:integration` (the Firestore emulator needs Java, not installed
+    on this machine); `meeting-backend-real.spec.ts` (needs the real backend); `shadcn add --diff` against the
+    release (Git shows registry paths only ever added by the CLI); the font-fetch failure path was last exercised
+    in increment 1.
   - Carried to increment 9 (resolved above): two `frontend-foundation` tests look for the old `button.button-feedback`, whose last
     mounted instances were the service buttons; they fail until the planned rewrite of the `.button-*` tests.
 
@@ -915,6 +926,13 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   `tests/service`, `tests/api` 122/122; production-build e2e `frontend-foundation`, `theme`, `seo-foundation`,
   `public-leads`, `meeting-request`, `meeting-actions`, `accessibility`: 47/47; axe scans 10/10 (home, mobile menu
   open, meeting dialog with select popup, résumé dialog, booking confirm page; light and dark).
+  Increment 10 (2026-12-07): `typecheck`, `typecheck:prod`, `lint`, `build` pass; vitest unit/service/api
+  122/122; `test:focus-check` pass; production-build e2e on the seven specs 49 tests, 98/98 with
+  `--repeat-each=2`; axe 12 scans (six × two themes) pass. Manual smoke on the production build in Firefox 151
+  and WebKit 26.5, both themes, 32/32: initial theme and typeface, floating header, navigation to the community
+  section, projects accordion, meeting dialog with select and focus return, theme toggle and persistence, mobile
+  menu with Escape, no console errors, no overflow. Reviewer's manual overlay pass (nested dialogs, Escape order,
+  focus return, mobile scroll lock, mobile menu) in both themes: pass.
   Vercel Preview for commit `f6a336d` is Ready (`nahuelnoir-eptfehl71-nanonoir.vercel.app`, build 35s).
 
 ## Final Outcome

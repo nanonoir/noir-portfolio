@@ -28,6 +28,13 @@ for (const theme of ["light", "dark"] as const) {
       await expectNoBlockingViolations(page);
     });
 
+    test("home (en) has no serious or critical violations", async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto("/en");
+      await expect(page.locator("main")).toBeVisible();
+      await expectNoBlockingViolations(page);
+    });
+
     test("home at mobile width with the menu open has no serious or critical violations", async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto("/");

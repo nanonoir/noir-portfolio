@@ -1,3 +1,4 @@
+import { InkTrail } from "@/components/ui/ink-trail/ink-trail";
 import { PortfolioNavigation } from "@/features/portfolio/navigation/portfolio-navigation";
 import { AboutSection } from "@/features/portfolio/sections/about-section";
 import { ContactSection } from "@/features/portfolio/sections/contact-section";
@@ -10,6 +11,7 @@ import { StackSection } from "@/features/portfolio/sections/stack-section";
 export function PortfolioPage() {
   return (
     <main>
+      <InkTrail />
       <PortfolioNavigation />
       <Hero />
       <ProjectsSection />

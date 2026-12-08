@@ -37,3 +37,12 @@ Kept in place. Meeting is the remaining consumer. No file was moved.
 | `createWhatsAppMessage` | same file | No remaining caller. The service-request modal was its only caller. The module stays because `createWhatsAppUrl` is used, and `src/features/**/lib/**` was not edited. |
 | Service form schemas and value types (`audit`, `landing`, `ecommerce`, `automation`, `custom`) | `src/features/service-request/lib/schemas.ts` | `meeting-payload-mapper.ts` and `whatsapp-link.ts` import the value types. No form renders them. |
 | `ServiceRequestTarget` | `src/features/service-request/components/service-request-modal.tsx` | `meeting-modal.tsx`, `meeting-modal-hooks.ts`, `meeting-payload-mapper.ts`. The modal component was removed; the type stays in this module so the import path does not move. |
+
+## Checkpoint 3 corrections (2026-12-07)
+
+| Item | Path | Note |
+| --- | --- | --- |
+| Hero portrait is a 1.9 MB PNG (1122×1402) | public/community/speaking-at-tech-event.png, src/data/content.ts | Shared with the community section. Needs a resized WebP/AVIF; sharp is not installed. |
+| Hero portrait only renders from lg up | src/features/portfolio/sections/hero.tsx | Inherited from the illustration it replaced. Mobile placement is a Phase 2 composition decision. |
+| Duplicated @property --mui-interaction-* rules | src/app/globals.css (end of the registry block) | Appended by shadcn add raw-silhouette#v0.1.0. Harmless; registry-managed, so not edited. Report upstream. |
+| pnpm test:integration never run for this migration | — | The Firestore emulator needs Java on the validating machine. |

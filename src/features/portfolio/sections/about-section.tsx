@@ -8,6 +8,7 @@ import { Grid } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
 import { Cluster } from "@/components/layout/cluster";
 import { HandwrittenIcon, PdfModal, SectionLabel, SectionTitle } from "@/components/ui";
+import { Reveal } from "@/components/ui/reveal";
 import type { DocumentConfig } from "@/components/ui/pdf-modal";
 import { Badge } from "@/components/ui/raw/badge";
 import { Button } from "@/components/ui/raw/button";
@@ -131,13 +132,18 @@ export function AboutSection() {
       <Container>
         <Grid className="items-start gap-12 lg:grid-cols-[2fr_1fr] lg:gap-16" gap="none">
           <div>
-            <SectionLabel>{about.label}</SectionLabel>
-            <SectionTitle title={about.title} titleItalic={about.titleItalic} />
+            <Reveal effect="group">
+              <SectionLabel>{about.label}</SectionLabel>
+              <SectionTitle title={about.title} titleItalic={about.titleItalic} />
+            </Reveal>
+            <Reveal delay={320}>
             {/* Lead sentence at reading-display size, then the body in a narrower measure. */}
             <h3 className="mt-10 max-w-[32ch] text-2xl leading-[1.25] font-semibold tracking-[-0.025em] text-balance text-foreground lg:text-[1.75rem]">{about.introHeading}</h3>
             <div className="mt-6 max-w-[60ch] space-y-4 text-lg leading-8 text-muted-foreground">
               {about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
+            </Reveal>
+            <Reveal>
             <Card className="mt-10">
               <div className="flex items-start gap-4">
                 <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-border bg-surface"><HandwrittenIcon className="size-5 shrink-0" icon="education" size={24} /></span>
@@ -158,12 +164,13 @@ export function AboutSection() {
                 <HandwrittenIcon className="size-4" icon="view" />
               </Button>
             </Cluster>
-            <div className="mt-8">
+            </Reveal>
+            <Reveal className="mt-8">
               <p className="mono mb-4 text-xs tracking-[0.2em] text-muted-foreground uppercase">{about.capabilitiesLabel}</p>
               <Cluster gap="sm">{about.capabilities.map((capability) => <Badge className="font-mono" key={capability} variant="outline">{capability}</Badge>)}</Cluster>
-            </div>
+            </Reveal>
           </div>
-          <div className="lg:flex lg:self-center lg:justify-center"><AboutDesktopIllustration profileAlt={about.profileAlt} /><AboutResponsiveCard profileAlt={about.profileAlt} /></div>
+          <Reveal className="lg:flex lg:self-center lg:justify-center" delay={200}><AboutDesktopIllustration profileAlt={about.profileAlt} /><AboutResponsiveCard profileAlt={about.profileAlt} /></Reveal>
         </Grid>
       </Container>
       <PdfModal closeLabel={dictionary.modals.closeLabel} config={diplomaConfig} isOpen={openDocument === "diploma"} onClose={() => setOpenDocument(null)} />

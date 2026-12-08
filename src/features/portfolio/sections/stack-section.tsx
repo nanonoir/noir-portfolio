@@ -7,6 +7,7 @@ import { Section } from "@/components/layout/section";
 import { Cluster } from "@/components/layout/cluster";
 import { SectionHeading } from "@/components/ui";
 import { Badge } from "@/components/ui/raw/badge";
+import { Reveal } from "@/components/ui/reveal";
 import { Card } from "@/components/ui/raw/card";
 import { stackCategories } from "@/data/content";
 import { PortfolioTechnologyIcon } from "./portfolio-technology-icon";
@@ -26,7 +27,8 @@ export function StackSection() {
         />
         <Grid className="gap-3 sm:grid-cols-2" gap="none">
           {stackCategories.map((category, index) => (
-            <Card key={category.id}>
+            <Reveal className="grid" delay={(index % 2) * 110} key={category.id}>
+            <Card>
               <div className="mb-6 flex items-center justify-between gap-4">
                 <h3 className="text-lg font-semibold tracking-[-0.02em] text-foreground">
                   {category.title[language]}
@@ -52,6 +54,7 @@ export function StackSection() {
                 ))}
               </Cluster>
             </Card>
+            </Reveal>
           ))}
         </Grid>
       </Container>

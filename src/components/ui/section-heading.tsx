@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { Reveal } from "./reveal";
+import { StaggeredText } from "./staggered-text";
 
 type SectionHeadingProps = {
   label?: string;
@@ -13,39 +15,47 @@ type SectionHeadingProps = {
 const headingClassName =
   "mui-raw-heading text-[clamp(2.375rem,4.6vw,4.25rem)] leading-[0.98] tracking-[-0.04em] text-balance text-foreground";
 
-/** Section title in two tones: ink for the sentence, muted italic for its signature fragment. */
+// Entrance order inside a heading, in milliseconds after it comes into view.
+const TITLE_DELAY = { "--enter-delay": "90ms" } as CSSProperties;
+const DESCRIPTION_DELAY = { "--enter-delay": "380ms" } as CSSProperties;
+
+/**
+ * Section title in two tones: ink for the sentence, muted italic for its
+ * signature fragment. Its letters rise in like the hero headline's; the
+ * accessible name is the plain sentence.
+ */
 export function SectionTitle({ title, titleItalic }: { title: string; titleItalic?: string }) {
-  const start = titleItalic ? title.indexOf(titleItalic) : -1;
-
-  if (!titleItalic || start === -1) {
-    return <h2 className={headingClassName}>{title}</h2>;
-  }
-
   return (
-    <h2 className={headingClassName}>
-      {title.slice(0, start)}
-      <em className="font-normal italic text-muted-foreground">{titleItalic}</em>
-      {title.slice(start + titleItalic.length)}
+    <h2 aria-label={title} className={headingClassName} style={TITLE_DELAY}>
+      <StaggeredText italic={titleItalic} text={title} />
     </h2>
   );
 }
 
 export function SectionLabel({ children }: { children: ReactNode }) {
-  return <p className="mono mb-6 text-xs leading-[1.4] uppercase tracking-[0.2em] text-muted-foreground">{children}</p>;
+  return (
+    <p className="enter mono mb-6 text-xs leading-[1.4] uppercase tracking-[0.2em] text-muted-foreground">{children}</p>
+  );
 }
 
 export function SectionHeading({ className, description, label, title, titleItalic }: SectionHeadingProps) {
   return (
-    <header
+    <Reveal
+      as="header"
       className={["section-heading-rhythm grid lg:grid-cols-[1.1fr_0.9fr] lg:items-end", className]
         .filter(Boolean)
         .join(" ")}
+      effect="group"
     >
       <div>
         {label ? <SectionLabel>{label}</SectionLabel> : null}
         <SectionTitle title={title} titleItalic={titleItalic} />
       </div>
-      {description ? <p className="max-w-[52ch] text-lg leading-8 text-muted-foreground">{description}</p> : null}
-    </header>
+      {description ? (
+        <p className="enter max-w-[52ch] text-lg leading-8 text-muted-foreground" style={DESCRIPTION_DELAY}>
+          {description}
+        </p>
+      ) : null}
+    </Reveal>
   );
 }

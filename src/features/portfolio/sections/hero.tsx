@@ -6,6 +6,7 @@ import { useLanguage } from "@/components/providers/language-provider";
 import { Container } from "@/components/layout/container";
 import { HandwrittenIcon } from "@/components/ui";
 import { Emphasis } from "@/components/ui/emphasis";
+import { StaggeredText } from "@/components/ui/staggered-text";
 import { Button } from "@/components/ui/raw/button";
 import { Silhouette } from "@/components/ui/raw/silhouette";
 import { InteractiveWarpGrid } from "@/components/ui/interactive-warp-grid/interactive-warp-grid";
@@ -13,7 +14,7 @@ import { scrollToHash } from "@/features/portfolio/navigation/portfolio-navigati
 
 /**
  * Entrance sequence, in milliseconds from first paint. It is plain CSS
- * (`.hero-enter`, `.hero-char` in theme.css), so the hero is complete in the
+ * (`.enter`, `.enter-char` in theme.css), so the hero is complete in the
  * server HTML and never waits for scroll or hydration to appear.
  */
 const SEQUENCE = {
@@ -26,7 +27,7 @@ const SEQUENCE = {
 } as const;
 
 function delay(milliseconds: number) {
-  return { "--hero-delay": `${milliseconds}ms` } as CSSProperties;
+  return { "--enter-delay": `${milliseconds}ms` } as CSSProperties;
 }
 
 function useReducedMotion() {
@@ -45,60 +46,8 @@ function useReducedMotion() {
   return prefersReducedMotion;
 }
 
-function splitHeadline(headline: string, italicFragment: string) {
-  const italicStart = headline.indexOf(italicFragment);
-
-  if (italicStart === -1) {
-    return { prefix: headline, italic: "", suffix: "" };
-  }
-
-  return {
-    prefix: headline.slice(0, italicStart),
-    italic: italicFragment,
-    suffix: headline.slice(italicStart + italicFragment.length),
-  };
-}
-
 function metricText(metric: string, metricPrefix: string) {
   return metric.replace(metricPrefix, "").trimStart();
-}
-
-type HeadlineToken = { kind: "space"; text: string } | { kind: "word"; letters: string[]; start: number };
-
-/** Words keep their letters together so a line never breaks inside one; `start` is the word's first letter index. */
-function tokenize(text: string, start: number): { next: number; tokens: HeadlineToken[] } {
-  let next = start;
-  const tokens = text
-    .split(/(\s+)/)
-    .filter((part) => part.length > 0)
-    .map((part): HeadlineToken => {
-      if (/^\s+$/.test(part)) {
-        return { kind: "space", text: part };
-      }
-
-      const letters = Array.from(part);
-      const token: HeadlineToken = { kind: "word", letters, start: next };
-      next += letters.length;
-      return token;
-    });
-
-  return { next, tokens };
-}
-
-function HeadlineTokens({ tokens }: { tokens: HeadlineToken[] }) {
-  return tokens.map((token, tokenIndex) =>
-    token.kind === "space" ? (
-      " "
-    ) : (
-      <span className="hero-word" key={tokenIndex}>
-        {token.letters.map((letter, letterIndex) => (
-          <span className="hero-char" key={letterIndex} style={{ "--i": token.start + letterIndex } as CSSProperties}>
-            {letter}
-          </span>
-        ))}
-      </span>
-    ),
-  );
 }
 
 /**
@@ -106,26 +55,13 @@ function HeadlineTokens({ tokens }: { tokens: HeadlineToken[] }) {
  * plain sentence; the split letters are presentation only.
  */
 function StaggeredHeadline({ headline, italicFragment }: { headline: string; italicFragment: string }) {
-  const parts = splitHeadline(headline, italicFragment);
-  const prefix = tokenize(parts.prefix, 0);
-  const italic = tokenize(parts.italic, prefix.next);
-  const suffix = tokenize(parts.suffix, italic.next);
-
   return (
     <h1
       aria-label={headline}
       className="mui-raw-heading mt-6 text-[clamp(2.75rem,5.8vw,5.5rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-balance"
       style={delay(SEQUENCE.headline)}
     >
-      <span aria-hidden="true">
-        <HeadlineTokens tokens={prefix.tokens} />
-        {italic.tokens.length > 0 ? (
-          <em className="font-normal italic text-muted-foreground">
-            <HeadlineTokens tokens={italic.tokens} />
-          </em>
-        ) : null}
-        <HeadlineTokens tokens={suffix.tokens} />
-      </span>
+      <StaggeredText italic={italicFragment} text={headline} />
     </h1>
   );
 }
@@ -153,7 +89,7 @@ export function Hero() {
       <Container className="relative grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-12" size="wide">
         <div className="lg:col-span-8">
           <p
-            className="hero-enter mono text-[0.8125rem] tracking-[0.2em] text-muted-foreground uppercase"
+            className="enter mono text-[0.8125rem] tracking-[0.2em] text-muted-foreground uppercase"
             style={delay(SEQUENCE.label)}
           >
             {hero.label}
@@ -163,13 +99,13 @@ export function Hero() {
           <StaggeredHeadline headline={hero.headline} italicFragment={hero.italicFragment} key={hero.headline} />
 
           <p
-            className="hero-enter mt-8 max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl sm:leading-9"
+            className="enter mt-8 max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl sm:leading-9"
             style={delay(SEQUENCE.description)}
           >
             <Emphasis phrases={hero.descriptionEmphasis} text={hero.description} />
           </p>
 
-          <div className="hero-enter mt-9 flex flex-wrap gap-3" style={delay(SEQUENCE.actions)}>
+          <div className="enter mt-9 flex flex-wrap gap-3" style={delay(SEQUENCE.actions)}>
             <Button
               nativeButton={false}
               render={<a href="#contact" onClick={(event) => handleNavigation(event, "#contact")} />}
@@ -190,7 +126,7 @@ export function Hero() {
           </div>
 
           <p
-            className="hero-enter mono mt-8 flex min-h-8 items-center gap-2 text-sm text-body-foreground"
+            className="enter mono mt-8 flex min-h-8 items-center gap-2 text-sm text-body-foreground"
             style={delay(SEQUENCE.metric)}
           >
             <span className="text-lg font-medium text-foreground underline decoration-foreground underline-offset-4">
@@ -200,7 +136,7 @@ export function Hero() {
           </p>
         </div>
 
-        <aside className="hero-enter hero-enter-portrait lg:col-span-4" style={delay(SEQUENCE.portrait)}>
+        <aside className="enter enter-portrait lg:col-span-4" style={delay(SEQUENCE.portrait)}>
           <div className="relative mx-auto w-full max-w-[280px] lg:mr-0 lg:max-w-[380px]">
             {/* RAW Silhouette: the portrait clipped to the irregular portrait shape, over its hard ink shadow. */}
             <Silhouette

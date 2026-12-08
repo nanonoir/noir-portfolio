@@ -15,7 +15,7 @@ changing its system, palette or content.
 | D1 | Headlines keep sentence case. The italic is the typographic signature. |
 | D2 | The hero typewriter is replaced by a staggered letter entrance. |
 | D3 | Lenis is approved as the only new dependency. No GSAP or any other dependency without authorisation. |
-| D4 | **No scroll reveal.** Content never depends on the user's scroll position to appear. |
+| D4 | **No scroll-locked or scroll-scrubbed animation.** Clarified by the owner on 2026-12-08: the rejection was of pinned sections and animations tied to the scroll position, not of entrances. Blocks below the fold play a timed entrance once, when they first come into view; content stays visible without JavaScript, in print and under reduced motion. |
 | D5 | No third background tone and no numbered columns. |
 | D6 | Kept as is: Neue Montreal + IBM Plex Mono, MiscellaneousUI RAW (registry files unedited), the current palette with `#FACC15` as accent, the existing surface alternation, personal photographs as the lead element. |
 | D7 | `prefers-reduced-motion` always wins. Lenis must not interfere with anchor navigation, the keyboard or native behaviour. |
@@ -33,6 +33,7 @@ changing its system, palette or content.
 | 5 | Selective perspective on project captures, RAW shadows adapted | `feat/p2-projects-lenis` |
 | 6 | Lenis integration | `feat/p2-projects-lenis` |
 | 7 | Full validation: desktop, mobile, both themes, accessibility, performance, e2e | on the last branch |
+| 8 | Entrances for every section (`Reveal`, `StaggeredText`), after the D4 clarification. Not validated yet: increment 7 ran before it. | `feat/p2-section-entrances` |
 
 Branches are chained in that order, each one on top of the previous.
 

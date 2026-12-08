@@ -7,6 +7,7 @@ import { projects, type Project, type ProjectMedia } from "@/data/content";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { Cluster } from "@/components/layout/cluster";
+import { Reveal } from "@/components/ui/reveal";
 import { scrollPageTo } from "@/components/providers/smooth-scroll";
 import { HandwrittenIcon, SectionHeading } from "@/components/ui";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/raw/accordion";
@@ -361,6 +362,7 @@ export function ProjectsSection() {
     <Section className="portfolio-contrast portfolio-projects scroll-mt-[var(--scroll-header-offset)] py-28 lg:py-40" id="projects" ref={sectionRef} spacing="none">
       <Container>
         <SectionHeading description={dictionary.projects.description} label={dictionary.projects.label} title={dictionary.projects.title} titleItalic={dictionary.projects.titleItalic} />
+        <Reveal delay={420}>
         <Accordion keepMounted value={openedProject ? [openedProject] : []} onValueChange={handleOpenChange}>
           {projects.map((project, index) => {
             const active = openedProject === project.id;
@@ -391,6 +393,7 @@ export function ProjectsSection() {
             );
           })}
         </Accordion>
+        </Reveal>
       </Container>
     </Section>
   );

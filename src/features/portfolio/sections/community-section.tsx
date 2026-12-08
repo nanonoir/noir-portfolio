@@ -5,6 +5,7 @@ import { useLanguage } from "@/components/providers/language-provider";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/ui";
+import { Reveal } from "@/components/ui/reveal";
 import { Card } from "@/components/ui/raw/card";
 import { Highlight } from "@/components/ui/raw/highlight";
 
@@ -51,16 +52,18 @@ export function CommunitySection() {
         */}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-[1fr_1.8fr_1fr]">
           {PHOTOS.map((photo, index) => (
-            <Card className={index === 2 ? "sm:col-span-2 lg:col-span-1" : undefined} key={photo.src}>
+            <Reveal className={index === 2 ? "grid sm:col-span-2 lg:col-span-1" : "grid"} delay={index * 110} key={photo.src}>
+            <Card>
               <Image
                 alt={community.photos[photo.altKey]}
-                className="h-auto w-full sm:h-80 sm:object-cover lg:h-[22.5rem]"
+                className="enter-clip h-auto w-full sm:h-80 sm:object-cover lg:h-[22.5rem]"
                 height={photo.height}
                 sizes="(min-width: 1024px) 36rem, (min-width: 640px) 50vw, 100vw"
                 src={photo.src}
                 width={photo.width}
               />
             </Card>
+            </Reveal>
           ))}
         </div>
       </Container>

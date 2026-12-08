@@ -9,6 +9,7 @@ import { Section } from "@/components/layout/section";
 import { FormError, HandwrittenIcon, Label, SectionHeading } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 import { Card } from "@/components/ui/raw/card";
+import { Reveal } from "@/components/ui/reveal";
 import { Input } from "@/components/ui/raw/input";
 import { Textarea } from "@/components/ui/raw/textarea";
 import { contactLinks } from "@/data/content";
@@ -57,7 +58,7 @@ export function ContactSection() {
         title={contact.title}
         titleItalic={contact.titleItalic}
       />
-      <div className="grid gap-10 lg:grid-cols-5 lg:gap-14">
+      <Reveal className="grid gap-10 lg:grid-cols-5 lg:gap-14" delay={420}>
         <form
           className="space-y-5 lg:col-span-3"
           noValidate
@@ -77,8 +78,8 @@ export function ContactSection() {
            </div>
         </form>
         <aside className="lg:col-span-2" aria-label={contact.linksLabel}><div className="grid gap-3">{([ ["Email", contactLinks.email, "email"], ["LinkedIn", contactLinks.linkedIn, "linkedIn"], ["GitHub", contactLinks.github, "github"], ["WhatsApp", contactLinks.whatsApp, "whatsapp"] ] as const).map(([label, href, icon]) => <Card className="portfolio-link-card" key={label} size="sm"><a className="flex items-center justify-between gap-4 px-5 py-4 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground" data-action="link" href={href} rel="noreferrer" target={href.startsWith("http") ? "_blank" : undefined}><span className="inline-flex items-center gap-3"><HandwrittenIcon className="size-5" icon={icon} size={20} />{label}</span><HandwrittenIcon className="size-4" fallbackSrc="request" /></a></Card>)}</div></aside>
-      </div>
-       <div className="mt-8"><div className="relative"><div className="rounded-[24px] border border-foreground bg-foreground px-6 py-5 shadow-sm md:flex md:items-center md:justify-between md:gap-8 md:px-7"><div><h3 className="text-lg font-semibold tracking-[-0.02em] text-background">{meeting.title}</h3><p className="mt-2 text-base leading-7 text-background/70 md:text-sm md:leading-6">{meeting.subtitle}</p></div><Button className="mt-5 w-full md:mt-0 md:w-auto" type="button" variant="secondary" onClick={() => setMeetingOpen(true)} onFocus={preloadMeetingModal} onMouseEnter={preloadMeetingModal}><span>{meeting.cta}</span><HandwrittenIcon className="size-4" icon="handshake" /></Button></div><p className="mt-3 inline-flex items-center gap-2 text-sm text-muted-foreground"><HandwrittenIcon className="size-4" icon="phone" />{language === "es" ? "Respuesta en menos de 24 h" : "< 24h response"}</p><div aria-hidden="true" className="pointer-events-none absolute top-[calc(50%-1.75rem)] left-[calc(100%-1.25rem)] hidden h-[175px] w-[150px] -translate-y-1/2 min-[1460px]:block"><Image alt="" className="h-full w-full dark:invert" height={175} src="/contactIlustration.svg" width={150} /></div></div></div>
+      </Reveal>
+       <Reveal className="mt-8"><div className="relative"><div className="rounded-[24px] border border-foreground bg-foreground px-6 py-5 shadow-sm md:flex md:items-center md:justify-between md:gap-8 md:px-7"><div><h3 className="text-lg font-semibold tracking-[-0.02em] text-background">{meeting.title}</h3><p className="mt-2 text-base leading-7 text-background/70 md:text-sm md:leading-6">{meeting.subtitle}</p></div><Button className="mt-5 w-full md:mt-0 md:w-auto" type="button" variant="secondary" onClick={() => setMeetingOpen(true)} onFocus={preloadMeetingModal} onMouseEnter={preloadMeetingModal}><span>{meeting.cta}</span><HandwrittenIcon className="size-4" icon="handshake" /></Button></div><p className="mt-3 inline-flex items-center gap-2 text-sm text-muted-foreground"><HandwrittenIcon className="size-4" icon="phone" />{language === "es" ? "Respuesta en menos de 24 h" : "< 24h response"}</p><div aria-hidden="true" className="pointer-events-none absolute top-[calc(50%-1.75rem)] left-[calc(100%-1.25rem)] hidden h-[175px] w-[150px] -translate-y-1/2 min-[1460px]:block"><Image alt="" className="h-full w-full dark:invert" height={175} src="/contactIlustration.svg" width={150} /></div></div></Reveal>
       <MeetingModal closeLabel={dictionary.modals.closeLabel} dictionary={dictionary} isOpen={meetingOpen} language={language} onClose={() => setMeetingOpen(false)} origin="contact" />
       {statusMessage ? <p className="sr-only" role="status">{statusMessage}</p> : null}
       </Container>

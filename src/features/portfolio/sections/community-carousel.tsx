@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
-import { HandwrittenIcon } from "@/components/ui";
+import { Icon } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 
 /**
@@ -143,7 +143,7 @@ export function CommunityCarousel() {
           variant="secondary"
           onClick={() => goTo(index - 1)}
         >
-          <HandwrittenIcon className="size-4 -scale-x-100" icon="rightArrow" />
+          <Icon className="size-4 -scale-x-100" icon="rightArrow" />
         </Button>
         <Button
           aria-label={community.nextLabel}
@@ -153,7 +153,7 @@ export function CommunityCarousel() {
           variant="secondary"
           onClick={() => goTo(index + 1)}
         >
-          <HandwrittenIcon className="size-4" icon="rightArrow" />
+          <Icon className="size-4" icon="rightArrow" />
         </Button>
       </div>
 

@@ -8,19 +8,19 @@ import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { Cluster } from "@/components/layout/cluster";
 import { Reveal } from "@/components/ui/reveal";
-import { HandwrittenIcon, SectionLabel, SectionTitle } from "@/components/ui";
+import { Icon, SectionLabel, SectionTitle } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 
 function ProjectAction({ link }: { link: Project["links"][number] }) {
   const { dictionary } = useLanguage();
   const label = dictionary.projects[link.labelKey];
-  const icon = link.kind === "github" ? "github" : "request";
+  const icon = link.kind === "github" ? "github" : "external";
 
   if (!link.href) {
     return (
       <Button aria-label={label} className="font-mono" disabled size="sm" type="button" variant="outline">
         {label}
-        <HandwrittenIcon className="size-3.5" fallbackSrc={link.kind === "github" ? undefined : "request"} icon={icon} size={14} />
+        <Icon className="size-3.5" icon={icon} size={14} />
       </Button>
     );
   }
@@ -40,7 +40,7 @@ function ProjectAction({ link }: { link: Project["links"][number] }) {
       }}
     >
       {label}
-      <HandwrittenIcon className="size-3.5" fallbackSrc={link.kind === "github" ? undefined : "request"} icon={icon} size={14} />
+      <Icon className="size-3.5" icon={icon} size={14} />
     </Button>
   );
 }
@@ -199,7 +199,7 @@ function ProjectMediaCarousel({ active, project }: { active: boolean; project: P
             variant="secondary"
             onClick={() => setPaused((value) => !value)}
           >
-            <HandwrittenIcon className="size-4" icon={paused ? "play" : "pause"} />
+            <Icon className="size-4" icon={paused ? "play" : "pause"} />
           </Button>
         ) : null}
 
@@ -213,7 +213,7 @@ function ProjectMediaCarousel({ active, project }: { active: boolean; project: P
               variant="secondary"
               onClick={() => goToMedia(activeIndex - 1)}
             >
-              <HandwrittenIcon className="size-4 -scale-x-100" icon="rightArrow" />
+              <Icon className="size-4 -scale-x-100" icon="rightArrow" />
             </Button>
             <Button
               aria-label={dictionary.projects.nextMediaLabel}
@@ -223,7 +223,7 @@ function ProjectMediaCarousel({ active, project }: { active: boolean; project: P
               variant="secondary"
               onClick={() => goToMedia(activeIndex + 1)}
             >
-              <HandwrittenIcon className="size-4" icon="rightArrow" />
+              <Icon className="size-4" icon="rightArrow" />
             </Button>
           </>
         ) : null}
@@ -335,10 +335,10 @@ export function ProjectsSection() {
               </div>
               <div className="flex shrink-0 gap-2 pb-2">
                 <Button aria-label={dictionary.projects.previousProjectLabel} size="icon" type="button" variant="outline" onClick={() => goTo(index - 1)}>
-                  <HandwrittenIcon className="size-4 -scale-x-100" icon="rightArrow" />
+                  <Icon className="size-4 -scale-x-100" icon="rightArrow" />
                 </Button>
                 <Button aria-label={dictionary.projects.nextProjectLabel} size="icon" type="button" variant="outline" onClick={() => goTo(index + 1)}>
-                  <HandwrittenIcon className="size-4" icon="rightArrow" />
+                  <Icon className="size-4" icon="rightArrow" />
                 </Button>
               </div>
             </div>

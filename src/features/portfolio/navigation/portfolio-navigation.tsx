@@ -6,7 +6,7 @@ import { assets } from "@/data/content";
 import { useLanguage } from "@/components/providers/language-provider";
 import { scrollPageTo } from "@/components/providers/smooth-scroll";
 import { useTheme } from "@/components/providers/theme-provider";
-import { HandwrittenIcon, PdfModal } from "@/components/ui";
+import { Icon, PdfModal } from "@/components/ui";
 import type { DocumentConfig } from "@/components/ui/pdf-modal";
 import { Button } from "@/components/ui/raw/button";
 import {
@@ -79,7 +79,7 @@ function SectionLinks({
         onClick={(event) => onNavigate(event, `#${item.id}`)}
       >
         {showIcon ? (
-          <HandwrittenIcon className={showAllIcons ? "size-6 shrink-0" : "size-4 shrink-0"} icon={item.icon} size={showAllIcons ? 24 : 16} />
+          <Icon className={showAllIcons ? "size-6 shrink-0" : "size-4 shrink-0"} icon={item.icon} size={showAllIcons ? 24 : 16} />
         ) : null}
         <span>{dictionary.navigation[item.key]}</span>
       </NavbarLink>
@@ -102,7 +102,7 @@ function ThemeToggle({ labelled = false }: { labelled?: boolean }) {
       type="button"
       variant="ghost"
     >
-      <HandwrittenIcon className={labelled ? "size-5" : "size-4"} icon={icon} size={labelled ? 20 : 16} />
+      <Icon className={labelled ? "size-5" : "size-4"} icon={icon} size={labelled ? 20 : 16} />
       {labelled ? <span>{label}</span> : null}
     </Button>
   );
@@ -123,7 +123,7 @@ function LanguageToggle({ labelled = false }: { labelled?: boolean }) {
       type="button"
       variant="ghost"
     >
-      <HandwrittenIcon className={labelled ? "size-5" : "size-4"} icon="language" size={labelled ? 20 : 16} />
+      <Icon className={labelled ? "size-5" : "size-4"} icon="language" size={labelled ? 20 : 16} />
       {labelled ? <span>{label}</span> : null}
     </Button>
   );
@@ -134,7 +134,7 @@ function ResumeButton({ onOpen }: { onOpen: () => void }) {
 
   return (
     <Button className="font-semibold" onClick={onOpen} size="sm" type="button" variant="outline">
-      <HandwrittenIcon className="size-4 shrink-0" icon="view" />
+      <Icon className="size-4 shrink-0" icon="view" />
       <span>{dictionary.navigation.resume}</span>
     </Button>
   );
@@ -294,7 +294,7 @@ export function PortfolioNavigation() {
         </NavbarActions>
 
         <NavbarMobileTrigger aria-label={dictionary.navigation.menuLabel}>
-          <HandwrittenIcon className="size-5" icon="menu" size={20} />
+          <Icon className="size-5" icon="menu" size={20} />
         </NavbarMobileTrigger>
 
         <NavbarMobileContent aria-label={dictionary.navigation.drawerLabel} showCloseButton={false}>
@@ -303,7 +303,7 @@ export function PortfolioNavigation() {
             className="mui-raw-navbar-mobile-close"
             render={<Button size="icon" type="button" variant="ghost" />}
           >
-            <HandwrittenIcon className="size-5" icon="close" size={20} />
+            <Icon className="size-5" icon="close" size={20} />
           </NavbarMobileClose>
 
           <nav aria-label={dictionary.navigation.mobileNavigationLabel}>
@@ -333,7 +333,7 @@ export function PortfolioNavigation() {
           aria-label={dictionary.navigation.homeLabel}
           render={<a href="#top" onClick={(event) => onNavigate(event, "#top")} />}
         >
-          <HandwrittenIcon className="size-4" icon="home" />
+          <Icon className="size-4" icon="home" />
         </NavbarBrand>
 
         <NavbarContent aria-label={dictionary.navigation.stickyNavigationLabel}>

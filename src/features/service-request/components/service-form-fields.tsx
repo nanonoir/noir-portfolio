@@ -1,6 +1,6 @@
 import type { FieldErrors, FieldValues, Path, UseFormRegisterReturn } from "react-hook-form";
 import type { Dictionary } from "@/lib/i18n";
-import { FormError, HandwrittenIcon, Label, Radio } from "@/components/ui";
+import { FormError, Icon, Label, Radio } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 import { Input } from "@/components/ui/raw/input";
 import { Textarea } from "@/components/ui/raw/textarea";
@@ -215,7 +215,7 @@ export function RequestFormShell({
     <form id={formId} className="space-y-5" noValidate onSubmit={onSubmit}>
       {hasErrors ? (
         <div className="status-danger flex items-start gap-2 rounded-2xl px-4 py-3 text-base md:text-sm" role="alert">
-           <HandwrittenIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" icon="warning" />
+           <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" icon="warning" />
           <span>{dictionary.forms.common.requiredFieldsMessage}</span>
         </div>
       ) : null}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { HandwrittenIcon } from "./handwritten-icon";
+import { Icon } from "./icon";
 import { Button } from "./raw/button";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "./raw/dialog";
 
@@ -69,7 +69,7 @@ export function Modal({
             <DialogClose
               render={<Button aria-label={closeLabel} size="icon-sm" type="button" variant="ghost" />}
             >
-              <HandwrittenIcon className="size-4" icon="close" />
+              <Icon className="size-4" icon="close" />
             </DialogClose>
           </div>
         </DialogHeader>

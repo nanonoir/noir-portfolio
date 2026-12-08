@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties, type MouseEvent } from "react"
 import { assets } from "@/data/content";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Container } from "@/components/layout/container";
-import { HandwrittenIcon } from "@/components/ui";
+import { Icon } from "@/components/ui";
 import { Emphasis } from "@/components/ui/emphasis";
 import { StaggeredText } from "@/components/ui/staggered-text";
 import { Button } from "@/components/ui/raw/button";
@@ -112,7 +112,7 @@ export function Hero() {
               size="lg"
             >
               <span>{hero.ctaContact}</span>
-              <HandwrittenIcon className="size-4 shrink-0" icon="card" />
+              <Icon className="size-4 shrink-0" icon="card" />
             </Button>
             <Button
               nativeButton={false}
@@ -121,7 +121,7 @@ export function Hero() {
               variant="outline"
             >
               <span>{hero.ctaProjects}</span>
-              <HandwrittenIcon className="size-4 shrink-0" icon="view" />
+              <Icon className="size-4 shrink-0" icon="view" />
             </Button>
           </div>
 

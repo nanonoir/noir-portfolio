@@ -7,7 +7,7 @@ import { Container } from "@/components/layout/container";
 import { Grid } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
 import { Cluster } from "@/components/layout/cluster";
-import { HandwrittenIcon, PdfModal, SectionLabel, SectionTitle } from "@/components/ui";
+import { Icon, PdfModal, SectionLabel, SectionTitle } from "@/components/ui";
 import { Reveal } from "@/components/ui/reveal";
 import type { DocumentConfig } from "@/components/ui/pdf-modal";
 import { Badge } from "@/components/ui/raw/badge";
@@ -146,7 +146,7 @@ export function AboutSection() {
             <Reveal>
             <Card className="mt-10">
               <div className="flex items-start gap-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-border bg-surface"><HandwrittenIcon className="size-5 shrink-0" icon="education" size={24} /></span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-border bg-surface"><Icon className="size-5 shrink-0" icon="education" size={24} /></span>
                 <div>
                   <h3 className="text-lg font-semibold tracking-[-0.02em] text-foreground">{about.educationHeading}</h3>
                   <p className="mt-3 text-sm leading-6 text-body-foreground">{about.educationInstitution}</p>
@@ -157,11 +157,11 @@ export function AboutSection() {
             <Cluster className="mt-6" gap="sm">
               <Button type="button" variant="outline" onClick={() => setOpenDocument("diploma")}>
                 <span>{about.diplomaCta}</span>
-                <HandwrittenIcon className="size-4" icon="diploma" />
+                <Icon className="size-4" icon="diploma" />
               </Button>
               <Button type="button" variant="outline" onClick={() => setOpenDocument("resume")}>
                 <span>{about.resumeCta}</span>
-                <HandwrittenIcon className="size-4" icon="view" />
+                <Icon className="size-4" icon="view" />
               </Button>
             </Cluster>
             </Reveal>

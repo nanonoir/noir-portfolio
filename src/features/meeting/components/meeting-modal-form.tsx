@@ -4,7 +4,7 @@ import type { FormEvent, FormEventHandler, InputHTMLAttributes, TextareaHTMLAttr
 import { type UseFormRegisterReturn, type UseFormReturn } from "react-hook-form";
 
 import type { Dictionary } from "@/lib/i18n";
-import { FormError, HandwrittenIcon, Label } from "@/components/ui";
+import { FormError, Icon, Label } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 import { Input } from "@/components/ui/raw/input";
 import { Textarea } from "@/components/ui/raw/textarea";
@@ -160,7 +160,7 @@ export function MeetingModalForm({
 
       {Object.keys(errors).length > 0 && form.formState.isSubmitted ? (
         <div className="status-danger flex items-start gap-2 rounded-2xl px-4 py-3 text-base md:text-sm" role="alert" aria-live="assertive">
-          <HandwrittenIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" icon="warning" />
+          <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" icon="warning" />
           <span>{dictionary.forms.common.requiredFieldsMessage}</span>
         </div>
       ) : null}
@@ -194,7 +194,7 @@ export function MeetingModalForm({
               variant="outline"
               onClick={onOpenDateTime}
             >
-              <HandwrittenIcon className="size-4" icon="calendar" />
+              <Icon className="size-4" icon="calendar" />
               <span>{dictionary.meeting.dateTime.open}</span>
             </Button>
           </div>

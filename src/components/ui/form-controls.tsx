@@ -1,5 +1,5 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
-import { HandwrittenIcon } from "./handwritten-icon";
+import { Icon } from "./icon";
 
 type LabelProps = {
   children: ReactNode;
@@ -28,7 +28,7 @@ export function FormError({ children, id }: FormErrorProps) {
 
   return (
     <p className="inline-flex items-start gap-2 text-base text-[color:var(--destructive)] md:text-sm" id={id} role="alert">
-      <HandwrittenIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" icon="error" />
+      <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" icon="error" />
       <span>{children}</span>
     </p>
   );

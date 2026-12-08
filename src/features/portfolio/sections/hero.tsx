@@ -58,7 +58,7 @@ function StaggeredHeadline({ headline, highlightFragment }: { headline: string; 
   return (
     <h1
       aria-label={headline}
-      className="mui-raw-heading mt-6 text-[clamp(2.625rem,5.3vw,5rem)] leading-[1] font-normal tracking-[-0.04em] text-balance"
+      className="mui-raw-heading mt-6 text-[clamp(2rem,3.7vw,3.5rem)] leading-[1.04] font-normal tracking-[-0.035em] text-balance"
       style={delay(SEQUENCE.headline)}
     >
       <StaggeredText highlight={highlightFragment} text={headline} />
@@ -89,7 +89,7 @@ export function Hero() {
       <Container className="relative grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-12" size="wide">
         <div className="lg:col-span-8">
           <p
-            className="enter mono text-sm font-medium tracking-[0.18em] text-muted-foreground uppercase"
+            className="enter mono text-[1.05rem] font-medium tracking-[0.16em] text-muted-foreground uppercase"
             style={delay(SEQUENCE.label)}
           >
             {hero.label}
@@ -99,7 +99,7 @@ export function Hero() {
           <StaggeredHeadline headline={hero.headline} highlightFragment={hero.highlightFragment} key={hero.headline} />
 
           <p
-            className="enter mt-8 max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl sm:leading-9"
+            className="enter mt-8 max-w-2xl text-[1.35rem] leading-9 text-muted-foreground sm:text-2xl sm:leading-10"
             style={delay(SEQUENCE.description)}
           >
             <Emphasis phrases={hero.descriptionEmphasis} text={hero.description} />
@@ -126,10 +126,10 @@ export function Hero() {
           </div>
 
           <p
-            className="enter mono mt-8 flex min-h-8 items-center gap-2 text-base font-medium text-body-foreground"
+            className="enter mono mt-8 flex min-h-8 items-center gap-2 text-[1.2rem] font-medium text-body-foreground"
             style={delay(SEQUENCE.metric)}
           >
-            <span className="text-xl font-semibold text-foreground underline decoration-foreground underline-offset-4">
+            <span className="text-2xl font-semibold text-foreground underline decoration-foreground underline-offset-4">
               {hero.metricPrefix}
             </span>
             <span>{metricText(hero.metric, hero.metricPrefix)}</span>
@@ -147,7 +147,7 @@ export function Hero() {
               offsetY={12}
               shape="portrait"
             />
-            <p className="mt-6 text-right text-base font-normal leading-[1.2] text-muted-foreground">
+            <p className="mt-6 text-right text-[1.2rem] font-normal leading-[1.2] text-muted-foreground">
               {hero.illustrationPhrase}
             </p>
           </div>

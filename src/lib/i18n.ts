@@ -36,6 +36,8 @@ export type Dictionary = {
     headline: string;
     italicFragment: string;
     description: string;
+    /** Phrases of `description` set in full ink; the rest of the paragraph is muted. */
+    descriptionEmphasis: string[];
     ctaContact: string;
     ctaProjects: string;
     metric: string;
@@ -297,6 +299,7 @@ export const dictionaries: Record<Language, Dictionary> = {
       italicFragment: "desde la idea",
       description:
         "Combino frontend, backend, diseño de producto y criterio técnico para transformar ideas, procesos y necesidades de negocio en software real: documentado, testeado y desplegado.",
+      descriptionEmphasis: ["diseño de producto", "criterio técnico", "software real"],
       ctaContact: "Contacto",
       ctaProjects: "Ver proyectos",
       metric: "+3 años desarrollando software",
@@ -576,6 +579,7 @@ export const dictionaries: Record<Language, Dictionary> = {
       italicFragment: "from idea",
       description:
         "I combine frontend, backend, product design, and technical judgment to turn ideas, processes, and business needs into real software: documented, tested, and deployed.",
+      descriptionEmphasis: ["product design", "technical judgment", "real software"],
       ctaContact: "Contact",
       ctaProjects: "View projects",
       metric: "+3 years building software",

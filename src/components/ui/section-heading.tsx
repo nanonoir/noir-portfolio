@@ -8,7 +8,9 @@ type SectionHeadingProps = {
   className?: string;
 };
 
-const headingClassName = "text-4xl text-foreground lg:text-[3.25rem]";
+// Editorial scale: one step below the hero headline, same tight leading and tracking.
+const headingClassName =
+  "text-[clamp(2.375rem,4.6vw,4.25rem)] leading-[0.98] tracking-[-0.04em] text-balance text-foreground";
 
 export function SectionHeading({
   className,
@@ -27,7 +29,7 @@ export function SectionHeading({
     >
       <div>
         {label ? (
-          <p className="mono mb-5 text-[11px] leading-[1.4] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="mono mb-6 text-xs leading-[1.4] uppercase tracking-[0.2em] text-muted-foreground">
             {label}
           </p>
         ) : null}
@@ -40,7 +42,7 @@ export function SectionHeading({
         )}
       </div>
       {description ? (
-        <p className="max-w-[65ch] text-base leading-7 text-body-foreground">
+        <p className="max-w-[52ch] text-lg leading-8 text-muted-foreground">
           {description}
         </p>
       ) : null}

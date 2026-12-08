@@ -5,6 +5,7 @@ import { assets } from "@/data/content";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Container } from "@/components/layout/container";
 import { HandwrittenIcon } from "@/components/ui";
+import { Emphasis } from "@/components/ui/emphasis";
 import { Button } from "@/components/ui/raw/button";
 import { Silhouette } from "@/components/ui/raw/silhouette";
 import { InteractiveWarpGrid } from "@/components/ui/interactive-warp-grid/interactive-warp-grid";
@@ -60,7 +61,7 @@ function renderTypedHeadline(headline: string, italicFragment: string, visibleCh
     <>
       {visiblePrefix}
       {italicVisibleCount > 0 ? (
-        <em className="font-normal italic leading-[1.1] text-foreground/75">{italic.slice(0, italicVisibleCount)}</em>
+        <em className="font-normal italic text-muted-foreground">{italic.slice(0, italicVisibleCount)}</em>
       ) : null}
       {suffix.slice(0, suffixVisibleCount)}
       {visibleCharacters < headline.length ? <span aria-hidden="true" className="text-foreground/40">|</span> : null}
@@ -114,7 +115,7 @@ function HeadlineTypewriter({
   return (
     <h1
       aria-label={headline}
-      className="mui-raw-heading relative mt-7 max-w-4xl text-[36px] leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-5xl lg:text-[68px]"
+      className="mui-raw-heading relative mt-6 text-[clamp(2.75rem,5.8vw,5.5rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-balance"
     >
       <span aria-hidden="true" className="invisible block select-none">
         {renderTypedHeadline(headline, italicFragment, headline.length)}
@@ -229,9 +230,9 @@ export function Hero() {
           lineOpacity={0.12}
           reducedMotion={prefersReducedMotion}
         />
-        <Container className="relative grid grid-cols-1 items-center gap-14 lg:grid-cols-3 lg:gap-16" size="wide">
-          <div className="lg:col-span-2">
-            <p className="mono min-h-[1.4rem] text-[18px] tracking-[0.18em] text-muted-foreground uppercase">
+        <Container className="relative grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-12" size="wide">
+          <div className="lg:col-span-8">
+            <p className="mono min-h-[1.2rem] text-[0.8125rem] tracking-[0.2em] text-muted-foreground uppercase">
               {hero.label.slice(0, labelCharacters)}
               {labelCharacters < hero.label.length ? <span aria-hidden="true" className="text-foreground/40">|</span> : null}
             </p>
@@ -247,11 +248,11 @@ export function Hero() {
             />
 
             <p
-              className={`mt-7 max-w-xl text-base leading-8 text-body-foreground transition duration-500 ease-out motion-reduce:transition-none sm:text-[17px] ${
+              className={`mt-8 max-w-xl text-lg leading-8 text-muted-foreground transition duration-500 ease-out motion-reduce:transition-none sm:text-xl sm:leading-9 ${
                 descriptionVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
               }`}
             >
-              {hero.description}
+              <Emphasis phrases={hero.descriptionEmphasis} text={hero.description} />
             </p>
 
             <div
@@ -294,11 +295,11 @@ export function Hero() {
           </div>
 
           <aside
-            className={`hidden transition duration-700 ease-out motion-reduce:transition-none lg:block ${
+            className={`transition duration-700 ease-out motion-reduce:transition-none lg:col-span-4 ${
               illustrationVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
             }`}
           >
-            <div className="relative ml-auto w-full max-w-[380px]">
+            <div className="relative mx-auto w-full max-w-[280px] lg:mr-0 lg:max-w-[380px]">
               {/* RAW Silhouette: the portrait clipped to the irregular portrait shape, over its hard ink shadow. */}
               <Silhouette
                 media={{ ...assets.heroPortrait, alt: hero.portraitAlt, objectPosition: "50% 20%" }}

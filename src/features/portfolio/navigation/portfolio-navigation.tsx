@@ -29,6 +29,8 @@ const NAV_ITEMS = [
 
 const HERO_THRESHOLD = 120;
 const FLOATING_THRESHOLD = 350;
+/** Past this the mobile bar stops being bare over the hero and takes its outline. */
+const SCROLLED_THRESHOLD = 8;
 
 export function scrollToHash(hash: string, delay = 0) {
   window.dispatchEvent(new CustomEvent("portfolio:navigation-intent", {
@@ -140,6 +142,7 @@ function ResumeButton({ onOpen }: { onOpen: () => void }) {
 export function PortfolioNavigation() {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const pendingHashRef = useRef<string | null>(null);
   const resumeAfterMenuRef = useRef(false);
@@ -150,6 +153,8 @@ export function PortfolioNavigation() {
 
     const updateScrollState = () => {
       animationFrame = null;
+
+      setScrolled(window.scrollY > SCROLLED_THRESHOLD);
 
       if (window.scrollY < HERO_THRESHOLD) {
         setActiveSection(null);
@@ -259,6 +264,7 @@ export function PortfolioNavigation() {
       */}
       <Navbar
         className="portfolio-header-top"
+        data-scrolled={scrolled}
         mobileBreakpoint="lg"
         onOpenChange={setMenuOpen}
         open={menuOpen}

@@ -192,9 +192,12 @@ html {
 
 /*
  * Header structure kept from the previous design, on RAW Navbar parts.
- * From lg up the top header sits in the page flow without a divider, and a
- * floating bar (ink outline, hard shadow) appears once the page scrolls.
- * Below lg the top header stays the sticky bar and the floating one is off.
+ * The top header lies over the hero instead of pushing it down, so the hero
+ * grid runs to the top edge of the page at every width.
+ * From lg up it scrolls away with the page and a floating bar (ink outline,
+ * hard shadow) appears once the page scrolls.
+ * Below lg it is a fixed bar: bare over the hero, and an outlined capsule
+ * once the page scrolls (`data-scrolled`). The floating one is off.
  */
 @media (min-width: 1024px) {
   /* Floating bar: 1rem offset plus its own height. */
@@ -203,7 +206,9 @@ html {
   }
 
   :root [data-style="raw"] .portfolio-header-top {
-    position: static;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
     padding-block: 1.5rem 0.5rem;
     /* Centred on the page container, so the brand lines up with the hero copy. */
     max-inline-size: 80rem;
@@ -221,8 +226,44 @@ html {
 }
 
 @media not all and (min-width: 1024px) {
+  /* Capsule: 0.5rem offset plus its own height. */
+  html:root {
+    --scroll-header-offset: 84px;
+  }
+
   :root [data-style="raw"] .portfolio-header-floating {
     display: none;
+  }
+
+  /*
+   * The outline is always there and only its colour changes, so the bar does
+   * not move when it turns into the capsule.
+   */
+  :root [data-style="raw"] .portfolio-header-top {
+    position: fixed;
+    inset-block-start: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+    inset-inline-start: calc(env(safe-area-inset-left, 0px) + 0.5rem);
+    inset-inline-end: calc(env(safe-area-inset-right, 0px) + 0.5rem);
+    padding: 0.25rem 0.5rem;
+    border: 2px solid transparent;
+    border-radius: var(--mui-raw-overlay-radius, 0);
+    background: transparent;
+    transition:
+      background-color 160ms steps(4, end),
+      border-color 160ms steps(4, end),
+      box-shadow 160ms steps(4, end);
+  }
+
+  :root [data-style="raw"] .portfolio-header-top[data-scrolled="true"] {
+    border-color: var(--border);
+    background: var(--background);
+    box-shadow: 3px 4px 0 var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root [data-style="raw"] .portfolio-header-top {
+    transition: none;
   }
 }
 

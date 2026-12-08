@@ -219,7 +219,7 @@ export function Hero() {
   }
 
   return (
-    <section className="relative overflow-hidden pt-32 pb-20 text-foreground lg:pt-40 lg:pb-28" id="top">
+    <section className="relative overflow-hidden pt-44 pb-20 text-foreground lg:pt-60 lg:pb-28" id="top">
         <InteractiveWarpGrid
           spacing={56}
           radius={530}

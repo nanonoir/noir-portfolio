@@ -249,6 +249,32 @@ html {
   flex-wrap: nowrap;
   gap: 0.5rem 1.25rem;
   box-shadow: var(--portfolio-bar-shadow);
+  transform-origin: center top;
+  /* Entrance: a slow settle. RAW's stepped 160ms reads as dropped frames on a bar this wide. */
+  transition:
+    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    scale 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Exit: shorter than the entrance, and a short lift instead of leaving through the top edge. */
+:root [data-style="raw"] .portfolio-header-floating[data-visible="false"] {
+  opacity: 0;
+  translate: 0 -0.875rem;
+  scale: 0.985;
+  transition:
+    opacity 200ms cubic-bezier(0.4, 0, 1, 1),
+    translate 240ms cubic-bezier(0.4, 0, 1, 1),
+    scale 240ms cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root [data-style="raw"] .portfolio-header-floating,
+  :root [data-style="raw"] .portfolio-header-floating[data-visible="false"] {
+    translate: none;
+    scale: none;
+    transition: opacity 120ms linear;
+  }
 }
 
 /*
@@ -307,16 +333,24 @@ html {
     border: 2px solid transparent;
     border-radius: var(--mui-raw-overlay-radius, 0);
     background: transparent;
+    /* Same two layers as the capsule shadow, collapsed, so the shadow slides out from under the bar. */
+    box-shadow:
+      0 0 0 transparent,
+      0 0 0 0 transparent;
     transition:
-      background-color 160ms steps(4, end),
-      border-color 160ms steps(4, end),
-      box-shadow 160ms steps(4, end);
+      background-color 280ms cubic-bezier(0.4, 0, 1, 1),
+      border-color 280ms cubic-bezier(0.4, 0, 1, 1),
+      box-shadow 280ms cubic-bezier(0.4, 0, 1, 1);
   }
 
   :root [data-style="raw"] .portfolio-header-top[data-scrolled="true"] {
     border-color: var(--border);
     background: var(--background);
     box-shadow: var(--portfolio-bar-shadow);
+    transition:
+      background-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 460ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   /* Brand and menu only; the trigger sits a little inside the capsule edge. */
@@ -326,7 +360,8 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root [data-style="raw"] .portfolio-header-top {
+  :root [data-style="raw"] .portfolio-header-top,
+  :root [data-style="raw"] .portfolio-header-top[data-scrolled="true"] {
     transition: none;
   }
 }

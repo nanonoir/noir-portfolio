@@ -64,6 +64,25 @@
   --danger-surface: oklch(0.28 0.045 25);
 }
 
+/* ---- Motion ---------------------------------------------------------------
+ * One scale for every portfolio-owned transition and animation. RAW keeps its
+ * own stepped interaction feedback on controls; these tokens are for layout
+ * and entrance motion. Entrances decelerate (`out`), exits accelerate (`in`),
+ * and exits are always the shorter of the two.
+ */
+
+:root {
+  --motion-fast: 200ms;
+  --motion-base: 320ms;
+  --motion-slow: 480ms;
+  --motion-enter: 760ms;
+  /* Delay between consecutive letters of a staggered headline. */
+  --motion-stagger: 14ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
 /* ---- Semantic tokens ------------------------------------------------------
  * Declared on the document and again on the RAW scope, because the registry
  * re-declares the shadcn aliases on `[data-style="raw"]`. Both themes resolve
@@ -246,9 +265,9 @@ html {
   transform-origin: center top;
   /* Entrance: a slow settle. RAW's stepped 160ms reads as dropped frames on a bar this wide. */
   transition:
-    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
-    translate 520ms cubic-bezier(0.16, 1, 0.3, 1),
-    scale 520ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity var(--motion-slow) var(--motion-ease-out),
+    translate var(--motion-slow) var(--motion-ease-out),
+    scale var(--motion-slow) var(--motion-ease-out);
 }
 
 /* Exit: shorter than the entrance, and a short lift instead of leaving through the top edge. */
@@ -257,9 +276,9 @@ html {
   translate: 0 -0.875rem;
   scale: 0.985;
   transition:
-    opacity 200ms cubic-bezier(0.4, 0, 1, 1),
-    translate 240ms cubic-bezier(0.4, 0, 1, 1),
-    scale 240ms cubic-bezier(0.4, 0, 1, 1);
+    opacity var(--motion-fast) var(--motion-ease-in),
+    translate var(--motion-fast) var(--motion-ease-in),
+    scale var(--motion-fast) var(--motion-ease-in);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -291,7 +310,7 @@ html {
 
 :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link:not([aria-current]) {
   color: var(--muted-foreground);
-  transition: color 180ms var(--ease-emphasized);
+  transition: color var(--motion-fast) var(--motion-ease-out);
 }
 
 :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link:not([aria-current]):focus-visible {
@@ -332,9 +351,9 @@ html {
       0 0 0 transparent,
       0 0 0 0 transparent;
     transition:
-      background-color 280ms cubic-bezier(0.4, 0, 1, 1),
-      border-color 280ms cubic-bezier(0.4, 0, 1, 1),
-      box-shadow 280ms cubic-bezier(0.4, 0, 1, 1);
+      background-color var(--motion-fast) var(--motion-ease-in),
+      border-color var(--motion-fast) var(--motion-ease-in),
+      box-shadow var(--motion-fast) var(--motion-ease-in);
   }
 
   :root [data-style="raw"] .portfolio-header-top[data-scrolled="true"] {
@@ -342,9 +361,9 @@ html {
     background: var(--background);
     box-shadow: var(--portfolio-bar-shadow);
     transition:
-      background-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 460ms cubic-bezier(0.16, 1, 0.3, 1);
+      background-color var(--motion-base) var(--motion-ease-out),
+      border-color var(--motion-base) var(--motion-ease-out),
+      box-shadow var(--motion-slow) var(--motion-ease-out);
   }
 
   /* Brand and menu only; the trigger sits a little inside the capsule edge. */
@@ -378,7 +397,7 @@ html {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: right center;
-  transition: transform 180ms var(--ease-emphasized);
+  transition: transform var(--motion-fast) var(--motion-ease-out);
 }
 
 :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link[aria-current]::after,
@@ -436,7 +455,7 @@ html {
 }
 
 :root [data-style="raw"] .portfolio-projects .project-disclosure {
-  transition: transform 300ms var(--ease-emphasized);
+  transition: transform var(--motion-base) var(--motion-ease-out);
 }
 
 :root [data-style="raw"] .portfolio-projects .mui-raw-accordion-trigger[aria-expanded="true"] .project-disclosure {

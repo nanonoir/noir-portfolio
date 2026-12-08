@@ -420,6 +420,63 @@ html {
 }
 
 /*
+ * Hero entrance. A timed sequence that starts at first paint, never on
+ * scroll: each block rises in after `--hero-delay`, and the headline's letters
+ * rise one after another from behind the baseline of their own word.
+ * `clip-path` is the mask because, unlike `overflow`, it leaves the word's
+ * baseline alone; its negative insets keep accents, descenders and the italic
+ * overhang visible once the letters are in place.
+ */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+@keyframes hero-portrait-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.75rem;
+    rotate: 1.5deg;
+  }
+}
+
+@keyframes hero-char-rise {
+  from {
+    opacity: 0;
+    translate: 0 115%;
+  }
+}
+
+:root [data-style="raw"] .hero-enter {
+  animation: hero-rise var(--motion-enter) var(--motion-ease-out) var(--hero-delay, 0ms) both;
+}
+
+:root [data-style="raw"] .hero-enter-portrait {
+  animation-name: hero-portrait-rise;
+  animation-duration: calc(var(--motion-enter) * 1.3);
+}
+
+:root [data-style="raw"] .hero-word {
+  display: inline-block;
+  clip-path: inset(-0.3em -0.16em -0.14em -0.16em);
+}
+
+:root [data-style="raw"] .hero-char {
+  display: inline-block;
+  animation: hero-char-rise var(--motion-enter) var(--motion-ease-out) both;
+  animation-delay: calc(var(--hero-delay, 0ms) + var(--i, 0) * var(--motion-stagger));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root [data-style="raw"] .hero-enter,
+  :root [data-style="raw"] .hero-char {
+    animation: none;
+  }
+}
+
+/*
  * Projects band. Dark in both themes via --surface-contrast. Remap the
  * semantic colours here so text, muted copy and RAW outlines stay legible
  * without a fixed dark scope on the document.

@@ -1,3 +1,4 @@
+import { SmoothScroll } from "@/components/providers/smooth-scroll";
 import { InkTrail } from "@/components/ui/ink-trail/ink-trail";
 import { PortfolioNavigation } from "@/features/portfolio/navigation/portfolio-navigation";
 import { AboutSection } from "@/features/portfolio/sections/about-section";
@@ -11,6 +12,7 @@ import { StackSection } from "@/features/portfolio/sections/stack-section";
 export function PortfolioPage() {
   return (
     <main>
+      <SmoothScroll />
       <InkTrail />
       <PortfolioNavigation />
       <Hero />

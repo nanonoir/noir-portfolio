@@ -4,6 +4,7 @@ import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { assets } from "@/data/content";
 import { useLanguage } from "@/components/providers/language-provider";
+import { scrollPageTo } from "@/components/providers/smooth-scroll";
 import { useTheme } from "@/components/providers/theme-provider";
 import { HandwrittenIcon, PdfModal } from "@/components/ui";
 import type { DocumentConfig } from "@/components/ui/pdf-modal";
@@ -45,10 +46,7 @@ export function scrollToHash(hash: string, delay = 0) {
         return;
       }
 
-      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const headerOffset = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scroll-header-offset")) || 0;
-      const targetTop = target.getBoundingClientRect().top + window.scrollY - headerOffset;
-      window.scrollTo({ top: Math.max(0, targetTop), behavior: prefersReducedMotion ? "auto" : "smooth" });
+      scrollPageTo(target);
       window.history.pushState(null, "", hash);
     },
     delay,

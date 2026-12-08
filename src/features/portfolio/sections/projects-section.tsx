@@ -7,6 +7,7 @@ import { projects, type Project, type ProjectMedia } from "@/data/content";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { Cluster } from "@/components/layout/cluster";
+import { scrollPageTo } from "@/components/providers/smooth-scroll";
 import { HandwrittenIcon, SectionHeading } from "@/components/ui";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/raw/accordion";
 import { Badge } from "@/components/ui/raw/badge";
@@ -335,7 +336,7 @@ export function ProjectsSection() {
     const doScroll = () => {
       const articleEl = sectionRef.current?.querySelector<HTMLElement>(`[data-project-id="${projectId}"]`);
       if (!articleEl) return;
-      articleEl.scrollIntoView({ behavior: prefersReducedMotion ? "instant" : "smooth", block: "start" });
+      scrollPageTo(articleEl);
     };
 
     if (prefersReducedMotion) {

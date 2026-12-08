@@ -83,6 +83,22 @@
   --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
+/*
+ * Lenis (smooth wheel scrolling). Only the two rules it needs here: the
+ * document keeps its natural height, and native smooth scrolling is off while
+ * Lenis drives the position so the two do not fight. Its stock stylesheet is
+ * not imported: it also disables pointer events on iframes, which would break
+ * the PDF previews.
+ */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis {
+  scroll-behavior: auto;
+}
+
 /* ---- Semantic tokens ------------------------------------------------------
  * Declared on the document and again on the RAW scope, because the registry
  * re-declares the shadcn aliases on `[data-style="raw"]`. Both themes resolve

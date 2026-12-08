@@ -15,7 +15,7 @@
   --nn-ink: #111111;
   --nn-card: #ffffff;
   --nn-muted: #e8e7e2;
-  --nn-muted-foreground: #626262;
+  --nn-muted-foreground: #3d3d3d;
   --nn-border: #d4d3ce;
   --nn-accent: #facc15;
   --nn-accent-foreground: #111111;
@@ -45,7 +45,7 @@
   --nn-ink: #f5f4ef;
   --nn-card: #292929;
   --nn-muted: #303030;
-  --nn-muted-foreground: #b0b0b0;
+  --nn-muted-foreground: #d0cfca;
   --nn-border: #484848;
 
   --nn-body-foreground: #d2d1cc;
@@ -331,7 +331,7 @@ html {
 
 /*
  * Section links in the bars: IBM Plex Mono, small caps-style labels. Plex Mono
- * is loaded at 400 and 500, so the current link is 500, not RAW's 700.
+ * is loaded at 400, 500 and 600: links are 500 and the current one 600, not RAW's 700.
  * The sheet links keep the display face.
  */
 :root [data-style="raw"] .mui-raw-navbar-content {
@@ -341,10 +341,14 @@ html {
 :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link,
 :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link[aria-current] {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.84375rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+:root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link[aria-current] {
+  font-weight: 600;
 }
 
 :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link:not([aria-current]) {
@@ -580,7 +584,7 @@ html {
   --foreground: var(--surface-contrast-foreground);
   --background: var(--surface-contrast);
   --body-foreground: #d2d1cc;
-  --muted-foreground: #c4c4c4;
+  --muted-foreground: #d0cfca;
   --card: #242424;
   --card-foreground: var(--surface-contrast-foreground);
   --muted: #2c2c2c;

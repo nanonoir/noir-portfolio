@@ -5,8 +5,8 @@ function escapePattern(value: string) {
 }
 
 /**
- * Editorial emphasis: the paragraph sits on the muted colour and the listed
- * phrases read in full ink. It is a visual hierarchy only, so the phrases are
+ * Editorial emphasis: the paragraph sits on the secondary colour and the listed
+ * phrases read in full ink and semibold. It is a visual hierarchy only, so the phrases are
  * plain spans and the sentence is announced as written.
  */
 export function Emphasis({ phrases, text }: { phrases?: readonly string[]; text: string }) {
@@ -18,7 +18,7 @@ export function Emphasis({ phrases, text }: { phrases?: readonly string[]; text:
 
   return text.split(pattern).map((part, index) =>
     phrases.includes(part) ? (
-      <span className="text-foreground" key={index}>
+      <span className="font-semibold text-foreground" key={index}>
         {part}
       </span>
     ) : (

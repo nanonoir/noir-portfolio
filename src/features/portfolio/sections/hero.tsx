@@ -58,7 +58,7 @@ function StaggeredHeadline({ headline, highlightFragment }: { headline: string; 
   return (
     <h1
       aria-label={headline}
-      className="mui-raw-heading mt-6 text-[clamp(2.75rem,5.8vw,5.5rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-balance"
+      className="mui-raw-heading mt-6 text-[clamp(2.625rem,5.3vw,5rem)] leading-[1] font-normal tracking-[-0.04em] text-balance"
       style={delay(SEQUENCE.headline)}
     >
       <StaggeredText highlight={highlightFragment} text={headline} />
@@ -89,7 +89,7 @@ export function Hero() {
       <Container className="relative grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-12" size="wide">
         <div className="lg:col-span-8">
           <p
-            className="enter mono text-[0.8125rem] tracking-[0.2em] text-muted-foreground uppercase"
+            className="enter mono text-sm font-medium tracking-[0.18em] text-muted-foreground uppercase"
             style={delay(SEQUENCE.label)}
           >
             {hero.label}
@@ -126,10 +126,10 @@ export function Hero() {
           </div>
 
           <p
-            className="enter mono mt-8 flex min-h-8 items-center gap-2 text-sm text-body-foreground"
+            className="enter mono mt-8 flex min-h-8 items-center gap-2 text-base font-medium text-body-foreground"
             style={delay(SEQUENCE.metric)}
           >
-            <span className="text-lg font-medium text-foreground underline decoration-foreground underline-offset-4">
+            <span className="text-xl font-semibold text-foreground underline decoration-foreground underline-offset-4">
               {hero.metricPrefix}
             </span>
             <span>{metricText(hero.metric, hero.metricPrefix)}</span>
@@ -141,12 +141,13 @@ export function Hero() {
             {/* RAW Silhouette: the portrait clipped to the irregular portrait shape, over its hard ink shadow. */}
             <Silhouette
               media={{ ...assets.heroPortrait, alt: hero.portraitAlt, objectPosition: "50% 20%" }}
+              effects={{ intensity: "expressive", pulse: "hover", tilt: true }}
               mode="mask"
               offsetX={10}
               offsetY={12}
               shape="portrait"
             />
-            <p className="mt-6 text-right text-sm font-normal leading-[1.1] text-muted-foreground">
+            <p className="mt-6 text-right text-base font-normal leading-[1.2] text-muted-foreground">
               {hero.illustrationPhrase}
             </p>
           </div>

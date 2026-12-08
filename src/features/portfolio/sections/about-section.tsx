@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Container } from "@/components/layout/container";
 import { Grid } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
 import { Cluster } from "@/components/layout/cluster";
-import { Icon, PdfModal, SectionLabel, SectionTitle } from "@/components/ui";
+import { Icon, PaperScrap, PdfModal, SectionLabel, SectionTitle } from "@/components/ui";
 import { Reveal } from "@/components/ui/reveal";
 import type { DocumentConfig } from "@/components/ui/pdf-modal";
 import { Badge } from "@/components/ui/raw/badge";
@@ -109,6 +109,9 @@ function AboutResponsiveCard({ profileAlt }: { profileAlt: string }) {
   );
 }
 
+// The document buttons follow the education scrap being laid down.
+const ACTIONS_DELAY = { "--enter-delay": "140ms" } as CSSProperties;
+
 export function AboutSection() {
   const { dictionary, language } = useLanguage();
   const about = dictionary.about;
@@ -143,18 +146,18 @@ export function AboutSection() {
               {about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
             </Reveal>
-            <Reveal>
-            <Card className="mt-10">
+            <Reveal effect="group">
+            <PaperScrap className="about-education mt-10" shape="card">
               <div className="flex items-start gap-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-border bg-surface"><Icon className="size-5 shrink-0" icon="education" size={24} /></span>
+                <span className="grid size-10 shrink-0 place-items-center border border-current"><Icon className="size-5 shrink-0" icon="education" size={24} /></span>
                 <div>
                   <h3 className="text-lg font-semibold tracking-[-0.02em] text-foreground">{about.educationHeading}</h3>
                   <p className="mt-3 text-sm leading-6 text-body-foreground">{about.educationInstitution}</p>
                   <p className="mono mt-1 text-xs text-muted-foreground">{about.educationDetail}</p>
                 </div>
               </div>
-            </Card>
-            <Cluster className="mt-6" gap="sm">
+            </PaperScrap>
+            <Cluster className="enter mt-6" gap="sm" style={ACTIONS_DELAY}>
               <Button type="button" variant="outline" onClick={() => setOpenDocument("diploma")}>
                 <span>{about.diplomaCta}</span>
                 <Icon className="size-4" icon="diploma" />
@@ -167,7 +170,7 @@ export function AboutSection() {
             </Reveal>
             <Reveal className="mt-8">
               <p className="mono mb-4 text-xs tracking-[0.2em] text-muted-foreground uppercase">{about.capabilitiesLabel}</p>
-              <Cluster gap="sm">{about.capabilities.map((capability) => <Badge className="font-mono" key={capability} variant="outline">{capability}</Badge>)}</Cluster>
+              <ul className="slash-list max-w-[60ch] text-body-foreground">{about.capabilities.map((capability) => <li key={capability}>{capability}</li>)}</ul>
             </Reveal>
           </div>
           <Reveal className="lg:flex lg:self-center lg:justify-center" delay={200}><AboutDesktopIllustration profileAlt={about.profileAlt} /><AboutResponsiveCard profileAlt={about.profileAlt} /></Reveal>

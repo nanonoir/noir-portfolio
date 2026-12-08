@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
-import { SectionHeading } from "@/components/ui";
+import { PaperScrap, type PaperShape, SectionHeading } from "@/components/ui";
 import { Reveal } from "@/components/ui/reveal";
 import { stackCategories, type StackCategory } from "@/data/content";
 
@@ -15,31 +15,29 @@ const SCRAP_STAGGER = 90;
 const CONTRAST_CATEGORY: StackCategory["id"] = "backend-data";
 
 /**
- * One torn paper scrap of the collage. The paper (silhouette, grain and hard
- * shadow) is decoration behind the content; its shape, size, angle and place
- * come from `data-scrap` in theme.css.
+ * One scrap of the collage. Its size, angle and place come from `data-scrap`
+ * in theme.css.
  */
-function PaperScrap({ category, index, title }: { category: StackCategory; index: number; title: string }) {
+function ToolboxScrap({ category, index, title }: { category: StackCategory; index: number; title: string }) {
   return (
-    <li
-      className="enter toolbox-scrap"
+    <PaperScrap
+      as="li"
+      className="toolbox-scrap"
       data-scrap={index + 1}
-      data-tone={category.id === CONTRAST_CATEGORY ? "contrast" : "paper"}
+      shape={`sheet-${index + 1}` as PaperShape}
       style={{ "--enter-delay": `${index * SCRAP_STAGGER}ms` } as CSSProperties}
+      tone={category.id === CONTRAST_CATEGORY ? "contrast" : "paper"}
     >
-      <span aria-hidden="true" className="toolbox-scrap-shadow">
-        <span className="toolbox-scrap-paper" />
-      </span>
       <div className="toolbox-scrap-body">
         <p className="toolbox-scrap-number">{String(index + 1).padStart(2, "0")}</p>
         <h3 className="toolbox-scrap-title">{title}</h3>
-        <ul className="toolbox-scrap-tools">
+        <ul className="slash-list toolbox-scrap-tools">
           {category.tools.map((tool) => (
             <li key={tool.name}>{tool.name}</li>
           ))}
         </ul>
       </div>
-    </li>
+    </PaperScrap>
   );
 }
 
@@ -54,7 +52,7 @@ export function StackSection() {
         <Reveal effect="group">
           <ul className="toolbox-collage">
             {stackCategories.map((category, index) => (
-              <PaperScrap category={category} index={index} key={category.id} title={category.title[language]} />
+              <ToolboxScrap category={category} index={index} key={category.id} title={category.title[language]} />
             ))}
           </ul>
         </Reveal>

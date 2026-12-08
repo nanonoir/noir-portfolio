@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
-import { FormError, Icon, Label, SectionHeading } from "@/components/ui";
+import { FormError, Icon, Label, PaperScrap, type PaperShape, SectionHeading } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
-import { Card } from "@/components/ui/raw/card";
 import { Reveal } from "@/components/ui/reveal";
 import { Input } from "@/components/ui/raw/input";
 import { Textarea } from "@/components/ui/raw/textarea";
@@ -77,9 +76,9 @@ export function ContactSection() {
              </Button>
            </div>
         </form>
-        <aside className="lg:col-span-2" aria-label={contact.linksLabel}><div className="grid gap-3">{([ ["Email", contactLinks.email, "email"], ["LinkedIn", contactLinks.linkedIn, "linkedIn"], ["GitHub", contactLinks.github, "github"], ["WhatsApp", contactLinks.whatsApp, "whatsapp"] ] as const).map(([label, href, icon]) => <Card className="portfolio-link-card" key={label} size="sm"><a className="flex items-center justify-between gap-4 px-5 py-4 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground" data-action="link" href={href} rel="noreferrer" target={href.startsWith("http") ? "_blank" : undefined}><span className="inline-flex items-center gap-3"><Icon className="size-5" icon={icon} size={20} />{label}</span><Icon className="size-4" icon="external" /></a></Card>)}</div></aside>
+        <aside className="lg:col-span-2" aria-label={contact.linksLabel}><ul className="contact-strips">{([ ["Email", contactLinks.email, "email"], ["LinkedIn", contactLinks.linkedIn, "linkedIn"], ["GitHub", contactLinks.github, "github"], ["WhatsApp", contactLinks.whatsApp, "whatsapp"] ] as const).map(([label, href, icon], index) => <PaperScrap as="li" className="contact-strip" key={label} shape={`strip-${index + 1}` as PaperShape} style={{ "--enter-delay": `${index * 90}ms` } as CSSProperties}><a className="contact-strip-link" data-action="link" href={href} rel="noreferrer" target={href.startsWith("http") ? "_blank" : undefined}><span className="inline-flex items-center gap-3"><Icon className="size-5" icon={icon} size={20} /><span className="contact-strip-label">{label}</span></span><Icon className="contact-strip-arrow size-4" icon="external" /></a></PaperScrap>)}</ul></aside>
       </Reveal>
-       <Reveal className="mt-8"><div className="relative"><div className="rounded-[24px] border border-foreground bg-foreground px-6 py-5 shadow-sm md:flex md:items-center md:justify-between md:gap-8 md:px-7"><div><h3 className="text-lg font-semibold tracking-[-0.02em] text-background">{meeting.title}</h3><p className="mt-2 text-base leading-7 text-background/70 md:text-sm md:leading-6">{meeting.subtitle}</p></div><Button className="mt-5 w-full md:mt-0 md:w-auto" type="button" variant="secondary" onClick={() => setMeetingOpen(true)} onFocus={preloadMeetingModal} onMouseEnter={preloadMeetingModal}><span>{meeting.cta}</span><Icon className="size-4" icon="handshake" /></Button></div><p className="mt-3 inline-flex items-center gap-2 text-sm text-muted-foreground"><Icon className="size-4" icon="responseTime" />{language === "es" ? "Respuesta en menos de 24 h" : "< 24h response"}</p><div aria-hidden="true" className="pointer-events-none absolute top-[calc(50%-1.75rem)] left-[calc(100%-1.25rem)] hidden h-[175px] w-[150px] -translate-y-1/2 min-[1460px]:block"><Image alt="" className="h-full w-full dark:invert" height={175} src="/contactIlustration.svg" width={150} /></div></div></Reveal>
+       <Reveal className="mt-8"><div className="relative"><PaperScrap className="contact-band" shape="band" tone="contrast"><div><h3 className="text-lg font-semibold tracking-[-0.02em]">{meeting.title}</h3><p className="mt-2 text-base leading-7 opacity-75 md:text-sm md:leading-6">{meeting.subtitle}</p></div><Button className="mt-5 w-full md:mt-0 md:w-auto" type="button" variant="secondary" onClick={() => setMeetingOpen(true)} onFocus={preloadMeetingModal} onMouseEnter={preloadMeetingModal}><span>{meeting.cta}</span><Icon className="size-4" icon="handshake" /></Button></PaperScrap><p className="mt-4 inline-flex items-center gap-2 text-sm text-muted-foreground"><Icon className="size-4" icon="responseTime" />{language === "es" ? "Respuesta en menos de 24 h" : "< 24h response"}</p><div aria-hidden="true" className="pointer-events-none absolute top-[calc(50%-1.75rem)] left-[calc(100%-1.25rem)] hidden h-[175px] w-[150px] -translate-y-1/2 min-[1460px]:block"><Image alt="" className="h-full w-full dark:invert" height={175} src="/contactIlustration.svg" width={150} /></div></div></Reveal>
       <MeetingModal closeLabel={dictionary.modals.closeLabel} dictionary={dictionary} isOpen={meetingOpen} language={language} onClose={() => setMeetingOpen(false)} origin="contact" />
       {statusMessage ? <p className="sr-only" role="status">{statusMessage}</p> : null}
       </Container>

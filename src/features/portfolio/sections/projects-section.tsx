@@ -9,7 +9,6 @@ import { Section } from "@/components/layout/section";
 import { Cluster } from "@/components/layout/cluster";
 import { Reveal } from "@/components/ui/reveal";
 import { HandwrittenIcon, SectionLabel, SectionTitle } from "@/components/ui";
-import { Badge } from "@/components/ui/raw/badge";
 import { Button } from "@/components/ui/raw/button";
 
 function ProjectAction({ link }: { link: Project["links"][number] }) {
@@ -100,7 +99,7 @@ function VideoFrame({ media, onMediaError, paused }: { media: ProjectMedia; onMe
     <video
       aria-label={media.alt[language]}
       autoPlay={false}
-      className="size-full object-contain"
+      className="size-full object-cover"
       loop
       muted
       onError={onMediaError}
@@ -109,20 +108,6 @@ function VideoFrame({ media, onMediaError, paused }: { media: ProjectMedia; onMe
       ref={videoRef}
     />
   );
-}
-
-function mediaContainerClass(media: ProjectMedia | undefined): string {
-  if (!media) return "aspect-video";
-
-  switch (media.aspect) {
-    case "mobile":
-      return "aspect-[9/16] max-w-xs sm:max-w-sm";
-    case "desktop-wide":
-      return "aspect-[21/9]";
-    case "desktop":
-    default:
-      return "aspect-[16/11]";
-  }
 }
 
 function MediaFrame({ media, onMediaError, paused }: { media?: ProjectMedia; onMediaError: () => void; paused: boolean }) {
@@ -137,7 +122,7 @@ function MediaFrame({ media, onMediaError, paused }: { media?: ProjectMedia; onM
   }
 
   return (
-    <Image alt={media.alt[language]} className="object-contain" fill onError={onMediaError} sizes="(min-width: 1024px) 520px, 100vw" src={media.src} />
+    <Image alt={media.alt[language]} className="object-cover" fill onError={onMediaError} sizes="(min-width: 1024px) 60vw, 100vw" src={media.src} />
   );
 }
 
@@ -184,16 +169,20 @@ function ProjectMediaCarousel({ active, project }: { active: boolean; project: P
     }
   }
 
-  const containerClass = mediaContainerClass(mediaFailed ? undefined : currentMedia);
+  // The frame takes the media's own ratio; a failed media falls back to a plain 16:9 placeholder.
+  const frameMedia = mediaFailed ? undefined : currentMedia;
+  const aspectRatio = frameMedia ? `${frameMedia.width} / ${frameMedia.height}` : "16 / 9";
+  const orientation = frameMedia && frameMedia.height > frameMedia.width ? "portrait" : "landscape";
 
   return (
     <div className="space-y-4">
       <div
-        className={`project-capture relative mx-auto flex w-full items-center justify-center overflow-hidden rounded-[20px] border border-border bg-surface ${containerClass}`}
+        className="project-capture relative flex w-full items-center justify-center overflow-hidden rounded-[20px] border-2 border-foreground bg-surface"
+        data-orientation={orientation}
         onPointerCancel={handlePointerCancel}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
-        style={{ touchAction: hasMultipleMedia ? "pan-y" : undefined }}
+        style={{ aspectRatio, touchAction: hasMultipleMedia ? "pan-y" : undefined }}
       >
         {mediaFailed ? (
           <p className="max-w-56 text-center text-sm leading-6 text-muted-foreground">{dictionary.projects.videoPlaceholder}</p>
@@ -257,17 +246,22 @@ function ProjectCopy({ index, project }: { index: number; project: Project }) {
         <h3 className="mt-4 text-3xl leading-[1.05] font-semibold tracking-[-0.03em] text-foreground lg:text-4xl">{project.name}</h3>
         <p className="mono mt-3 text-xs font-medium tracking-[0.1em] text-muted-foreground uppercase">{project.tag}</p>
       </div>
-      <p className="max-w-xl text-lg leading-8 text-body-foreground">{project.description[language]}</p>
-      {project.inDevelopment ? (
-        <Badge className="font-mono uppercase" variant="outline">
-          {dictionary.projects.inDevelopment}
-        </Badge>
-      ) : null}
-      <Cluster gap="sm">
-        {project.tech.map((tech) => (
-          <Badge className="font-mono" key={`${project.id}-${tech}`} variant="outline">{tech}</Badge>
-        ))}
-      </Cluster>
+      <p className="text-lg leading-8 text-body-foreground">{project.description[language]}</p>
+      <dl className="grid gap-5 border-t border-border pt-6">
+        <div>
+          <dt className="mono text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase">{dictionary.projects.stackLabel}</dt>
+          <dd className="mono mt-2 text-base leading-7 text-foreground">{project.tech.join(" / ")}</dd>
+        </div>
+        {project.inDevelopment ? (
+          <div>
+            <dt className="sr-only">{dictionary.projects.statusLabel}</dt>
+            <dd className="mono flex items-center gap-2.5 text-sm font-medium tracking-[0.06em] text-foreground uppercase">
+              <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
+              {dictionary.projects.inDevelopment}
+            </dd>
+          </div>
+        ) : null}
+      </dl>
       <Cluster gap="sm">
         {project.links.map((link) => (
           <ProjectAction key={`${project.id}-${link.kind}-${link.labelKey}`} link={link} />
@@ -277,37 +271,10 @@ function ProjectCopy({ index, project }: { index: number; project: Project }) {
   );
 }
 
-/** Small capture of the next project, at the foot of the copy column: it is the "next" control. */
-function NextProject({ onSelect, project }: { onSelect: () => void; project: Project }) {
-  const { dictionary } = useLanguage();
-  // A still stands in for projects whose first media is a video.
-  const preview = project.media.find((media) => media.type === "image");
-
-  return (
-    <button
-      aria-label={`${dictionary.projects.nextProjectLabel}: ${project.name}`}
-      className="project-next mt-auto self-end"
-      type="button"
-      onClick={onSelect}
-    >
-      <span className="grid gap-1 pb-1">
-        <span className="mono text-[11px] font-medium tracking-[0.14em] uppercase">{dictionary.projects.nextProject}</span>
-        <span className="text-base font-semibold tracking-[-0.01em] text-foreground">{project.name}</span>
-      </span>
-      <span className="project-next-thumb">
-        {preview ? (
-          <Image alt="" className="object-cover object-top" fill sizes="104px" src={preview.src} />
-        ) : null}
-      </span>
-    </button>
-  );
-}
-
 export function ProjectsSection() {
   const { dictionary } = useLanguage();
   const [index, setIndex] = useState(0);
   const project = projects[index];
-  const nextIndex = (index + 1) % projects.length;
 
   function goTo(next: number) {
     setIndex((next + projects.length) % projects.length);
@@ -315,7 +282,8 @@ export function ProjectsSection() {
 
   return (
     <Section className="portfolio-contrast portfolio-projects scroll-mt-[var(--scroll-header-offset)]" id="projects" spacing="none">
-      <Container>
+      {/* Wider than the page column, so the capture has room to be the main thing in the band. */}
+      <Container className="max-w-[90rem]!" size="wide">
         {/* Same header as the community section: title, a rule to the edge of the column, the description under them. */}
         <Reveal as="header" className="mb-12 lg:mb-16" effect="group">
           <SectionLabel>{dictionary.projects.label}</SectionLabel>
@@ -337,16 +305,13 @@ export function ProjectsSection() {
 
         <Reveal delay={200}>
           <div aria-label={dictionary.projects.showcaseLabel} aria-roledescription="carousel" role="group">
-            {/* Capture on the left; number, title, copy and stack on the right, with the next project at its foot. */}
-            <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+            {/* Capture on the left; number, title, copy and stack on the right. */}
+            <div className="project-layout">
               {/* Keyed by the project: its media starts over and the swap animation replays. */}
               <div className="project-swap min-w-0" key={project.id}>
                 <ProjectMediaCarousel active project={project} />
               </div>
-              <div className="flex min-w-0 flex-col gap-10">
-                <ProjectCopy index={index} key={project.id} project={project} />
-                <NextProject project={projects[nextIndex]} onSelect={() => goTo(nextIndex)} />
-              </div>
+              <ProjectCopy index={index} key={project.id} project={project} />
             </div>
 
             {/* One line per project, and the arrows that move between them. */}

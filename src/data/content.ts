@@ -5,6 +5,9 @@ export type AssetKind = "image" | "video" | "pdf" | "icon";
 export type ProjectMedia = {
   type: "video" | "image";
   src: string;
+  /** Intrinsic size in pixels: the capture frame takes this ratio, so the media fills it with no bands and no crop. */
+  width: number;
+  height: number;
   aspect: "mobile" | "desktop" | "desktop-wide";
   alt: LocalizedString;
 };
@@ -95,6 +98,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectEntrenAR/EntrenAR.webp",
+
+        width: 1406,
+
+        height: 836,
         aspect: "desktop",
         alt: {
           es: "Vista principal del proyecto EntrenAR",
@@ -117,6 +124,10 @@ export const projects: Project[] = [
       {
         type: "video",
         src: "/projectGymPoint/gympointApp.mp4",
+
+        width: 1920,
+
+        height: 1080,
         aspect: "desktop",
         alt: {
           es: "Video de Gympoint Fitness App",
@@ -126,6 +137,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/Inicio.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Pantalla de inicio de Gympoint Fitness App",
@@ -135,6 +150,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/Login.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Pantalla de inicio de sesión de Gympoint Fitness App",
@@ -144,6 +163,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/Registro.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Pantalla de registro de Gympoint Fitness App",
@@ -153,6 +176,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/Registro 2.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Segunda pantalla de registro de Gympoint Fitness App",
@@ -162,6 +189,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/Gym.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Pantalla de gimnasio de Gympoint Fitness App",
@@ -171,6 +202,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/Mapa.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Pantalla de mapa de Gympoint Fitness App",
@@ -180,6 +215,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/Ejercicio.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Pantalla de ejercicio de Gympoint Fitness App",
@@ -189,6 +228,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/Rutinas.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Pantalla de rutinas de Gympoint Fitness App",
@@ -198,6 +241,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/CrearRutinaDark.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Pantalla para crear rutina de Gympoint Fitness App",
@@ -207,6 +254,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/CrearRutina2Dark.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Segunda pantalla para crear rutina de Gympoint Fitness App",
@@ -216,6 +267,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/CrearRutina3Dark.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Tercera pantalla para crear rutina de Gympoint Fitness App",
@@ -225,6 +280,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/Progreso.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Pantalla de progreso de Gympoint Fitness App",
@@ -234,6 +293,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/ProgresoEjercicio.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Pantalla de progreso por ejercicio de Gympoint Fitness App",
@@ -243,6 +306,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/Perfil.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Pantalla de perfil de Gympoint Fitness App",
@@ -252,6 +319,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectGymPoint/Perfil2.avif",
+
+        width: 828,
+
+        height: 1792,
         aspect: "mobile",
         alt: {
           es: "Segunda pantalla de perfil de Gympoint Fitness App",
@@ -277,6 +348,10 @@ export const projects: Project[] = [
       {
         type: "video",
         src: "/projectLandingGym/gympointLanding.mp4",
+
+        width: 1440,
+
+        height: 900,
         aspect: "desktop-wide",
         alt: {
           es: "Video de Gympoint Landing Page",
@@ -286,6 +361,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectLandingGym/Home.avif",
+
+        width: 1918,
+
+        height: 951,
         aspect: "desktop-wide",
         alt: {
           es: "Hero de Gympoint Landing Page",
@@ -295,6 +374,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectLandingGym/FeaturesSection.avif",
+
+        width: 1917,
+
+        height: 947,
         aspect: "desktop-wide",
         alt: {
           es: "Sección de funcionalidades de Gympoint Landing Page",
@@ -304,6 +387,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectLandingGym/AboutSection.avif",
+
+        width: 1920,
+
+        height: 951,
         aspect: "desktop-wide",
         alt: {
           es: "Sección sobre la app de Gympoint Landing Page",
@@ -313,6 +400,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectLandingGym/GymRegisterSection.avif",
+
+        width: 1920,
+
+        height: 948,
         aspect: "desktop-wide",
         alt: {
           es: "Sección de registro de gimnasios de Gympoint Landing Page",
@@ -322,6 +413,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectLandingGym/SocialMediaSection.avif",
+
+        width: 1920,
+
+        height: 948,
         aspect: "desktop-wide",
         alt: {
           es: "Sección de redes sociales de Gympoint Landing Page",
@@ -331,6 +426,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectLandingGym/ReviewsSection.avif",
+
+        width: 1920,
+
+        height: 946,
         aspect: "desktop-wide",
         alt: {
           es: "Sección de reseñas de Gympoint Landing Page",
@@ -340,6 +439,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectLandingGym/FormStep1.avif",
+
+        width: 1920,
+
+        height: 950,
         aspect: "desktop-wide",
         alt: {
           es: "Primer paso del formulario de Gympoint Landing Page",
@@ -349,6 +452,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectLandingGym/FormStep2.avif",
+
+        width: 1920,
+
+        height: 951,
         aspect: "desktop-wide",
         alt: {
           es: "Segundo paso del formulario de Gympoint Landing Page",
@@ -358,6 +465,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectLandingGym/FormStep3.avif",
+
+        width: 1919,
+
+        height: 951,
         aspect: "desktop-wide",
         alt: {
           es: "Tercer paso del formulario de Gympoint Landing Page",
@@ -367,6 +478,10 @@ export const projects: Project[] = [
       {
         type: "image",
         src: "/projectLandingGym/FullContact.avif",
+
+        width: 1920,
+
+        height: 952,
         aspect: "desktop-wide",
         alt: {
           es: "Sección completa de contacto de Gympoint Landing Page",

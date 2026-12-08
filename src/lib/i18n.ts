@@ -78,7 +78,8 @@ export type Dictionary = {
     indexLabel: string;
     previousProjectLabel: string;
     nextProjectLabel: string;
-    nextProject: string;
+    stackLabel: string;
+    statusLabel: string;
   };
   community: {
     title: string;
@@ -368,7 +369,8 @@ export const dictionaries: Record<Language, Dictionary> = {
       indexLabel: "Elegir proyecto",
       previousProjectLabel: "Ver proyecto anterior",
       nextProjectLabel: "Ver proyecto siguiente",
-      nextProject: "Siguiente",
+      stackLabel: "Stack",
+      statusLabel: "Estado",
     },
     community: {
       title: "Ganador en dos Hackathons",
@@ -678,7 +680,8 @@ export const dictionaries: Record<Language, Dictionary> = {
       indexLabel: "Choose a project",
       previousProjectLabel: "View previous project",
       nextProjectLabel: "View next project",
-      nextProject: "Next",
+      stackLabel: "Stack",
+      statusLabel: "Status",
     },
     community: {
       title: "Winner of two hackathons",

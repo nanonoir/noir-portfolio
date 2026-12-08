@@ -79,11 +79,15 @@ export type Dictionary = {
     title: string;
     /** Secondary line under the title. */
     description: string;
-    photos: {
-      speaking: string;
-      presentation: string;
-      trophy: string;
-    };
+    carouselLabel: string;
+    previousLabel: string;
+    nextLabel: string;
+    /** `{current}` and `{total}` are replaced with the photo's position. */
+    goToLabel: string;
+    slides: Record<
+      "devlightsPresentation" | "devlightsPrizes" | "devlightsJury" | "neatechStage" | "neatechTeam" | "neatechTrophy",
+      { alt: string; caption: string }
+    >;
   };
   stack: {
     label: string;
@@ -359,10 +363,35 @@ export const dictionaries: Record<Language, Dictionary> = {
     community: {
       title: "Ganador en dos Hackathons",
       description: "Miembro activo de la comunidad tecnológica",
-      photos: {
-        speaking: "Exponiendo con micrófono en un evento tecnológico",
-        presentation: "Presentación ante el público en un hackathon",
-        trophy: "Trofeo de un hackathon",
+      carouselLabel: "Fotos de los hackathons",
+      previousLabel: "Ver foto anterior",
+      nextLabel: "Ver foto siguiente",
+      goToLabel: "Ver foto {current} de {total}",
+      slides: {
+        devlightsPresentation: {
+          alt: "Nahuel presenta el proyecto de su equipo ante el público, con micrófono, junto a sus cuatro compañeros",
+          caption: "hackIAthon de Devlights — Presentación del proyecto",
+        },
+        devlightsPrizes: {
+          alt: "Los cinco integrantes del equipo sonríen con sus premios y el cartel de reconocimiento",
+          caption: "hackIAthon de Devlights — El equipo con sus premios",
+        },
+        devlightsJury: {
+          alt: "El equipo posa junto a un miembro del jurado frente al escenario",
+          caption: "hackIAthon de Devlights — Con el jurado",
+        },
+        neatechStage: {
+          alt: "El equipo sobre el escenario de NEA Tech con el trofeo y el cheque del premio",
+          caption: "NEA Tech 2026 — Premiación en el escenario",
+        },
+        neatechTeam: {
+          alt: "El equipo premiado posa en el escenario de NEA Tech frente a la pantalla del evento",
+          caption: "NEA Tech 2026 — El equipo premiado",
+        },
+        neatechTrophy: {
+          alt: "Trofeo de NEA Tech 2026 sostenido en una mano",
+          caption: "NEA Tech 2026 — El trofeo",
+        },
       },
     },
     stack: {
@@ -639,10 +668,35 @@ export const dictionaries: Record<Language, Dictionary> = {
     community: {
       title: "Winner of two hackathons",
       description: "Active member of the tech community",
-      photos: {
-        speaking: "Speaking with a microphone at a tech event",
-        presentation: "Presentation to an audience at a hackathon",
-        trophy: "A hackathon trophy",
+      carouselLabel: "Hackathon photos",
+      previousLabel: "View previous photo",
+      nextLabel: "View next photo",
+      goToLabel: "View photo {current} of {total}",
+      slides: {
+        devlightsPresentation: {
+          alt: "Nahuel presents his team's project to the audience, holding a microphone, next to his four teammates",
+          caption: "Devlights hackIAthon — Presenting the project",
+        },
+        devlightsPrizes: {
+          alt: "The five team members smile with their prizes and the award sign",
+          caption: "Devlights hackIAthon — The team with their prizes",
+        },
+        devlightsJury: {
+          alt: "The team poses with a member of the jury in front of the stage",
+          caption: "Devlights hackIAthon — With the jury",
+        },
+        neatechStage: {
+          alt: "The team on the NEA Tech stage with the trophy and the prize cheque",
+          caption: "NEA Tech 2026 — Award ceremony on stage",
+        },
+        neatechTeam: {
+          alt: "The awarded team poses on the NEA Tech stage in front of the event screen",
+          caption: "NEA Tech 2026 — The awarded team",
+        },
+        neatechTrophy: {
+          alt: "NEA Tech 2026 trophy held in one hand",
+          caption: "NEA Tech 2026 — The trophy",
+        },
       },
     },
     stack: {

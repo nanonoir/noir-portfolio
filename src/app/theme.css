@@ -541,6 +541,40 @@ html {
   }
 }
 
+/*
+ * Project captures. From lg up, with a pointer that can hover, the capture
+ * rests slightly turned in perspective on a hard RAW shadow, and comes flat
+ * when it is pointed at or holds focus, so its controls are used on a flat
+ * surface. Touch layouts and narrow screens keep it flat: there the capture
+ * is the full width of the column and a turn would only crop it.
+ * The shadow is hard and offset like RAW's, in the band's divider colour: the
+ * contrast foreground would be a white slab on the dark band.
+ */
+:root [data-style="raw"] .project-capture {
+  box-shadow: 4px 5px 0 var(--border);
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  :root [data-style="raw"] .project-capture-stage {
+    perspective: 1600px;
+  }
+
+  :root [data-style="raw"] .project-capture {
+    transform: rotateY(-7deg) rotateX(2deg);
+    transform-origin: 70% 50%;
+    box-shadow: 14px 16px 0 var(--border);
+    transition:
+      transform var(--motion-slow) var(--motion-ease-out),
+      box-shadow var(--motion-slow) var(--motion-ease-out);
+  }
+
+  :root [data-style="raw"] .project-capture:hover,
+  :root [data-style="raw"] .project-capture:focus-within {
+    transform: none;
+    box-shadow: 4px 5px 0 var(--border);
+  }
+}
+
 /* Link rows: the anchor fills the card so the whole shape is the control. */
 :root [data-style="raw"] .portfolio-link-card > .mui-raw-card-body {
   padding: 0;

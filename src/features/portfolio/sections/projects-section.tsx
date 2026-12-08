@@ -188,9 +188,9 @@ function ProjectMediaCarousel({ active, project }: { active: boolean; project: P
   const containerClass = mediaContainerClass(mediaFailed ? undefined : currentMedia);
 
   return (
-    <div className="space-y-4">
+    <div className="project-capture-stage space-y-4">
       <div
-        className={`relative mx-auto flex w-full items-center justify-center overflow-hidden rounded-[20px] border border-border bg-surface ${containerClass}`}
+        className={`project-capture relative mx-auto flex w-full items-center justify-center overflow-hidden rounded-[20px] border border-border bg-surface ${containerClass}`}
         onPointerCancel={handlePointerCancel}
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}

@@ -975,20 +975,27 @@ html {
  * Toolbox: four paper scraps laid on a work table.
  * - Table: the hero's 56px grid, drawn still.
  * - Paper: each scrap's silhouette is its own `clip-path` (torn edges are in
- *   px, so a taller scrap keeps the same tear); grain is static SVG noise.
+ *   px, so a taller scrap keeps the same tear). Two static SVG noise layers
+ *   give it its material: fine grain and coarse fibre stretched sideways.
  * - Shadow: a hard `drop-shadow` on the paper's wrapper, so it follows the
  *   torn silhouette and never touches the text. A second, 1px one draws the
  *   paper's lit edge, which white paper needs against the table.
- * - Tones: three scraps on the card surface and one on the inverse of the
- *   page, in both themes. Text inherits the scrap's colour.
+ * - Tones: three scraps on the main paper and one on its opposite. Light
+ *   paper is bone, not the white of the cards. Text inherits the scrap's colour.
  * One column, zigzag, up to 900px; from there two columns that overlap only
  * in each scrap's own margin.
  */
 :root [data-style="raw"] .toolbox {
-  --toolbox-grain-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07  0 0 0 0 0.07  0 0 0 0 0.07  0 0 0 0.22 -0.07'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+  --toolbox-grain-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07  0 0 0 0 0.07  0 0 0 0 0.07  0 0 0 0.36 -0.12'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
   --toolbox-grain-chalk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.22 -0.07'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
-  --toolbox-grain: var(--toolbox-grain-ink);
-  --toolbox-grain-contrast: var(--toolbox-grain-chalk);
+  --toolbox-fibre-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04 0.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07  0 0 0 0 0.07  0 0 0 0 0.07  0 0 0 0.2 -0.07'/%3E%3C/filter%3E%3Crect width='500' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
+  --toolbox-fibre-chalk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04 0.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.11 -0.04'/%3E%3C/filter%3E%3Crect width='500' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
+  /* Bone paper: the one tone this section adds, warmer and a step darker than the table. */
+  --toolbox-bone: #ece6d6;
+  --scrap-paper: var(--toolbox-bone);
+  --scrap-paper-contrast: var(--foreground);
+  --toolbox-grain: var(--toolbox-grain-ink), var(--toolbox-fibre-ink);
+  --toolbox-grain-contrast: var(--toolbox-grain-chalk), var(--toolbox-fibre-chalk);
   --toolbox-rule: color-mix(in srgb, var(--foreground) 9%, transparent);
   --toolbox-edge: color-mix(in srgb, var(--foreground) 30%, var(--background));
   --scrap-shadow: 4px;
@@ -1001,8 +1008,10 @@ html {
 }
 
 :root.dark [data-style="raw"] .toolbox {
-  --toolbox-grain: var(--toolbox-grain-chalk);
-  --toolbox-grain-contrast: var(--toolbox-grain-ink);
+  --scrap-paper: var(--card);
+  --scrap-paper-contrast: var(--toolbox-bone);
+  --toolbox-grain: var(--toolbox-grain-chalk), var(--toolbox-fibre-chalk);
+  --toolbox-grain-contrast: var(--toolbox-grain-ink), var(--toolbox-fibre-ink);
 }
 
 :root [data-style="raw"] .toolbox-collage {
@@ -1044,13 +1053,13 @@ html {
 :root [data-style="raw"] .toolbox-scrap-paper {
   position: absolute;
   inset: 0;
-  background-color: var(--card);
+  background-color: var(--scrap-paper);
   background-image: var(--toolbox-grain);
   clip-path: var(--scrap-shape);
 }
 
 :root [data-style="raw"] .toolbox-scrap[data-tone="contrast"] .toolbox-scrap-paper {
-  background-color: var(--foreground);
+  background-color: var(--scrap-paper-contrast);
   background-image: var(--toolbox-grain-contrast);
 }
 

@@ -857,6 +857,25 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
     in increment 1.
   - Carried to increment 9 (resolved above): two `frontend-foundation` tests look for the old `button.button-feedback`, whose last
     mounted instances were the service buttons; they fail until the planned rewrite of the `.button-*` tests.
+- 2026-12-07 — **Checkpoint 3 corrections (owner review). Phase 1 closed by the owner; Phase 2 opened.**
+  - `0f92ea6` Hero grid runs under the header: the top header lies over the hero (absolute from `lg`, fixed below).
+    Below `lg` it is bare over the hero and becomes an outlined capsule once the page scrolls (`data-scrolled`).
+  - `5c96df2` Header refinement: brand / centred section links / actions on a three-column grid, 2.5rem from the
+    top; section links in IBM Plex Mono uppercase; floating bar 1.5rem from the top; below `lg` the bar is brand and
+    menu only (theme, language and résumé live in the menu). Bar shadows carry a paper-coloured edge so they read
+    over the projects band — closes the open point about the floating-bar shadow.
+  - `7e4324b` Header motion: eased entrance/exit for the floating bar and the mobile capsule instead of RAW's
+    stepped 160ms. **Deviation from A11** (no custom motion in Phase 1), requested by the owner. Reduced motion
+    keeps a plain fade.
+  - `ac484ce` Hero portrait: `raw-silhouette#v0.1.0` installed (**deviation from 5.2**, which left Silhouette out
+    of Phase 1; owner's request). The speaking portrait is masked to RAW's portrait shape over its hard ink shadow.
+    The illustration (`animationHero.avif`), its masks and its theme tokens are removed — closes the open point
+    about the pale fringe in the dark theme. Headline tracking −0.04em; the mono metric uses weight 500.
+  - Open points not addressed, carried to Phase 2: hard inner shadow on the booking result card in dark; empty
+    space under the landscape community photo; the portrait's alt text in the community section (event type not
+    confirmed by the owner).
+  - Phase 2 work starts on branch `feat/art-direction-phase-2`, chained on this one (first commit: cursor ink
+    trail). New debt recorded in `tech-debt-tracker.md`.
 
 ## Validation
 
@@ -934,6 +953,11 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   menu with Escape, no console errors, no overflow. Reviewer's manual overlay pass (nested dialogs, Escape order,
   focus return, mobile scroll lock, mobile menu) in both themes: pass.
   Vercel Preview for commit `f6a336d` is Ready (`nahuelnoir-eptfehl71-nanonoir.vercel.app`, build 35s).
+- Checkpoint 3 corrections (2026-12-07), at `ac484ce`: `typecheck`, `lint`, `build` pass; production-build e2e on
+  the seven specs 49/49, no test changed. `0f92ea6` was also run on its own (49/49) with screenshots in both themes
+  at 1440×900 and 390×844. The header refinement, header motion and hero portrait were reviewed visually by the
+  owner on the Vercel preview, not by the implementer. Not run: vitest suites (no logic touched),
+  `test:integration` (Firestore emulator needs Java), Firefox/WebKit.
 
 ## Final Outcome
 

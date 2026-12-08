@@ -961,4 +961,17 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
 
 ## Final Outcome
 
-Pending.
+Phase 1 delivered. PR #33 (`feat/raw-visual-migration` → `main`) merged on 2026-12-08 as `10461fd`, 22 commits,
+with the owner's explicit approval.
+
+- The portfolio runs on MiscellaneousUI RAW `v0.1.0` with the approved tokens, typefaces and global light/dark
+  theme. Registry-managed files are unedited.
+- Deviations from the plan, both requested by the owner at Checkpoint 3: custom header motion (A11) and
+  `raw-silhouette` installed in Phase 1 (5.2).
+- Never validated for this migration: `pnpm test:integration` (Firestore emulator needs Java) and
+  `meeting-backend-real.spec.ts` (needs the real backend). The last three Checkpoint 3 corrections were accepted on
+  the owner's visual review, not rendered by the implementer.
+- Open debt: `docs/exec-plans/tech-debt-tracker.md`.
+- Phase 2 (art direction and motion) continues on local branches, starting with `feat/art-direction-phase-2`. It
+  inherits three visual points: the hard inner shadow on the booking result card in dark, the empty space under
+  the landscape community photo, and the community portrait's alt text.

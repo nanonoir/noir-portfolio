@@ -271,7 +271,7 @@ export function PortfolioNavigation() {
         position="sticky"
       >
         <NavbarBrand
-          className="max-lg:min-w-0 max-lg:flex-1 max-lg:truncate text-lg font-semibold tracking-tight lg:text-2xl"
+          className="max-lg:min-w-0 max-lg:flex-1 max-lg:truncate text-lg font-semibold tracking-[-0.03em] lg:text-xl"
           render={<a href="#top" onClick={(event) => onNavigate(event, "#top")} />}
         >
           {dictionary.meta.siteName}
@@ -281,13 +281,11 @@ export function PortfolioNavigation() {
           <SectionLinks activeSection={activeSection} onNavigate={onNavigate} showAllIcons={false} />
         </NavbarContent>
 
-        <NavbarActions className="max-lg:shrink-0">
+        {/* Below lg the bar is brand and menu only: theme, language and résumé live in the mobile menu. */}
+        <NavbarActions className="max-lg:hidden">
           <ThemeToggle />
           <LanguageToggle />
-          {/* Below lg the résumé lives in the mobile menu, so the brand keeps its room. */}
-          <span className="hidden lg:contents">
-            <ResumeButton onOpen={() => openResume(false)} />
-          </span>
+          <ResumeButton onOpen={() => openResume(false)} />
         </NavbarActions>
 
         <NavbarMobileTrigger aria-label={dictionary.navigation.menuLabel}>

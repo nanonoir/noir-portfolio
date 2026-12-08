@@ -29,9 +29,6 @@
   --nn-overlay-scrim: rgb(17 17 17 / 45%);
   --nn-surface-contrast: #111111;
   --nn-surface-contrast-foreground: #f5f4ef;
-  --nn-hero-glow-opacity: 0.45;
-  --nn-hero-photo-opacity: 1;
-  --nn-hero-photo-filter: none;
 
   --success: oklch(0.36 0.1 150);
   --success-surface: oklch(0.94 0.04 150);
@@ -58,9 +55,6 @@
   --nn-destructive-foreground: #111111;
   --nn-overlay-scrim: rgb(0 0 0 / 60%);
   --nn-surface-contrast: #141414;
-  --nn-hero-glow-opacity: 0;
-  --nn-hero-photo-opacity: 0.92;
-  --nn-hero-photo-filter: brightness(0.85) contrast(1.08);
 
   --success: oklch(0.82 0.1 150);
   --success-surface: oklch(0.27 0.04 150);
@@ -404,31 +398,6 @@ html {
   :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link::after {
     transition: none;
   }
-}
-
-/*
- * Hero photograph. The blurred copy behind the portrait is a light halo on
- * dark paper, so its opacity is a token (0 in the dark theme). The dark mask
- * uses a tighter blur than the light one: the shared soft mask leaves a pale
- * fringe where the portrait fades into #202020.
- */
-:root [data-style="raw"] .hero-photo {
-  opacity: var(--nn-hero-photo-opacity);
-  filter: var(--nn-hero-photo-filter);
-}
-
-:root [data-style="raw"] .hero-photo-glow {
-  opacity: var(--nn-hero-glow-opacity);
-  filter: var(--nn-hero-photo-filter);
-}
-
-:root.dark [data-style="raw"] .hero-organic-mask {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='soft'%3E%3CfeGaussianBlur stdDeviation='8'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23soft)' fill='black' d='M78 82 C124 34 195 48 260 42 C350 35 430 70 452 142 C475 218 438 270 456 348 C476 432 388 468 306 454 C238 443 178 478 116 430 C58 386 80 314 62 244 C44 172 38 118 78 82 Z'/%3E%3C/svg%3E");
-  mask-repeat: no-repeat;
-  mask-size: 100% 100%;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='soft'%3E%3CfeGaussianBlur stdDeviation='8'/%3E%3C/filter%3E%3C/defs%3E%3Cpath filter='url(%23soft)' fill='black' d='M78 82 C124 34 195 48 260 42 C350 35 430 70 452 142 C475 218 438 270 456 348 C476 432 388 468 306 454 C238 443 178 478 116 430 C58 386 80 314 62 244 C44 172 38 118 78 82 Z'/%3E%3C/svg%3E");
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-size: 100% 100%;
 }
 
 /*

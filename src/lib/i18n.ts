@@ -41,6 +41,7 @@ export type Dictionary = {
     metric: string;
     metricPrefix: string;
     illustrationPhrase: string;
+    portraitAlt: string;
   };
   about: {
     label: string;
@@ -301,6 +302,7 @@ export const dictionaries: Record<Language, Dictionary> = {
       metric: "+3 años desarrollando software",
       metricPrefix: "+3",
       illustrationPhrase: "Creando soluciones digitales...",
+      portraitAlt: "Nahuel Noir exponiendo con un micrófono frente a su notebook",
     },
     about: {
       label: "— PERFIL",
@@ -579,6 +581,7 @@ export const dictionaries: Record<Language, Dictionary> = {
       metric: "+3 years building software",
       metricPrefix: "+3",
       illustrationPhrase: "Crafting digital solutions...",
+      portraitAlt: "Nahuel Noir speaking into a microphone in front of his laptop",
     },
     about: {
       label: "— PROFILE",

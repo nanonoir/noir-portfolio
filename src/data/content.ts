@@ -43,7 +43,8 @@ export const contactLinks = {
 } as const;
 
 export const assets = {
-  hero: "/animationHero.avif",
+  /** Hero portrait. Same file as the community section's speaking photo. */
+  heroPortrait: { src: "/community/speaking-at-tech-event.png", width: 1122, height: 1402 },
   profile: "/profile.jpg",
   diploma: "/TituloNoirNahuel.pdf",
   resume: {

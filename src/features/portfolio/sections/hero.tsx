@@ -6,6 +6,7 @@ import { useLanguage } from "@/components/providers/language-provider";
 import { Container } from "@/components/layout/container";
 import { HandwrittenIcon } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
+import { Silhouette } from "@/components/ui/raw/silhouette";
 import { InteractiveWarpGrid } from "@/components/ui/interactive-warp-grid/interactive-warp-grid";
 import { scrollToHash } from "@/features/portfolio/navigation/portfolio-navigation";
 
@@ -113,7 +114,7 @@ function HeadlineTypewriter({
   return (
     <h1
       aria-label={headline}
-      className="mui-raw-heading relative mt-7 max-w-4xl text-[36px] leading-[1.05] font-semibold tracking-[-0.06em] text-balance sm:text-5xl lg:text-[68px]"
+      className="mui-raw-heading relative mt-7 max-w-4xl text-[36px] leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-5xl lg:text-[68px]"
     >
       <span aria-hidden="true" className="invisible block select-none">
         {renderTypedHeadline(headline, italicFragment, headline.length)}
@@ -282,7 +283,7 @@ export function Hero() {
                 metricVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
               }`}
             >
-              <span className="text-lg font-semibold text-foreground underline decoration-foreground underline-offset-4">
+              <span className="text-lg font-medium text-foreground underline decoration-foreground underline-offset-4">
                 +{metricCount}
               </span>
               <span>
@@ -296,28 +297,17 @@ export function Hero() {
             className={`hidden transition duration-700 ease-out motion-reduce:transition-none lg:block ${
               illustrationVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
             }`}
-            aria-label={hero.illustrationPhrase}
           >
-            <div className="relative ml-auto w-full max-w-[430px]">
-              {/* eslint-disable-next-line @next/next/no-img-element -- Native AVIF rendering avoids optimization issues. */}
-              <img
-                alt=""
-                aria-hidden="true"
-                className="hero-organic-mask hero-photo-glow pointer-events-none absolute inset-0 h-auto w-full scale-[1.035] object-contain blur-md"
-                decoding="async"
-                loading="lazy"
-                src={assets.hero}
+            <div className="relative ml-auto w-full max-w-[380px]">
+              {/* RAW Silhouette: the portrait clipped to the irregular portrait shape, over its hard ink shadow. */}
+              <Silhouette
+                media={{ ...assets.heroPortrait, alt: hero.portraitAlt, objectPosition: "50% 20%" }}
+                mode="mask"
+                offsetX={10}
+                offsetY={12}
+                shape="portrait"
               />
-              {/* eslint-disable-next-line @next/next/no-img-element -- Native AVIF rendering avoids optimization issues. */}
-              <img
-                alt=""
-                aria-hidden="true"
-                className="hero-organic-mask hero-photo relative h-auto w-full object-contain"
-                decoding="async"
-                loading="lazy"
-                src={assets.hero}
-              />
-              <p className="mt-3 text-right text-sm font-normal italic leading-[1.1] text-muted-foreground">
+              <p className="mt-6 text-right text-sm font-normal italic leading-[1.1] text-muted-foreground">
                 {hero.illustrationPhrase}
               </p>
             </div>

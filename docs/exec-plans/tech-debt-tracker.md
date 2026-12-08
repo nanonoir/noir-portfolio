@@ -43,6 +43,6 @@ Kept in place. Meeting is the remaining consumer. No file was moved.
 | Item | Path | Note |
 | --- | --- | --- |
 | Hero portrait is a 1.9 MB PNG (1122×1402) | public/community/speaking-at-tech-event.png, src/data/content.ts | Shared with the community section. Needs a resized WebP/AVIF; sharp is not installed. |
-| Hero portrait only renders from lg up | src/features/portfolio/sections/hero.tsx | Inherited from the illustration it replaced. Mobile placement is a Phase 2 composition decision. |
+| Hero portrait source is oversized for mobile | src/features/portfolio/sections/hero.tsx | Since Phase 2 the portrait also renders below lg. `next/image` serves it resized, but the 1.9 MB source above is still what gets optimised. |
 | Duplicated @property --mui-interaction-* rules | src/app/globals.css (end of the registry block) | Appended by shadcn add raw-silhouette#v0.1.0. Harmless; registry-managed, so not edited. Report upstream. |
 | pnpm test:integration never run for this migration | — | The Firestore emulator needs Java on the validating machine. |

@@ -46,10 +46,38 @@ still change.
 
 - 2026-12-08 — Increment 0: `src/components/ui/ink-trail/ink-trail.tsx`, original canvas implementation
   (commit `ae73322`). Not visually validated by the implementer.
+- 2026-12-08 — Increments 1–3 on `feat/p2-hero-editorial`: `86e3ed7` (type scale, hero composition, two-tone
+  headlines, `Emphasis`), `ccc626d` (motion tokens), `6461b10` (staggered hero entrance, CSS only).
+- 2026-12-08 — Increment 4 on `feat/p2-sections-rhythm`: `b117c0e`. The scroll-triggered contact illustration
+  reveal and the scroll-triggered opening of the first project were removed (D4); the first project is open
+  from the start.
+- 2026-12-08 — Increments 5–6 on `feat/p2-projects-lenis`: `387400c` (capture perspective), `a53d5e3` (Lenis).
+  The stock `lenis.css` is not imported: its `iframe { pointer-events: none }` rule would break the PDF preview.
+- 2026-12-08 — Increment 7 found one defect, fixed in `72d14fc`: anchors landed 288px below the top instead of
+  96px, because Lenis already subtracts the target's `scroll-margin-top` and the page `scroll-padding-top` and
+  the header offset was passed a third time.
 
 ## Validation
 
-Pending (increment 7).
+Increment 7, on the production build (`playwright.verify.config.ts`, `.next-verify`), 2026-12-08:
+
+- `typecheck`, `lint`: pass.
+- E2E (accessibility, frontend-foundation, meeting-actions, meeting-request, public-leads, seo-foundation,
+  theme): 49 passed, after the anchor fix. No spec was changed.
+- Vitest unit, service and API: pass (122 tests). The 16 Firestore integration tests fail without the emulator;
+  `test:integration` was not run and the backend is untouched.
+- Anchors at 1440×900: every section lands 96px below the top and the hash updates; same result under
+  `prefers-reduced-motion`, where Lenis is not created and the hero animations resolve to `none`.
+- Keyboard: PageDown, End and Home scroll natively and reach the page ends.
+- Scroll lock: with the resume dialog open the page does not move on wheel; scrolling resumes after closing.
+  The PDF iframe keeps `pointer-events: auto`.
+- Layout: no horizontal overflow at 1440×900 or 390×844. Hero, projects and community checked by screenshot in
+  light and dark.
+- Performance (local, desktop, not throttled): LCP element is the hero `h1`, CLS 0. The portrait is served
+  resized through `next/image` (`w=640`).
+
+Not checked: mobile anchor navigation through the menu sheet beyond the existing E2E coverage, real touch
+devices, throttled or field performance, and the ink trail under real pointer movement.
 
 ## Final Outcome
 

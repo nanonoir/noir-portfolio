@@ -54,14 +54,14 @@ function metricText(metric: string, metricPrefix: string) {
  * Headline whose letters rise in one after another. The accessible name is the
  * plain sentence; the split letters are presentation only.
  */
-function StaggeredHeadline({ headline, italicFragment }: { headline: string; italicFragment: string }) {
+function StaggeredHeadline({ headline, highlightFragment }: { headline: string; highlightFragment: string }) {
   return (
     <h1
       aria-label={headline}
       className="mui-raw-heading mt-6 text-[clamp(2.75rem,5.8vw,5.5rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-balance"
       style={delay(SEQUENCE.headline)}
     >
-      <StaggeredText italic={italicFragment} text={headline} />
+      <StaggeredText highlight={highlightFragment} text={headline} />
     </h1>
   );
 }
@@ -96,7 +96,7 @@ export function Hero() {
           </p>
 
           {/* Keyed by the sentence so a language change replays the letters. */}
-          <StaggeredHeadline headline={hero.headline} italicFragment={hero.italicFragment} key={hero.headline} />
+          <StaggeredHeadline headline={hero.headline} highlightFragment={hero.highlightFragment} key={hero.headline} />
 
           <p
             className="enter mt-8 max-w-xl text-lg leading-8 text-muted-foreground sm:text-xl sm:leading-9"
@@ -146,7 +146,7 @@ export function Hero() {
               offsetY={12}
               shape="portrait"
             />
-            <p className="mt-6 text-right text-sm font-normal italic leading-[1.1] text-muted-foreground">
+            <p className="mt-6 text-right text-sm font-normal leading-[1.1] text-muted-foreground">
               {hero.illustrationPhrase}
             </p>
           </div>

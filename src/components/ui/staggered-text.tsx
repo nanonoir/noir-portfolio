@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Highlight } from "@/components/ui/raw/highlight";
 
 type Token = { kind: "space"; text: string } | { kind: "word"; letters: string[]; start: number };
 
@@ -40,24 +41,25 @@ function Tokens({ tokens }: { tokens: Token[] }) {
 
 /**
  * Text whose letters rise in one after another (`.enter-word`, `.enter-char`
- * in theme.css), with an optional fragment in italic and in the second tone.
+ * in theme.css). An optional fragment sits under RAW's Highlight, which sweeps
+ * in once that fragment's last letter has landed (`--highlight-letters`).
  * The split letters are presentation only: the element that holds this must
  * carry the plain sentence as its `aria-label`.
  */
-export function StaggeredText({ italic, text }: { italic?: string; text: string }) {
-  const italicStart = italic ? text.indexOf(italic) : -1;
-  const found = italic !== undefined && italicStart !== -1;
-  const prefix = tokenize(found ? text.slice(0, italicStart) : text, 0);
-  const middle = tokenize(found ? italic : "", prefix.next);
-  const suffix = tokenize(found ? text.slice(italicStart + italic.length) : "", middle.next);
+export function StaggeredText({ highlight, text }: { highlight?: string; text: string }) {
+  const highlightStart = highlight ? text.indexOf(highlight) : -1;
+  const found = highlight !== undefined && highlightStart !== -1;
+  const prefix = tokenize(found ? text.slice(0, highlightStart) : text, 0);
+  const middle = tokenize(found ? highlight : "", prefix.next);
+  const suffix = tokenize(found ? text.slice(highlightStart + highlight.length) : "", middle.next);
 
   return (
     <span aria-hidden="true">
       <Tokens tokens={prefix.tokens} />
       {middle.tokens.length > 0 ? (
-        <em className="font-normal italic text-muted-foreground">
+        <Highlight as="span" className="highlight-after-letters" style={{ "--highlight-letters": middle.next } as CSSProperties}>
           <Tokens tokens={middle.tokens} />
-        </em>
+        </Highlight>
       ) : null}
       <Tokens tokens={suffix.tokens} />
     </span>

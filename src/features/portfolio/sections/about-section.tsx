@@ -134,7 +134,7 @@ export function AboutSection() {
           <div>
             <Reveal effect="group">
               <SectionLabel>{about.label}</SectionLabel>
-              <SectionTitle title={about.title} titleItalic={about.titleItalic} />
+              <SectionTitle title={about.title} />
             </Reveal>
             <Reveal delay={320}>
             {/* Lead sentence at reading-display size, then the body in a narrower measure. */}

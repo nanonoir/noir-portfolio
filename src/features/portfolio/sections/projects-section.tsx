@@ -361,7 +361,7 @@ export function ProjectsSection() {
   return (
     <Section className="portfolio-contrast portfolio-projects scroll-mt-[var(--scroll-header-offset)] py-28 lg:py-40" id="projects" ref={sectionRef} spacing="none">
       <Container>
-        <SectionHeading description={dictionary.projects.description} label={dictionary.projects.label} title={dictionary.projects.title} titleItalic={dictionary.projects.titleItalic} />
+        <SectionHeading description={dictionary.projects.description} label={dictionary.projects.label} title={dictionary.projects.title} />
         <Reveal delay={420}>
         <Accordion keepMounted value={openedProject ? [openedProject] : []} onValueChange={handleOpenChange}>
           {projects.map((project, index) => {

@@ -257,6 +257,12 @@ html {
   :root [data-style="raw"] .portfolio-header-top > .mui-raw-navbar-actions {
     justify-self: end;
   }
+
+  /* In the page flow it is already off screen whenever RAW hides it, so it never animates out. */
+  :root [data-style="raw"] .portfolio-header-top[data-visible="false"] {
+    opacity: 1;
+    translate: none;
+  }
 }
 
 /*
@@ -286,15 +292,32 @@ html {
     scale var(--motion-slow) var(--motion-ease-out);
 }
 
-/* Exit: shorter than the entrance, and a short lift instead of leaving through the top edge. */
-:root [data-style="raw"] .portfolio-header-floating[data-visible="false"] {
+/*
+ * Exit: shorter than the entrance, and a short lift instead of leaving through the top edge.
+ * `data-at-top` is the consumer's own rule: near the start of the page the top
+ * header is on screen, so the floating bar is out whatever RAW resolved (it
+ * shows a `scroll-direction` bar there, and keeps one that holds focus).
+ */
+:root [data-style="raw"] .portfolio-header-floating[data-visible="false"],
+:root [data-style="raw"] .portfolio-header-floating[data-at-top="true"] {
   opacity: 0;
   translate: 0 -0.875rem;
   scale: 0.985;
+  pointer-events: none;
   transition:
     opacity var(--motion-fast) var(--motion-ease-in),
     translate var(--motion-fast) var(--motion-ease-in),
     scale var(--motion-fast) var(--motion-ease-in);
+}
+
+/* Out of the tab order too, once it has faded. */
+:root [data-style="raw"] .portfolio-header-floating[data-at-top="true"] {
+  visibility: hidden;
+  transition:
+    opacity var(--motion-fast) var(--motion-ease-in),
+    translate var(--motion-fast) var(--motion-ease-in),
+    scale var(--motion-fast) var(--motion-ease-in),
+    visibility 0s linear var(--motion-fast);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -367,6 +390,8 @@ html {
       0 0 0 transparent,
       0 0 0 0 transparent;
     transition:
+      opacity var(--motion-slow) var(--motion-ease-out),
+      translate var(--motion-slow) var(--motion-ease-out),
       background-color var(--motion-fast) var(--motion-ease-in),
       border-color var(--motion-fast) var(--motion-ease-in),
       box-shadow var(--motion-fast) var(--motion-ease-in);
@@ -377,9 +402,20 @@ html {
     background: var(--background);
     box-shadow: var(--portfolio-bar-shadow);
     transition:
+      opacity var(--motion-slow) var(--motion-ease-out),
+      translate var(--motion-slow) var(--motion-ease-out),
       background-color var(--motion-base) var(--motion-ease-out),
       border-color var(--motion-base) var(--motion-ease-out),
       box-shadow var(--motion-slow) var(--motion-ease-out);
+  }
+
+  /* Hidden while the page moves down: the same short lift as the floating bar, eased instead of RAW's steps. */
+  :root [data-style="raw"] .portfolio-header-top[data-visible="false"] {
+    opacity: 0;
+    translate: 0 -0.875rem;
+    transition:
+      opacity var(--motion-fast) var(--motion-ease-in),
+      translate var(--motion-fast) var(--motion-ease-in);
   }
 
   /* Brand and menu only; the trigger sits a little inside the capsule edge. */
@@ -614,6 +650,27 @@ html {
   }
 }
 
+/*
+ * Message fields. RAW's textarea keeps the browser's resize grip and default
+ * line box, which read as an unstyled control next to the inputs. It grows
+ * with its text instead (`field-sizing`, set by RAW) up to a limit, then
+ * scrolls on a thin ink scrollbar.
+ */
+:root [data-style="raw"] .mui-raw-textarea {
+  min-block-size: 9.5rem;
+  max-block-size: 20rem;
+  padding: 0.875rem 1rem;
+  line-height: 1.6;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+:root [data-style="raw"] .mui-raw-textarea::placeholder {
+  line-height: 1.6;
+}
+
 /* Link rows: the anchor fills the card so the whole shape is the control. */
 :root [data-style="raw"] .portfolio-link-card > .mui-raw-card-body {
   padding: 0;
@@ -666,4 +723,62 @@ html {
   box-decoration-break: clone;
   color: var(--nn-accent-foreground);
   -webkit-box-decoration-break: clone;
+}
+
+/*
+ * Highlighter over staggered letters (`StaggeredText`). RAW draws the sweep;
+ * here it only waits for its fragment's last letter to land, and the mark's
+ * solid background and ink colour above arrive with the sweep instead of
+ * before it, so the stroke is seen being drawn. The finished state is the
+ * same as any other Highlight.
+ */
+@media (scripting: enabled) {
+  :root [data-style="raw"] .highlight-after-letters {
+    --highlight-delay: calc(
+      var(--enter-delay, 0ms) + var(--highlight-letters, 0) * var(--motion-stagger) + var(--motion-enter) * 0.5
+    );
+    background-color: transparent;
+    color: inherit;
+    transition:
+      color var(--motion-base) linear calc(var(--highlight-delay) + var(--mui-highlight-time) * 0.3),
+      background-color 0s linear calc(var(--highlight-delay) + var(--mui-highlight-time));
+  }
+
+  :root [data-style="raw"] .highlight-after-letters[data-state="active"] {
+    background-color: var(--accent);
+    color: var(--nn-accent-foreground);
+  }
+
+  :root [data-style="raw"] .highlight-after-letters .mui-highlight-shape {
+    transition-delay: calc(var(--highlight-delay) + var(--mui-highlight-time) * var(--mui-highlight-line-start, 0));
+  }
+}
+
+/* Inside a block `Reveal` is holding back, the sweep waits with the letters. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root [data-style="raw"] [data-reveal="pending"] .highlight-after-letters[data-state] {
+    background-color: transparent;
+    color: inherit;
+    transition: none;
+  }
+
+  :root [data-style="raw"] [data-reveal="pending"] .highlight-after-letters .mui-highlight-shape {
+    visibility: hidden;
+    transition: none;
+  }
+
+  :root [data-style="raw"] [data-reveal="pending"] .highlight-after-letters .mui-highlight-shape[data-reveal="clip"] {
+    clip-path: var(--mui-highlight-clip-from, inset(-0.5em 100% -0.5em 0));
+  }
+
+  :root [data-style="raw"] [data-reveal="pending"] .highlight-after-letters .mui-highlight-shape[data-reveal="draw"] {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root [data-style="raw"] .highlight-after-letters,
+  :root [data-style="raw"] .highlight-after-letters .mui-highlight-shape {
+    transition: none;
+  }
 }

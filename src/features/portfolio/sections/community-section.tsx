@@ -7,7 +7,6 @@ import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/ui";
 import { Reveal } from "@/components/ui/reveal";
 import { Card } from "@/components/ui/raw/card";
-import { Highlight } from "@/components/ui/raw/highlight";
 
 const PHOTOS = [
   {
@@ -42,9 +41,9 @@ export function CommunitySection() {
     >
       <Container>
         <SectionHeading
-          description={<Highlight as="span">{community.recognition}</Highlight>}
+          description={community.description}
           title={community.title}
-          titleItalic={community.titleItalic}
+          titleHighlight={community.title}
         />
         {/*
           One row of equal height from sm up: the landscape photo takes the wide middle column, so no card is

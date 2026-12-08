@@ -29,7 +29,10 @@ const NAV_ITEMS = [
 ] as const;
 
 const HERO_THRESHOLD = 120;
-const FLOATING_THRESHOLD = 350;
+/** While the page is this close to its start the top header is on screen, so the floating bar stays out. */
+const TOP_ZONE = 140;
+/** Past this the bars hide while the page moves down and come back when it moves up. */
+const HIDE_THRESHOLD = 120;
 /** Past this the mobile bar stops being bare over the hero and takes its outline. */
 const SCROLLED_THRESHOLD = 8;
 
@@ -46,8 +49,8 @@ export function scrollToHash(hash: string, delay = 0) {
         return;
       }
 
+      // The address bar keeps the clean URL: section links move the page without adding their hash to it.
       scrollPageTo(target);
-      window.history.pushState(null, "", hash);
     },
     delay,
   );
@@ -141,6 +144,7 @@ export function PortfolioNavigation() {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const [resumeOpen, setResumeOpen] = useState(false);
   const pendingHashRef = useRef<string | null>(null);
   const resumeAfterMenuRef = useRef(false);
@@ -153,6 +157,7 @@ export function PortfolioNavigation() {
       animationFrame = null;
 
       setScrolled(window.scrollY > SCROLLED_THRESHOLD);
+      setAtTop(window.scrollY < TOP_ZONE);
 
       if (window.scrollY < HERO_THRESHOLD) {
         setActiveSection(null);
@@ -257,8 +262,9 @@ export function PortfolioNavigation() {
   return (
     <>
       {/*
-        Top header. Below lg it is the sticky bar that owns the mobile menu; from lg up it sits in the page flow
-        and the floating bar below takes over once the page scrolls.
+        Top header. Below lg it is the fixed bar that owns the mobile menu: it hides while the page moves down
+        and comes back when it moves up. From lg up it sits in the page flow and the floating bar below takes
+        over, with the same rule.
       */}
       <Navbar
         className="portfolio-header-top"
@@ -267,6 +273,7 @@ export function PortfolioNavigation() {
         onOpenChange={setMenuOpen}
         open={menuOpen}
         position="sticky"
+        visibility={{ mode: "scroll-direction", threshold: HIDE_THRESHOLD }}
       >
         <NavbarBrand
           className="max-lg:min-w-0 max-lg:flex-1 max-lg:truncate text-lg font-semibold tracking-[-0.03em] lg:text-xl"
@@ -311,11 +318,16 @@ export function PortfolioNavigation() {
         </NavbarMobileContent>
       </Navbar>
 
+      {/*
+        RAW shows a `scroll-direction` bar at the start of the page and keeps it while it holds focus; there the
+        top header is on screen, so `data-at-top` keeps this one out and the two never overlap.
+      */}
       <Navbar
         className="portfolio-header-floating"
+        data-at-top={atTop}
         layout="floating"
         position="fixed"
-        visibility={{ mode: "after-threshold", threshold: FLOATING_THRESHOLD }}
+        visibility={{ mode: "scroll-direction", threshold: 0 }}
       >
         <NavbarBrand
           aria-label={dictionary.navigation.homeLabel}

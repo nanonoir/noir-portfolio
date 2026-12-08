@@ -147,7 +147,8 @@ export function useMeetingModalLifecycle({
       name: "",
       email: "",
       phone: "",
-      reason: undefined,
+      // The form no longer asks for a reason; the API still requires one for a contact request.
+      reason: isContactOrigin ? "general" : undefined,
       message: "",
       date: "",
       time: "",

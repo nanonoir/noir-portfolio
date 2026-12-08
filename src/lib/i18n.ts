@@ -34,7 +34,8 @@ export type Dictionary = {
   hero: {
     label: string;
     headline: string;
-    italicFragment: string;
+    /** Fragment of `headline` under the animated highlighter. */
+    highlightFragment: string;
     description: string;
     /** Phrases of `description` set in full ink; the rest of the paragraph is muted. */
     descriptionEmphasis: string[];
@@ -48,8 +49,6 @@ export type Dictionary = {
   about: {
     label: string;
     title: string;
-    /** Fragment of the title set in italic and in the second tone. */
-    titleItalic?: string;
     introHeading: string;
     paragraphs: string[];
     educationHeading: string;
@@ -64,8 +63,6 @@ export type Dictionary = {
   projects: {
     label: string;
     title: string;
-    /** Fragment of the title set in italic and in the second tone. */
-    titleItalic?: string;
     description: string;
     caseStudy: string;
     github: string;
@@ -80,9 +77,8 @@ export type Dictionary = {
   };
   community: {
     title: string;
-    /** Fragment of the title set in italic and in the second tone. */
-    titleItalic?: string;
-    recognition: string;
+    /** Secondary line under the title. */
+    description: string;
     photos: {
       speaking: string;
       presentation: string;
@@ -92,15 +88,13 @@ export type Dictionary = {
   stack: {
     label: string;
     title: string;
-    /** Fragment of the title set in italic and in the second tone. */
-    titleItalic?: string;
     description: string;
   };
   contact: {
     label: string;
     title: string;
-    /** Fragment of the title set in italic and in the second tone. */
-    titleItalic?: string;
+    /** Fragment of the title under the animated highlighter. */
+    titleHighlight: string;
     description: string;
     emailLabel: string;
     emailPlaceholder: string;
@@ -306,7 +300,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     hero: {
       label: "FULL STACK DEVELOPER",
       headline: "Construyendo productos digitales desde la idea hasta producción.",
-      italicFragment: "desde la idea",
+      highlightFragment: "desde la idea",
       description:
         "Combino frontend, backend, diseño de producto y criterio técnico para transformar ideas, procesos y necesidades de negocio en software real: documentado, testeado y desplegado.",
       descriptionEmphasis: ["diseño de producto", "criterio técnico", "software real"],
@@ -320,7 +314,6 @@ export const dictionaries: Record<Language, Dictionary> = {
     about: {
       label: "— PERFIL",
       title: "Sobre mí",
-      titleItalic: "mí",
       introHeading:
         "Soy Nahuel Noir, Full-Stack Developer enfocado en construir productos digitales desde la idea hasta producción.",
       paragraphs: [
@@ -350,7 +343,6 @@ export const dictionaries: Record<Language, Dictionary> = {
     projects: {
       label: "— PROYECTOS",
       title: "Trabajos seleccionados",
-      titleItalic: "seleccionados",
       description:
         "Productos reales construidos con foco en experiencia, arquitectura y funcionalidad end-to-end.",
       caseStudy: "Ver caso",
@@ -365,9 +357,8 @@ export const dictionaries: Record<Language, Dictionary> = {
       mediaProgress: "Media {current} de {total}",
     },
     community: {
-      title: "Miembro activo de la comunidad tecnológica",
-      titleItalic: "comunidad tecnológica",
-      recognition: "Premiado en dos hackathons",
+      title: "Ganador en dos Hackathons",
+      description: "Miembro activo de la comunidad tecnológica",
       photos: {
         speaking: "Exponiendo con micrófono en un evento tecnológico",
         presentation: "Presentación ante el público en un hackathon",
@@ -382,7 +373,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     contact: {
       label: "— CONTACTO",
       title: "Construyamos algo útil.",
-      titleItalic: "útil.",
+      titleHighlight: "útil.",
       description: "",
       emailLabel: "Email",
       emailPlaceholder: "tu@email.com",
@@ -590,7 +581,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     hero: {
       label: "FULL STACK DEVELOPER",
       headline: "Building digital products from idea to production.",
-      italicFragment: "from idea",
+      highlightFragment: "from idea",
       description:
         "I combine frontend, backend, product design, and technical judgment to turn ideas, processes, and business needs into real software: documented, tested, and deployed.",
       descriptionEmphasis: ["product design", "technical judgment", "real software"],
@@ -604,7 +595,6 @@ export const dictionaries: Record<Language, Dictionary> = {
     about: {
       label: "— PROFILE",
       title: "About Me",
-      titleItalic: "Me",
       introHeading:
         "I'm Nahuel Noir, a Full-Stack Developer focused on building digital products from idea to production.",
       paragraphs: [
@@ -634,7 +624,6 @@ export const dictionaries: Record<Language, Dictionary> = {
     projects: {
       label: "— WORK",
       title: "Selected work",
-      titleItalic: "work",
       description: "Real products built with focus on experience, architecture and end-to-end functionality.",
       caseStudy: "Case study",
       github: "GitHub",
@@ -648,9 +637,8 @@ export const dictionaries: Record<Language, Dictionary> = {
       mediaProgress: "Media {current} of {total}",
     },
     community: {
-      title: "Active member of the tech community",
-      titleItalic: "tech community",
-      recognition: "Awarded at two hackathons",
+      title: "Winner of two hackathons",
+      description: "Active member of the tech community",
       photos: {
         speaking: "Speaking with a microphone at a tech event",
         presentation: "Presentation to an audience at a hackathon",
@@ -665,7 +653,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     contact: {
       label: "— CONTACT",
       title: "Let's build something useful.",
-      titleItalic: "useful.",
+      titleHighlight: "useful.",
       description: "",
       emailLabel: "Email",
       emailPlaceholder: "you@email.com",

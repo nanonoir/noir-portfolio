@@ -5,8 +5,8 @@ import { StaggeredText } from "./staggered-text";
 type SectionHeadingProps = {
   label?: string;
   title: string;
-  /** Fragment of `title` set in italic and in the second tone. */
-  titleItalic?: string;
+  /** Fragment of `title` under the animated highlighter. Most titles are plain. */
+  titleHighlight?: string;
   description?: ReactNode;
   className?: string;
 };
@@ -20,14 +20,14 @@ const TITLE_DELAY = { "--enter-delay": "90ms" } as CSSProperties;
 const DESCRIPTION_DELAY = { "--enter-delay": "380ms" } as CSSProperties;
 
 /**
- * Section title in two tones: ink for the sentence, muted italic for its
- * signature fragment. Its letters rise in like the hero headline's; the
- * accessible name is the plain sentence.
+ * Section title. Its letters rise in like the hero headline's, and an optional
+ * fragment takes the animated highlighter; the accessible name is the plain
+ * sentence.
  */
-export function SectionTitle({ title, titleItalic }: { title: string; titleItalic?: string }) {
+export function SectionTitle({ title, titleHighlight }: { title: string; titleHighlight?: string }) {
   return (
     <h2 aria-label={title} className={headingClassName} style={TITLE_DELAY}>
-      <StaggeredText italic={titleItalic} text={title} />
+      <StaggeredText highlight={titleHighlight} text={title} />
     </h2>
   );
 }
@@ -38,7 +38,7 @@ export function SectionLabel({ children }: { children: ReactNode }) {
   );
 }
 
-export function SectionHeading({ className, description, label, title, titleItalic }: SectionHeadingProps) {
+export function SectionHeading({ className, description, label, title, titleHighlight }: SectionHeadingProps) {
   return (
     <Reveal
       as="header"
@@ -49,7 +49,7 @@ export function SectionHeading({ className, description, label, title, titleItal
     >
       <div>
         {label ? <SectionLabel>{label}</SectionLabel> : null}
-        <SectionTitle title={title} titleItalic={titleItalic} />
+        <SectionTitle title={title} titleHighlight={titleHighlight} />
       </div>
       {description ? (
         <p className="enter max-w-[52ch] text-lg leading-8 text-muted-foreground" style={DESCRIPTION_DELAY}>

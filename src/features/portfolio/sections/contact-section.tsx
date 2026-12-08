@@ -56,7 +56,7 @@ export function ContactSection() {
         description={contact.description}
         label={contact.label}
         title={contact.title}
-        titleItalic={contact.titleItalic}
+        titleHighlight={contact.titleHighlight}
       />
       <Reveal className="grid gap-10 lg:grid-cols-5 lg:gap-14" delay={420}>
         <form

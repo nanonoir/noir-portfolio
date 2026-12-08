@@ -23,7 +23,6 @@ export function StackSection() {
           description={stack.description}
           label={stack.label}
           title={stack.title}
-          titleItalic={stack.titleItalic}
         />
         <Grid className="gap-3 sm:grid-cols-2" gap="none">
           {stackCategories.map((category, index) => (

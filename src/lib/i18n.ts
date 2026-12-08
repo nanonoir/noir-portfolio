@@ -48,6 +48,8 @@ export type Dictionary = {
   about: {
     label: string;
     title: string;
+    /** Fragment of the title set in italic and in the second tone. */
+    titleItalic?: string;
     introHeading: string;
     paragraphs: string[];
     educationHeading: string;
@@ -62,6 +64,8 @@ export type Dictionary = {
   projects: {
     label: string;
     title: string;
+    /** Fragment of the title set in italic and in the second tone. */
+    titleItalic?: string;
     description: string;
     caseStudy: string;
     github: string;
@@ -76,6 +80,8 @@ export type Dictionary = {
   };
   community: {
     title: string;
+    /** Fragment of the title set in italic and in the second tone. */
+    titleItalic?: string;
     recognition: string;
     photos: {
       speaking: string;
@@ -86,11 +92,15 @@ export type Dictionary = {
   stack: {
     label: string;
     title: string;
+    /** Fragment of the title set in italic and in the second tone. */
+    titleItalic?: string;
     description: string;
   };
   contact: {
     label: string;
     title: string;
+    /** Fragment of the title set in italic and in the second tone. */
+    titleItalic?: string;
     description: string;
     emailLabel: string;
     emailPlaceholder: string;
@@ -310,6 +320,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     about: {
       label: "— PERFIL",
       title: "Sobre mí",
+      titleItalic: "mí",
       introHeading:
         "Soy Nahuel Noir, Full-Stack Developer enfocado en construir productos digitales desde la idea hasta producción.",
       paragraphs: [
@@ -339,6 +350,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     projects: {
       label: "— PROYECTOS",
       title: "Trabajos seleccionados",
+      titleItalic: "seleccionados",
       description:
         "Productos reales construidos con foco en experiencia, arquitectura y funcionalidad end-to-end.",
       caseStudy: "Ver caso",
@@ -354,6 +366,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     },
     community: {
       title: "Miembro activo de la comunidad tecnológica",
+      titleItalic: "comunidad tecnológica",
       recognition: "Premiado en dos hackathons",
       photos: {
         speaking: "Exponiendo con micrófono en un evento tecnológico",
@@ -369,6 +382,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     contact: {
       label: "— CONTACTO",
       title: "Construyamos algo útil.",
+      titleItalic: "útil.",
       description: "",
       emailLabel: "Email",
       emailPlaceholder: "tu@email.com",
@@ -590,6 +604,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     about: {
       label: "— PROFILE",
       title: "About Me",
+      titleItalic: "Me",
       introHeading:
         "I'm Nahuel Noir, a Full-Stack Developer focused on building digital products from idea to production.",
       paragraphs: [
@@ -619,6 +634,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     projects: {
       label: "— WORK",
       title: "Selected work",
+      titleItalic: "work",
       description: "Real products built with focus on experience, architecture and end-to-end functionality.",
       caseStudy: "Case study",
       github: "GitHub",
@@ -633,6 +649,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     },
     community: {
       title: "Active member of the tech community",
+      titleItalic: "tech community",
       recognition: "Awarded at two hackathons",
       photos: {
         speaking: "Speaking with a microphone at a tech event",
@@ -648,6 +665,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     contact: {
       label: "— CONTACT",
       title: "Let's build something useful.",
+      titleItalic: "useful.",
       description: "",
       emailLabel: "Email",
       emailPlaceholder: "you@email.com",

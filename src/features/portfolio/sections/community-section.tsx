@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Container } from "@/components/layout/container";
-import { Grid } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
 import { SectionHeading } from "@/components/ui";
 import { Card } from "@/components/ui/raw/card";
@@ -36,7 +35,7 @@ export function CommunitySection() {
 
   return (
     <Section
-      className="hairline-t hairline-b scroll-mt-[var(--scroll-header-offset)] py-24 lg:py-32"
+      className="hairline-t hairline-b scroll-mt-[var(--scroll-header-offset)] py-28 lg:py-40"
       id="community"
       spacing="none"
     >
@@ -44,21 +43,26 @@ export function CommunitySection() {
         <SectionHeading
           description={<Highlight as="span">{community.recognition}</Highlight>}
           title={community.title}
+          titleItalic={community.titleItalic}
         />
-        <Grid columns={3} gap="md">
-          {PHOTOS.map((photo) => (
-            <Card key={photo.src}>
+        {/*
+          One row of equal height from sm up: the landscape photo takes the wide middle column, so no card is
+          left with empty space under its picture. Below sm the photos stack at their own ratio.
+        */}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-[1fr_1.8fr_1fr]">
+          {PHOTOS.map((photo, index) => (
+            <Card className={index === 2 ? "sm:col-span-2 lg:col-span-1" : undefined} key={photo.src}>
               <Image
                 alt={community.photos[photo.altKey]}
+                className="h-auto w-full sm:h-80 sm:object-cover lg:h-[22.5rem]"
                 height={photo.height}
-                sizes="(min-width: 1024px) 22rem, (min-width: 768px) 50vw, 100vw"
+                sizes="(min-width: 1024px) 36rem, (min-width: 640px) 50vw, 100vw"
                 src={photo.src}
-                style={{ height: "auto", width: "100%" }}
                 width={photo.width}
               />
             </Card>
           ))}
-        </Grid>
+        </div>
       </Container>
     </Section>
   );

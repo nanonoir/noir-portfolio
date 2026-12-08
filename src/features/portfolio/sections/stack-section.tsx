@@ -16,12 +16,13 @@ export function StackSection() {
   const stack = dictionary.stack;
 
   return (
-    <Section className="hairline-b scroll-mt-[var(--scroll-header-offset)] py-24 lg:py-32" id="stack" spacing="none">
+    <Section className="hairline-b scroll-mt-[var(--scroll-header-offset)] py-28 lg:py-40" id="stack" spacing="none">
       <Container>
         <SectionHeading
           description={stack.description}
           label={stack.label}
           title={stack.title}
+          titleItalic={stack.titleItalic}
         />
         <Grid className="gap-3 sm:grid-cols-2" gap="none">
           {stackCategories.map((category, index) => (

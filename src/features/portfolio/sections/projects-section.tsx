@@ -252,7 +252,7 @@ function ProjectPanel({ active, project, resetKey }: { active: boolean; project:
     <div className="grid gap-8 border-t border-border py-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-8">
       <ProjectMediaCarousel active={active} key={`${project.id}-${resetKey}`} project={project} />
       <div className="space-y-6">
-        <p className="max-w-xl text-sm leading-7 text-body-foreground">{project.description[language]}</p>
+        <p className="max-w-xl text-base leading-7 text-body-foreground">{project.description[language]}</p>
         {project.inDevelopment ? (
           <Badge className="font-mono uppercase" variant="outline">
             {dictionary.projects.inDevelopment}
@@ -276,10 +276,11 @@ function ProjectPanel({ active, project, resetKey }: { active: boolean; project:
 export function ProjectsSection() {
   const { dictionary } = useLanguage();
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [openedProject, setOpenedProject] = useState<Project["id"] | null>(null);
+  // The first project is open from the start: nothing in the page waits for the scroll position to appear.
+  const [openedProject, setOpenedProject] = useState<Project["id"] | null>("entrenar");
   const [mediaResetKey, setMediaResetKey] = useState(0);
   const hasEnteredView = useRef(false);
-  const hasAutoOpened = useRef(false);
+  const hasAutoOpened = useRef(true);
   const navigationIntentRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -356,9 +357,9 @@ export function ProjectsSection() {
   }
 
   return (
-    <Section className="portfolio-contrast portfolio-projects scroll-mt-[var(--scroll-header-offset)] py-24 lg:py-32" id="projects" ref={sectionRef} spacing="none">
+    <Section className="portfolio-contrast portfolio-projects scroll-mt-[var(--scroll-header-offset)] py-28 lg:py-40" id="projects" ref={sectionRef} spacing="none">
       <Container>
-        <SectionHeading description={dictionary.projects.description} label={dictionary.projects.label} title={dictionary.projects.title} />
+        <SectionHeading description={dictionary.projects.description} label={dictionary.projects.label} title={dictionary.projects.title} titleItalic={dictionary.projects.titleItalic} />
         <Accordion keepMounted value={openedProject ? [openedProject] : []} onValueChange={handleOpenChange}>
           {projects.map((project, index) => {
             const active = openedProject === project.id;

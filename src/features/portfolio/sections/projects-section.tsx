@@ -256,7 +256,7 @@ function ProjectCopy({ index, project }: { index: number; project: Project }) {
           <div>
             <dt className="sr-only">{dictionary.projects.statusLabel}</dt>
             <dd className="mono flex items-center gap-2.5 text-sm font-medium tracking-[0.06em] text-foreground uppercase">
-              <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
               {dictionary.projects.inDevelopment}
             </dd>
           </div>
@@ -308,10 +308,11 @@ export function ProjectsSection() {
             {/* Capture on the left; number, title, copy and stack on the right. */}
             <div className="project-layout">
               {/* Keyed by the project: its media starts over and the swap animation replays. */}
-              <div className="project-swap min-w-0" key={project.id}>
+              <div className="project-swap min-w-0" key={`${project.id}-media`}>
                 <ProjectMediaCarousel active project={project} />
               </div>
-              <ProjectCopy index={index} key={project.id} project={project} />
+              {/* The two columns are siblings, so each needs its own key. */}
+              <ProjectCopy index={index} key={`${project.id}-copy`} project={project} />
             </div>
 
             {/* One line per project, and the arrows that move between them. */}

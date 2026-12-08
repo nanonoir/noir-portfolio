@@ -27,13 +27,19 @@ export function scrollPageTo(target: Element | number, { offset = true }: { offs
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const gap = offset ? headerOffset() : 0;
 
+  // Resolved to a position here: given an element, Lenis would also subtract its
+  // `scroll-margin-top` and the page `scroll-padding-top`, tripling the gap.
+  const top = Math.max(
+    0,
+    typeof target === "number" ? target : target.getBoundingClientRect().top + window.scrollY - gap,
+  );
+
   if (instance && !instance.isStopped) {
-    instance.scrollTo(target, { offset: -gap });
+    instance.scrollTo(top);
     return;
   }
 
-  const top = typeof target === "number" ? target : target.getBoundingClientRect().top + window.scrollY - gap;
-  window.scrollTo({ behavior: reduced ? "auto" : "smooth", top: Math.max(0, top) });
+  window.scrollTo({ behavior: reduced ? "auto" : "smooth", top });
 }
 
 function isPageScrollLocked() {
@@ -63,8 +69,10 @@ export function SmoothScroll() {
       const lenis = new Lenis({
         // Scrollable areas inside the page (dialog bodies, select popups) scroll natively.
         allowNestedScroll: true,
-        // In-page links keep working, with the same header offset as the navigation.
-        anchors: { offset: -headerOffset() },
+        // In-page links keep working. Lenis already subtracts the target's
+        // `scroll-margin-top` and the page `scroll-padding-top`, which both hold
+        // the header offset, so one of them is added back.
+        anchors: { offset: headerOffset() },
         autoRaf: true,
         lerp: 0.11,
       });

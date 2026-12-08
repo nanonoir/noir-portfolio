@@ -955,8 +955,8 @@ All decisions are closed. Phase 1 implementation is authorised (2026-12-07); mer
   Vercel Preview for commit `f6a336d` is Ready (`nahuelnoir-eptfehl71-nanonoir.vercel.app`, build 35s).
 - Checkpoint 3 corrections (2026-12-07), at `ac484ce`: `typecheck`, `lint`, `build` pass; production-build e2e on
   the seven specs 49/49, no test changed. `0f92ea6` was also run on its own (49/49) with screenshots in both themes
-  at 1440×900 and 390×844. The header refinement, header motion and hero portrait were reviewed visually by the
-  owner on the Vercel preview, not by the implementer. Not run: vitest suites (no logic touched),
+  at 1440×900 and 390×844. The header refinement, header motion and hero portrait were left for the
+  owner's visual review on the Vercel preview; the implementer did not render them. Not run: vitest suites (no logic touched),
   `test:integration` (Firestore emulator needs Java), Firefox/WebKit.
 
 ## Final Outcome

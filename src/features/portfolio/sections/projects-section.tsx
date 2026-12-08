@@ -1,16 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { projects, type Project, type ProjectMedia } from "@/data/content";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { Cluster } from "@/components/layout/cluster";
 import { Reveal } from "@/components/ui/reveal";
-import { scrollPageTo } from "@/components/providers/smooth-scroll";
-import { HandwrittenIcon, SectionHeading } from "@/components/ui";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/raw/accordion";
+import { HandwrittenIcon, SectionLabel, SectionTitle } from "@/components/ui";
 import { Badge } from "@/components/ui/raw/badge";
 import { Button } from "@/components/ui/raw/button";
 
@@ -189,7 +187,7 @@ function ProjectMediaCarousel({ active, project }: { active: boolean; project: P
   const containerClass = mediaContainerClass(mediaFailed ? undefined : currentMedia);
 
   return (
-    <div className="project-capture-stage space-y-4">
+    <div className="space-y-4">
       <div
         className={`project-capture relative mx-auto flex w-full items-center justify-center overflow-hidden rounded-[20px] border border-border bg-surface ${containerClass}`}
         onPointerCancel={handlePointerCancel}
@@ -247,152 +245,138 @@ function ProjectMediaCarousel({ active, project }: { active: boolean; project: P
   );
 }
 
-function ProjectPanel({ active, project, resetKey }: { active: boolean; project: Project; resetKey: number }) {
+function ProjectCopy({ index, project }: { index: number; project: Project }) {
   const { dictionary, language } = useLanguage();
 
   return (
-    <div className="grid gap-8 border-t border-border py-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-8">
-      <ProjectMediaCarousel active={active} key={`${project.id}-${resetKey}`} project={project} />
-      <div className="space-y-6">
-        <p className="max-w-xl text-base leading-7 text-body-foreground">{project.description[language]}</p>
-        {project.inDevelopment ? (
-          <Badge className="font-mono uppercase" variant="outline">
-            {dictionary.projects.inDevelopment}
-          </Badge>
-        ) : null}
-        <Cluster gap="sm">
-          {project.tech.map((tech) => (
-            <Badge className="font-mono" key={`${project.id}-${tech}`} variant="outline">{tech}</Badge>
-          ))}
-        </Cluster>
-        <Cluster gap="sm">
-          {project.links.map((link) => (
-            <ProjectAction key={`${project.id}-${link.kind}-${link.labelKey}`} link={link} />
-          ))}
-        </Cluster>
+    <div aria-live="polite" className="project-swap project-swap-late space-y-6">
+      <div>
+        <p className="mono text-sm font-medium tracking-[0.12em] text-muted-foreground">
+          <span className="text-foreground">{String(index + 1).padStart(2, "0")}</span> / {String(projects.length).padStart(2, "0")}
+        </p>
+        <h3 className="mt-4 text-3xl leading-[1.05] font-semibold tracking-[-0.03em] text-foreground lg:text-4xl">{project.name}</h3>
+        <p className="mono mt-3 text-xs font-medium tracking-[0.1em] text-muted-foreground uppercase">{project.tag}</p>
       </div>
+      <p className="max-w-xl text-lg leading-8 text-body-foreground">{project.description[language]}</p>
+      {project.inDevelopment ? (
+        <Badge className="font-mono uppercase" variant="outline">
+          {dictionary.projects.inDevelopment}
+        </Badge>
+      ) : null}
+      <Cluster gap="sm">
+        {project.tech.map((tech) => (
+          <Badge className="font-mono" key={`${project.id}-${tech}`} variant="outline">{tech}</Badge>
+        ))}
+      </Cluster>
+      <Cluster gap="sm">
+        {project.links.map((link) => (
+          <ProjectAction key={`${project.id}-${link.kind}-${link.labelKey}`} link={link} />
+        ))}
+      </Cluster>
     </div>
+  );
+}
+
+/** Small capture of the next project, at the foot of the copy column: it is the "next" control. */
+function NextProject({ onSelect, project }: { onSelect: () => void; project: Project }) {
+  const { dictionary } = useLanguage();
+  // A still stands in for projects whose first media is a video.
+  const preview = project.media.find((media) => media.type === "image");
+
+  return (
+    <button
+      aria-label={`${dictionary.projects.nextProjectLabel}: ${project.name}`}
+      className="project-next mt-auto self-end"
+      type="button"
+      onClick={onSelect}
+    >
+      <span className="grid gap-1 pb-1">
+        <span className="mono text-[11px] font-medium tracking-[0.14em] uppercase">{dictionary.projects.nextProject}</span>
+        <span className="text-base font-semibold tracking-[-0.01em] text-foreground">{project.name}</span>
+      </span>
+      <span className="project-next-thumb">
+        {preview ? (
+          <Image alt="" className="object-cover object-top" fill sizes="104px" src={preview.src} />
+        ) : null}
+      </span>
+    </button>
   );
 }
 
 export function ProjectsSection() {
   const { dictionary } = useLanguage();
-  const sectionRef = useRef<HTMLElement | null>(null);
-  // The first project is open from the start: nothing in the page waits for the scroll position to appear.
-  const [openedProject, setOpenedProject] = useState<Project["id"] | null>("entrenar");
-  const [mediaResetKey, setMediaResetKey] = useState(0);
-  const hasEnteredView = useRef(false);
-  const hasAutoOpened = useRef(true);
-  const navigationIntentRef = useRef<string | null>(null);
+  const [index, setIndex] = useState(0);
+  const project = projects[index];
+  const nextIndex = (index + 1) % projects.length;
 
-  useEffect(() => {
-    const handleNavigationIntent = (event: Event) => {
-      const customEvent = event as CustomEvent<{ target?: string }>;
-      navigationIntentRef.current = customEvent.detail?.target ?? null;
-    };
-
-    window.addEventListener("portfolio:navigation-intent", handleNavigationIntent);
-
-    const section = sectionRef.current;
-
-    if (!section) {
-      window.removeEventListener("portfolio:navigation-intent", handleNavigationIntent);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasEnteredView.current) {
-          hasEnteredView.current = true;
-        }
-
-        const navigationIntent = navigationIntentRef.current;
-        const shouldAutoOpen = navigationIntent === null || navigationIntent === "home" || navigationIntent === "projects";
-
-        if (entry.isIntersecting && hasEnteredView.current && !hasAutoOpened.current && shouldAutoOpen) {
-          hasAutoOpened.current = true;
-          setMediaResetKey((current) => current + 1);
-          setOpenedProject("entrenar");
-        }
-
-        if (entry.isIntersecting && navigationIntent !== null) {
-          navigationIntentRef.current = null;
-        }
-      },
-      { threshold: 0.28 },
-    );
-
-    observer.observe(section);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("portfolio:navigation-intent", handleNavigationIntent);
-    };
-  }, []);
-
-  // Wait for the grid transition before measuring; reduced motion needs no delay.
-  function scrollProjectIntoView(projectId: Project["id"]) {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const doScroll = () => {
-      const articleEl = sectionRef.current?.querySelector<HTMLElement>(`[data-project-id="${projectId}"]`);
-      if (!articleEl) return;
-      scrollPageTo(articleEl);
-    };
-
-    if (prefersReducedMotion) {
-      window.requestAnimationFrame(doScroll);
-    } else {
-      // The accordion panel height settles before the opened item is scrolled into view.
-      setTimeout(doScroll, 520);
-    }
-  }
-
-  function handleOpenChange(next: string[]) {
-    const nextOpen = (next[0] as Project["id"] | undefined) ?? null;
-    hasAutoOpened.current = true;
-    setMediaResetKey((resetKey) => resetKey + 1);
-    setOpenedProject(nextOpen);
-    if (nextOpen !== null) {
-      scrollProjectIntoView(nextOpen);
-    }
+  function goTo(next: number) {
+    setIndex((next + projects.length) % projects.length);
   }
 
   return (
-    <Section className="portfolio-contrast portfolio-projects scroll-mt-[var(--scroll-header-offset)] py-28 lg:py-40" id="projects" ref={sectionRef} spacing="none">
+    <Section className="portfolio-contrast portfolio-projects scroll-mt-[var(--scroll-header-offset)]" id="projects" spacing="none">
       <Container>
-        <SectionHeading description={dictionary.projects.description} label={dictionary.projects.label} title={dictionary.projects.title} />
-        <Reveal delay={420}>
-        <Accordion keepMounted value={openedProject ? [openedProject] : []} onValueChange={handleOpenChange}>
-          {projects.map((project, index) => {
-            const active = openedProject === project.id;
+        {/* Same header as the community section: title, a rule to the edge of the column, the description under them. */}
+        <Reveal as="header" className="mb-12 lg:mb-16" effect="group">
+          <SectionLabel>{dictionary.projects.label}</SectionLabel>
+          <div className="flex items-end gap-6">
+            <SectionTitle title={dictionary.projects.title} />
+            <span
+              aria-hidden="true"
+              className="enter mb-3 hidden h-px min-w-12 flex-1 bg-border sm:block"
+              style={{ "--enter-delay": "420ms" } as CSSProperties}
+            />
+          </div>
+          <p
+            className="enter mt-6 max-w-[52ch] text-lg leading-8 text-muted-foreground"
+            style={{ "--enter-delay": "480ms" } as CSSProperties}
+          >
+            {dictionary.projects.description}
+          </p>
+        </Reveal>
 
-            return (
-              <AccordionItem
-                data-project-id={project.id}
-                key={project.id}
-                style={{ scrollMarginTop: "var(--scroll-header-offset)" }}
-                value={project.id}
-              >
-                <AccordionTrigger className="px-1 py-5 lg:py-6">
-                  <span className="flex min-w-0 flex-1 items-center gap-4">
-                    <span className="mono text-xs font-normal text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-lg font-semibold tracking-[-0.02em] text-foreground">{project.name}</span>
-                      <span className="mono mt-1 block text-[11px] font-normal tracking-[0.08em] text-muted-foreground uppercase">{project.tag}</span>
+        <Reveal delay={200}>
+          <div aria-label={dictionary.projects.showcaseLabel} aria-roledescription="carousel" role="group">
+            {/* Capture on the left; number, title, copy and stack on the right, with the next project at its foot. */}
+            <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+              {/* Keyed by the project: its media starts over and the swap animation replays. */}
+              <div className="project-swap min-w-0" key={project.id}>
+                <ProjectMediaCarousel active project={project} />
+              </div>
+              <div className="flex min-w-0 flex-col gap-10">
+                <ProjectCopy index={index} key={project.id} project={project} />
+                <NextProject project={projects[nextIndex]} onSelect={() => goTo(nextIndex)} />
+              </div>
+            </div>
+
+            {/* One line per project, and the arrows that move between them. */}
+            <div className="mt-12 flex items-end gap-4 sm:gap-6 lg:mt-16">
+              <div aria-label={dictionary.projects.indexLabel} className="flex min-w-0 flex-1 gap-2 sm:gap-3" role="group">
+                {projects.map((item, itemIndex) => (
+                  <button
+                    aria-current={itemIndex === index ? "true" : undefined}
+                    className="project-index-item"
+                    key={item.id}
+                    type="button"
+                    onClick={() => goTo(itemIndex)}
+                  >
+                    <span className="grid gap-1">
+                      <span className="mono text-xs font-medium tracking-[0.12em]">{String(itemIndex + 1).padStart(2, "0")}</span>
+                      <span className="truncate text-sm font-semibold tracking-[-0.01em]">{item.name}</span>
                     </span>
-                  </span>
-                  <span className="project-disclosure grid size-9 shrink-0 place-items-center rounded-full border border-border">
-                    <span className="text-2xl leading-none">+</span>
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <ProjectPanel active={active} project={project} resetKey={active ? mediaResetKey : 0} />
-                </AccordionContent>
-              </AccordionItem>
-            );
-          })}
-        </Accordion>
+                  </button>
+                ))}
+              </div>
+              <div className="flex shrink-0 gap-2 pb-2">
+                <Button aria-label={dictionary.projects.previousProjectLabel} size="icon" type="button" variant="outline" onClick={() => goTo(index - 1)}>
+                  <HandwrittenIcon className="size-4 -scale-x-100" icon="rightArrow" />
+                </Button>
+                <Button aria-label={dictionary.projects.nextProjectLabel} size="icon" type="button" variant="outline" onClick={() => goTo(index + 1)}>
+                  <HandwrittenIcon className="size-4" icon="rightArrow" />
+                </Button>
+              </div>
+            </div>
+          </div>
         </Reveal>
       </Container>
     </Section>

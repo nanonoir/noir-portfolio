@@ -74,6 +74,11 @@ export type Dictionary = {
     previousMediaLabel: string;
     nextMediaLabel: string;
     mediaProgress: string;
+    showcaseLabel: string;
+    indexLabel: string;
+    previousProjectLabel: string;
+    nextProjectLabel: string;
+    nextProject: string;
   };
   community: {
     title: string;
@@ -359,6 +364,11 @@ export const dictionaries: Record<Language, Dictionary> = {
       previousMediaLabel: "Ver media anterior",
       nextMediaLabel: "Ver media siguiente",
       mediaProgress: "Media {current} de {total}",
+      showcaseLabel: "Proyectos seleccionados",
+      indexLabel: "Elegir proyecto",
+      previousProjectLabel: "Ver proyecto anterior",
+      nextProjectLabel: "Ver proyecto siguiente",
+      nextProject: "Siguiente",
     },
     community: {
       title: "Ganador en dos Hackathons",
@@ -664,6 +674,11 @@ export const dictionaries: Record<Language, Dictionary> = {
       previousMediaLabel: "View previous media",
       nextMediaLabel: "View next media",
       mediaProgress: "Media {current} of {total}",
+      showcaseLabel: "Selected projects",
+      indexLabel: "Choose a project",
+      previousProjectLabel: "View previous project",
+      nextProjectLabel: "View next project",
+      nextProject: "Next",
     },
     community: {
       title: "Winner of two hackathons",

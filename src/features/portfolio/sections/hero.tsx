@@ -3,7 +3,10 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { assets } from "@/data/content";
 import { useLanguage } from "@/components/providers/language-provider";
-import { ActionLink, HandwrittenIcon } from "@/components/ui";
+import { Container } from "@/components/layout/container";
+import { HandwrittenIcon } from "@/components/ui";
+import { Button } from "@/components/ui/raw/button";
+import { Silhouette } from "@/components/ui/raw/silhouette";
 import { InteractiveWarpGrid } from "@/components/ui/interactive-warp-grid/interactive-warp-grid";
 import { scrollToHash } from "@/features/portfolio/navigation/portfolio-navigation";
 
@@ -57,7 +60,7 @@ function renderTypedHeadline(headline: string, italicFragment: string, visibleCh
     <>
       {visiblePrefix}
       {italicVisibleCount > 0 ? (
-        <em className="editorial text-foreground/75">{italic.slice(0, italicVisibleCount)}</em>
+        <em className="font-normal italic leading-[1.1] text-foreground/75">{italic.slice(0, italicVisibleCount)}</em>
       ) : null}
       {suffix.slice(0, suffixVisibleCount)}
       {visibleCharacters < headline.length ? <span aria-hidden="true" className="text-foreground/40">|</span> : null}
@@ -111,7 +114,7 @@ function HeadlineTypewriter({
   return (
     <h1
       aria-label={headline}
-      className="relative mt-7 max-w-4xl text-[36px] leading-[1.05] font-semibold tracking-[-0.06em] text-balance sm:text-5xl lg:text-[68px]"
+      className="mui-raw-heading relative mt-7 max-w-4xl text-[36px] leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-5xl lg:text-[68px]"
     >
       <span aria-hidden="true" className="invisible block select-none">
         {renderTypedHeadline(headline, italicFragment, headline.length)}
@@ -217,7 +220,7 @@ export function Hero() {
   }
 
   return (
-    <section className="theme-transition-hero relative overflow-hidden px-6 pt-32 pb-20 text-foreground lg:pt-40 lg:pb-28" id="top">
+    <section className="relative overflow-hidden pt-44 pb-20 text-foreground lg:pt-60 lg:pb-28" id="top">
         <InteractiveWarpGrid
           spacing={56}
           radius={530}
@@ -226,7 +229,7 @@ export function Hero() {
           lineOpacity={0.12}
           reducedMotion={prefersReducedMotion}
         />
-        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 lg:grid-cols-3 lg:gap-16">
+        <Container className="relative grid grid-cols-1 items-center gap-14 lg:grid-cols-3 lg:gap-16" size="wide">
           <div className="lg:col-span-2">
             <p className="mono min-h-[1.4rem] text-[18px] tracking-[0.18em] text-muted-foreground uppercase">
               {hero.label.slice(0, labelCharacters)}
@@ -256,36 +259,23 @@ export function Hero() {
                 ctasVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
               }`}
             >
-              <ActionLink
-                href="#contact"
-                icon={
-                  <HandwrittenIcon className="size-4 shrink-0" icon="card" />
-                }
-                label={hero.ctaContact}
-                onClick={(event) => handleNavigation(event, "#contact")}
+              <Button
+                nativeButton={false}
+                render={<a href="#contact" onClick={(event) => handleNavigation(event, "#contact")} />}
                 size="lg"
-                variant="primary"
-              />
-              <ActionLink
-                href="#projects"
-                icon={
-                  <HandwrittenIcon className="size-4 shrink-0" icon="view" />
-                }
-                label={hero.ctaProjects}
-                onClick={(event) => handleNavigation(event, "#projects")}
+              >
+                <span>{hero.ctaContact}</span>
+                <HandwrittenIcon className="size-4 shrink-0" icon="card" />
+              </Button>
+              <Button
+                nativeButton={false}
+                render={<a href="#projects" onClick={(event) => handleNavigation(event, "#projects")} />}
                 size="lg"
-                variant="outlined"
-              />
-              <ActionLink
-                href="#services"
-                icon={
-                  <HandwrittenIcon className="size-4 shrink-0" icon="service" />
-                }
-                label={hero.ctaServices}
-                onClick={(event) => handleNavigation(event, "#services")}
-                size="lg"
-                variant="outlined"
-              />
+                variant="outline"
+              >
+                <span>{hero.ctaProjects}</span>
+                <HandwrittenIcon className="size-4 shrink-0" icon="view" />
+              </Button>
             </div>
 
             <p
@@ -293,7 +283,7 @@ export function Hero() {
                 metricVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
               }`}
             >
-              <span className="text-lg font-semibold text-foreground underline decoration-foreground underline-offset-4">
+              <span className="text-lg font-medium text-foreground underline decoration-foreground underline-offset-4">
                 +{metricCount}
               </span>
               <span>
@@ -307,33 +297,22 @@ export function Hero() {
             className={`hidden transition duration-700 ease-out motion-reduce:transition-none lg:block ${
               illustrationVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
             }`}
-            aria-label={hero.illustrationPhrase}
           >
-            <div className="relative ml-auto w-full max-w-[430px]">
-              {/* eslint-disable-next-line @next/next/no-img-element -- Native AVIF rendering avoids optimization issues. */}
-              <img
-                alt=""
-                aria-hidden="true"
-                className="hero-organic-mask pointer-events-none absolute inset-0 h-auto w-full scale-[1.035] object-contain opacity-45 blur-md dark:opacity-15 dark:blur-lg dark:brightness-[0.85] dark:contrast-[1.08]"
-                decoding="async"
-                loading="lazy"
-                src={assets.hero}
+            <div className="relative ml-auto w-full max-w-[380px]">
+              {/* RAW Silhouette: the portrait clipped to the irregular portrait shape, over its hard ink shadow. */}
+              <Silhouette
+                media={{ ...assets.heroPortrait, alt: hero.portraitAlt, objectPosition: "50% 20%" }}
+                mode="mask"
+                offsetX={10}
+                offsetY={12}
+                shape="portrait"
               />
-              {/* eslint-disable-next-line @next/next/no-img-element -- Native AVIF rendering avoids optimization issues. */}
-              <img
-                alt=""
-                aria-hidden="true"
-                className="hero-organic-mask relative h-auto w-full object-contain dark:opacity-[0.88] dark:brightness-[0.85] dark:contrast-[1.08]"
-                decoding="async"
-                loading="lazy"
-                src={assets.hero}
-              />
-              <p className="editorial mt-3 text-right text-sm text-muted-foreground">
+              <p className="mt-6 text-right text-sm font-normal italic leading-[1.1] text-muted-foreground">
                 {hero.illustrationPhrase}
               </p>
             </div>
           </aside>
-        </div>
+        </Container>
     </section>
   );
 }

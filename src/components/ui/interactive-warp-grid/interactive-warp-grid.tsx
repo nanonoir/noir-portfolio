@@ -105,7 +105,6 @@ export function InteractiveWarpGrid({
     let height = 0;
     let animationFrame = 0;
     let strokeColor = "rgb(0, 0, 0)";
-    let colorTransitionUntil = 0;
 
     const getWarpState = (): WarpState => ({
       fieldX: pointer.fieldX,
@@ -131,10 +130,6 @@ export function InteractiveWarpGrid({
     }
 
     function render(time = performance.now()) {
-      if (time < colorTransitionUntil) {
-        strokeColor = getComputedStyle(canvas).color;
-      }
-
       drawGrid(
         ctx,
         width,
@@ -330,14 +325,6 @@ export function InteractiveWarpGrid({
       render();
     });
 
-    const handleThemeForeground = (event: Event) => {
-      const customEvent = event as CustomEvent<{ duration?: number }>;
-      colorTransitionUntil = performance.now() + (customEvent.detail?.duration ?? 220);
-      render();
-    };
-
-    window.addEventListener("theme-transition-foreground", handleThemeForeground);
-
     resizeObserver.observe(canvas);
 
     themeObserver.observe(document.documentElement, {
@@ -370,7 +357,6 @@ export function InteractiveWarpGrid({
 
       resizeObserver.disconnect();
       themeObserver.disconnect();
-      window.removeEventListener("theme-transition-foreground", handleThemeForeground);
 
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("pointermove", handlePointerMove);

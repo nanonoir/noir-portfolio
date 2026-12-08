@@ -1,7 +1,8 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
-import { Button, FormError } from "@/components/ui";
+import { FormError } from "@/components/ui";
+import { Button } from "@/components/ui/raw/button";
 import type { AvailabilitySlot, AvailabilityState } from "../lib/date-time-constants";
 
 type MeetingSlotsProps = {
@@ -33,21 +34,18 @@ function SlotButton({
   slot: AvailabilitySlot;
 }) {
   return (
-    <button
+    <Button
       aria-pressed={isSelected}
-      className={[
-        "rounded-2xl border px-4 py-3 text-base font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:text-sm",
-        isSelected
-          ? "border-foreground bg-foreground text-background"
-          : "border-border bg-surface/30 text-body-foreground hover:border-foreground/50 hover:bg-surface/70",
-        !slot.available ? "cursor-not-allowed opacity-40" : "",
-      ].filter(Boolean).join(" ")}
+      className="w-full"
       disabled={!slot.available}
+      proportion="wide"
+      size="sm"
       type="button"
+      variant={isSelected ? "default" : "outline"}
       onClick={() => onSelect(slot.time)}
     >
       {slot.time}
-    </button>
+    </Button>
   );
 }
 
@@ -66,7 +64,7 @@ export function MeetingSlots({
 
   return (
     <fieldset aria-describedby={translatedError ? errorId : undefined} className="space-y-3">
-      <legend className="text-base font-medium text-foreground md:text-sm">
+      <legend className="text-base font-semibold text-foreground md:text-sm">
         {dictionary.meeting.fields.time}
         <span className="ml-1 text-muted-foreground" aria-hidden="true">*</span>
       </legend>
@@ -90,21 +88,27 @@ export function MeetingSlots({
       ) : null}
 
       {state.status === "error" ? (
-        <div className="space-y-3 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-4" role="alert" aria-live="assertive">
-          <p className="text-base text-red-500 md:text-sm">
+        <div className="status-danger space-y-3 rounded-2xl px-4 py-4" role="alert" aria-live="assertive">
+          <p className="text-base md:text-sm">
             {state.message || dictionary.meeting.availability.error}
           </p>
-          {state.code ? <p className="mono text-[11px] tracking-[0.12em] text-red-500/80">{state.code}</p> : null}
+          {state.code ? <p className="mono text-[11px] tracking-[0.12em] opacity-80">{state.code}</p> : null}
           <div className="flex flex-wrap gap-2">
-            <Button variant="outlined" onClick={onRetry}>{dictionary.meeting.actions.retry}</Button>
-            <a
-              className="inline-flex items-center justify-center rounded-full border border-foreground/20 px-5 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:text-sm"
-              href={whatsappUrl}
-              rel="noreferrer"
-              target="_blank"
+            <Button type="button" variant="outline" onClick={onRetry}>{dictionary.meeting.actions.retry}</Button>
+            <Button
+              nativeButton={false}
+              render={<a href={whatsappUrl} rel="noreferrer" target="_blank" />}
+              role="link"
+              variant="outline"
+              onKeyDown={(event) => {
+                if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+              }}
+              onKeyUp={(event) => {
+                if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+              }}
             >
               {dictionary.meeting.actions.whatsapp}
-            </a>
+            </Button>
           </div>
         </div>
       ) : null}

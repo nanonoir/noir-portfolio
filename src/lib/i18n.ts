@@ -13,7 +13,7 @@ export type Dictionary = {
   navigation: {
     about: string;
     projects: string;
-    services: string;
+    community: string;
     stack: string;
     contact: string;
     resume: string;
@@ -38,10 +38,10 @@ export type Dictionary = {
     description: string;
     ctaContact: string;
     ctaProjects: string;
-    ctaServices: string;
     metric: string;
     metricPrefix: string;
     illustrationPhrase: string;
+    portraitAlt: string;
   };
   about: {
     label: string;
@@ -72,15 +72,14 @@ export type Dictionary = {
     nextMediaLabel: string;
     mediaProgress: string;
   };
-  services: {
-    label: string;
+  community: {
     title: string;
-    description: string;
-    moreInfo: string;
-    request: string;
-    customLabel: string;
-    customTitle: string;
-    customDescription: string;
+    recognition: string;
+    photos: {
+      speaking: string;
+      presentation: string;
+      trophy: string;
+    };
   };
   stack: {
     label: string;
@@ -210,43 +209,13 @@ export type Dictionary = {
   };
   forms: {
     common: {
-      name: string;
       namePlaceholder: string;
-      email: string;
       emailPlaceholder: string;
-      phone: string;
-      phoneHelper: string;
       phonePlaceholder: string;
-      message: string;
-      messageMaxHelper: string;
       messagePlaceholder: string;
-      optional: string;
       requiredFieldsMessage: string;
       submit: string;
       submitting: string;
-      retry: string;
-      contactWhatsApp: string;
-    };
-    fields: {
-      websiteUrl: string;
-      websiteUrlHelper: string;
-      websiteUrlPlaceholder: string;
-      projectType: string;
-      projectTypePersonal: string;
-      projectTypeBusiness: string;
-      brandName: string;
-      brandNamePlaceholder: string;
-      social: string;
-      socialHelper: string;
-      socialPlaceholder: string;
-      automationType: string;
-      automationCustomerService: string;
-      automationBusinessProcesses: string;
-      automationOther: string;
-      business: string;
-      businessPlaceholder: string;
-      budget: string;
-      budgetPlaceholder: string;
     };
     errors: {
       required: string;
@@ -266,12 +235,6 @@ export type Dictionary = {
       timezoneRequired: string;
     };
     success: {
-      title: string;
-      message: string;
-      meeting: string;
-      meetingUnavailable: string;
-      whatsApp: string;
-      emptyMessageFallback: string;
       fallbacks: {
         name: string;
         email: string;
@@ -310,7 +273,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     navigation: {
       about: "Sobre mí",
       projects: "Proyectos",
-      services: "Servicios",
+      community: "Comunidad",
       stack: "Stack",
       contact: "Contacto",
       resume: "Resumen",
@@ -336,10 +299,10 @@ export const dictionaries: Record<Language, Dictionary> = {
         "Combino frontend, backend, diseño de producto y criterio técnico para transformar ideas, procesos y necesidades de negocio en software real: documentado, testeado y desplegado.",
       ctaContact: "Contacto",
       ctaProjects: "Ver proyectos",
-      ctaServices: "Servicios",
       metric: "+3 años desarrollando software",
       metricPrefix: "+3",
       illustrationPhrase: "Creando soluciones digitales...",
+      portraitAlt: "Nahuel Noir exponiendo con un micrófono frente a su notebook",
     },
     about: {
       label: "— PERFIL",
@@ -386,17 +349,14 @@ export const dictionaries: Record<Language, Dictionary> = {
       nextMediaLabel: "Ver media siguiente",
       mediaProgress: "Media {current} de {total}",
     },
-    services: {
-      label: "— SERVICIOS",
-      title: "Servicios",
-      description:
-        "Soluciones digitales para negocios que necesitan verse mejor, vender más o automatizar procesos.",
-      moreInfo: "Más info",
-      request: "Solicitar",
-      customLabel: "Personalizado",
-      customTitle: "¿Necesitas software a medida?",
-      customDescription:
-        "Construyo soluciones específicas para procesos internos, MVPs, paneles administrativos o herramientas que no encajan en una plantilla estándar.",
+    community: {
+      title: "Miembro activo de la comunidad tecnológica",
+      recognition: "Premiado en dos hackathons",
+      photos: {
+        speaking: "Exponiendo con micrófono en un evento tecnológico",
+        presentation: "Presentación ante el público en un hackathon",
+        trophy: "Trofeo de un hackathon",
+      },
     },
     stack: {
       label: "— STACK",
@@ -530,43 +490,13 @@ export const dictionaries: Record<Language, Dictionary> = {
     },
     forms: {
       common: {
-        name: "Nombre",
         namePlaceholder: "Coloca tu nombre completo",
-        email: "Correo",
         emailPlaceholder: "Coloca tu mail principal",
-        phone: "WhatsApp / Teléfono",
-        phoneHelper: "Ejemplo: +54 9 11 1234 5678",
         phonePlaceholder: "Coloca tu WhatsApp o teléfono",
-        message: "Mensaje",
-        messageMaxHelper: "Máximo 500 caracteres.",
         messagePlaceholder: "Contame brevemente qué necesitás…",
-        optional: "Opcional",
         requiredFieldsMessage: "Completá los campos obligatorios para enviar tu solicitud.",
         submit: "Enviar solicitud",
         submitting: "Enviando solicitud…",
-        retry: "Reintentar",
-        contactWhatsApp: "Contactar por WhatsApp →",
-      },
-      fields: {
-        websiteUrl: "Enlace de la web",
-        websiteUrlHelper: "Ejemplo: https://tusitio.com",
-        websiteUrlPlaceholder: "Coloca la URL de tu sitio web",
-        projectType: "Tipo de proyecto",
-        projectTypePersonal: "Personal",
-        projectTypeBusiness: "Marca / empresa",
-        brandName: "Nombre de marca / empresa",
-        brandNamePlaceholder: "Coloca el nombre de tu marca o empresa",
-        social: "Red social",
-        socialHelper: "Se acepta URL o usuario.",
-        socialPlaceholder: "Coloca tu perfil o @usuario",
-        automationType: "Tipo de automatización",
-        automationCustomerService: "Atención al cliente",
-        automationBusinessProcesses: "Procesos del negocio",
-        automationOther: "Otro",
-        business: "Empresa / negocio",
-        businessPlaceholder: "Coloca el nombre o rubro del negocio",
-        budget: "Presupuesto",
-        budgetPlaceholder: "Ej: $1000, USD 500, a definir…",
       },
       errors: {
         required: "Este campo es obligatorio.",
@@ -586,13 +516,6 @@ export const dictionaries: Record<Language, Dictionary> = {
         timezoneRequired: "No se pudo identificar una zona horaria válida.",
       },
       success: {
-        title: "Solicitud enviada",
-        message:
-          "Recibí tu consulta. Para avanzar más rápido y no perder el contacto, podés continuar la conversación por WhatsApp.",
-        meeting: "Agendar llamada",
-        meetingUnavailable: "Agendá una reunión directamente desde el portfolio — próximamente",
-        whatsApp: "Continuar por WhatsApp →",
-        emptyMessageFallback: "Sin mensaje adicional",
         fallbacks: {
           name: "Nombre no indicado",
           email: "Correo no indicado",
@@ -629,7 +552,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     navigation: {
       about: "About Me",
       projects: "Projects",
-      services: "Services",
+      community: "Community",
       stack: "Stack",
       contact: "Contact",
       resume: "Resume",
@@ -655,10 +578,10 @@ export const dictionaries: Record<Language, Dictionary> = {
         "I combine frontend, backend, product design, and technical judgment to turn ideas, processes, and business needs into real software: documented, tested, and deployed.",
       ctaContact: "Contact",
       ctaProjects: "View projects",
-      ctaServices: "Services",
       metric: "+3 years building software",
       metricPrefix: "+3",
       illustrationPhrase: "Crafting digital solutions...",
+      portraitAlt: "Nahuel Noir speaking into a microphone in front of his laptop",
     },
     about: {
       label: "— PROFILE",
@@ -704,16 +627,14 @@ export const dictionaries: Record<Language, Dictionary> = {
       nextMediaLabel: "View next media",
       mediaProgress: "Media {current} of {total}",
     },
-    services: {
-      label: "— SERVICES",
-      title: "Services",
-      description: "Digital solutions for businesses that need to look better, sell more, or automate processes.",
-      moreInfo: "More info",
-      request: "Request",
-      customLabel: "CUSTOM",
-      customTitle: "Need custom software?",
-      customDescription:
-        "I build specific solutions for internal processes, MVPs, admin dashboards, or tools that do not fit a standard template.",
+    community: {
+      title: "Active member of the tech community",
+      recognition: "Awarded at two hackathons",
+      photos: {
+        speaking: "Speaking with a microphone at a tech event",
+        presentation: "Presentation to an audience at a hackathon",
+        trophy: "A hackathon trophy",
+      },
     },
     stack: {
       label: "— STACK",
@@ -846,43 +767,13 @@ export const dictionaries: Record<Language, Dictionary> = {
     },
     forms: {
       common: {
-        name: "Name",
         namePlaceholder: "Enter your full name",
-        email: "Email",
         emailPlaceholder: "Enter your main email",
-        phone: "WhatsApp / Phone",
-        phoneHelper: "Example: +1 555 123 4567",
         phonePlaceholder: "Enter your WhatsApp or phone",
-        message: "Message",
-        messageMaxHelper: "Maximum 500 characters.",
         messagePlaceholder: "Tell me briefly what you need…",
-        optional: "Optional",
         requiredFieldsMessage: "Complete the required fields to send your request.",
         submit: "Send request",
         submitting: "Sending request…",
-        retry: "Retry",
-        contactWhatsApp: "Contact via WhatsApp →",
-      },
-      fields: {
-        websiteUrl: "Website URL",
-        websiteUrlHelper: "Example: https://yoursite.com",
-        websiteUrlPlaceholder: "Enter your website URL",
-        projectType: "Project type",
-        projectTypePersonal: "Personal",
-        projectTypeBusiness: "Brand / company",
-        brandName: "Brand / company name",
-        brandNamePlaceholder: "Enter your brand or company name",
-        social: "Social profile",
-        socialHelper: "URL or username is accepted.",
-        socialPlaceholder: "Enter your profile or @username",
-        automationType: "Automation type",
-        automationCustomerService: "Customer service",
-        automationBusinessProcesses: "Business processes",
-        automationOther: "Other",
-        business: "Company / business",
-        businessPlaceholder: "Enter your business name or industry",
-        budget: "Budget",
-        budgetPlaceholder: "e.g. $1000, USD 500, to define…",
       },
       errors: {
         required: "This field is required.",
@@ -902,13 +793,6 @@ export const dictionaries: Record<Language, Dictionary> = {
         timezoneRequired: "A valid time zone could not be identified.",
       },
       success: {
-        title: "Request sent",
-        message:
-          "I received your request. To move faster and keep the conversation going, you can continue on WhatsApp.",
-        meeting: "Schedule a call",
-        meetingUnavailable: "Schedule a meeting directly from the portfolio — coming soon",
-        whatsApp: "Continue on WhatsApp →",
-        emptyMessageFallback: "No additional message",
         fallbacks: {
           name: "Name not provided",
           email: "Email not provided",

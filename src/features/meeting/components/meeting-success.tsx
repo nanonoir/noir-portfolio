@@ -1,7 +1,9 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
-import { ActionLink, Button, HandwrittenIcon } from "@/components/ui";
+import { HandwrittenIcon } from "@/components/ui";
+import { Button } from "@/components/ui/raw/button";
+import { Card } from "@/components/ui/raw/card";
 
 type MeetingSuccessProps = {
   dictionary: Dictionary;
@@ -11,7 +13,7 @@ type MeetingSuccessProps = {
 
 export function MeetingSuccess({ dictionary, onClose, whatsappUrl }: MeetingSuccessProps) {
   return (
-    <div className="space-y-5" role="status" aria-live="polite">
+    <Card aria-live="polite" role="status" size="sm">
       <div className="space-y-3">
         <p className="mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
           {dictionary.meeting.title}
@@ -28,18 +30,24 @@ export function MeetingSuccess({ dictionary, onClose, whatsappUrl }: MeetingSucc
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button onClick={onClose}>{dictionary.meeting.actions.close}</Button>
+        <Button type="button" onClick={onClose}>{dictionary.meeting.actions.close}</Button>
         {whatsappUrl ? (
-          <ActionLink
-            href={whatsappUrl}
-            label={dictionary.meeting.actions.whatsapp}
-            rel="noreferrer"
-            size="md"
-            target="_blank"
-            variant="outlined"
-          />
+          <Button
+            nativeButton={false}
+            render={<a href={whatsappUrl} rel="noreferrer" target="_blank" />}
+            role="link"
+            variant="outline"
+            onKeyDown={(event) => {
+              if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+            }}
+            onKeyUp={(event) => {
+              if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+            }}
+          >
+            {dictionary.meeting.actions.whatsapp}
+          </Button>
         ) : null}
       </div>
-    </div>
+    </Card>
   );
 }

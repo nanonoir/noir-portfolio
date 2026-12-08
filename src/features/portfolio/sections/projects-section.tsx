@@ -1,10 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { type PointerEvent, useEffect, useId, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { projects, type Project, type ProjectMedia } from "@/data/content";
-import { Chip, HandwrittenIcon, SectionHeading, SectionShell } from "@/components/ui";
+import { Container } from "@/components/layout/container";
+import { Section } from "@/components/layout/section";
+import { Cluster } from "@/components/layout/cluster";
+import { HandwrittenIcon, SectionHeading } from "@/components/ui";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/raw/accordion";
+import { Badge } from "@/components/ui/raw/badge";
+import { Button } from "@/components/ui/raw/button";
 
 function ProjectAction({ link }: { link: Project["links"][number] }) {
   const { dictionary } = useLanguage();
@@ -13,27 +19,30 @@ function ProjectAction({ link }: { link: Project["links"][number] }) {
 
   if (!link.href) {
     return (
-      <button
-        aria-label={label}
-        className="mono inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-        type="button"
-      >
+      <Button aria-label={label} className="font-mono" disabled size="sm" type="button" variant="outline">
         {label}
         <HandwrittenIcon className="size-3.5" fallbackSrc={link.kind === "github" ? undefined : "request"} icon={icon} size={14} />
-      </button>
+      </Button>
     );
   }
 
   return (
-    <a
-      className="mono inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-      href={link.href}
-      rel="noreferrer"
-      target="_blank"
+    <Button
+      className="font-mono"
+      nativeButton={false}
+      render={<a href={link.href} rel="noreferrer" target="_blank" />}
+      size="sm"
+      variant="outline"
+      onKeyDown={(event) => {
+        if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+      }}
+      onKeyUp={(event) => {
+        if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+      }}
     >
       {label}
       <HandwrittenIcon className="size-3.5" fallbackSrc={link.kind === "github" ? undefined : "request"} icon={icon} size={14} />
-    </a>
+    </Button>
   );
 }
 
@@ -193,34 +202,40 @@ function ProjectMediaCarousel({ active, project }: { active: boolean; project: P
         )}
 
         {isVideoMedia ? (
-          <button
+          <Button
             aria-label={paused ? dictionary.projects.playLabel : dictionary.projects.pauseLabel}
-            className="absolute right-4 bottom-4 grid size-10 place-items-center rounded-full border border-border bg-background/80 text-foreground backdrop-blur transition-colors hover:bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-            onClick={() => setPaused((value) => !value)}
+            className="absolute right-4 bottom-4"
+            size="icon"
             type="button"
+            variant="secondary"
+            onClick={() => setPaused((value) => !value)}
           >
             <HandwrittenIcon className="size-4" icon={paused ? "play" : "pause"} />
-          </button>
+          </Button>
         ) : null}
 
         {hasMultipleMedia ? (
           <>
-            <button
+            <Button
               aria-label={dictionary.projects.previousMediaLabel}
-              className="absolute top-1/2 left-4 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-border bg-background/80 backdrop-blur transition-colors hover:bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-              onClick={() => goToMedia(activeIndex - 1)}
+              className="absolute top-1/2 left-4 -translate-y-1/2"
+              size="icon"
               type="button"
+              variant="secondary"
+              onClick={() => goToMedia(activeIndex - 1)}
             >
               <HandwrittenIcon className="size-4 -scale-x-100" icon="rightArrow" />
-            </button>
-            <button
+            </Button>
+            <Button
               aria-label={dictionary.projects.nextMediaLabel}
-              className="absolute top-1/2 right-4 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-border bg-background/80 backdrop-blur transition-colors hover:bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-              onClick={() => goToMedia(activeIndex + 1)}
+              className="absolute top-1/2 right-4 -translate-y-1/2"
+              size="icon"
               type="button"
+              variant="secondary"
+              onClick={() => goToMedia(activeIndex + 1)}
             >
               <HandwrittenIcon className="size-4" icon="rightArrow" />
-            </button>
+            </Button>
           </>
         ) : null}
       </div>
@@ -230,38 +245,29 @@ function ProjectMediaCarousel({ active, project }: { active: boolean; project: P
   );
 }
 
-function ProjectPanel({ active, panelId, project, resetKey }: { active: boolean; panelId: string; project: Project; resetKey: number }) {
+function ProjectPanel({ active, project, resetKey }: { active: boolean; project: Project; resetKey: number }) {
   const { dictionary, language } = useLanguage();
 
   return (
-    <div
-      className={`grid overflow-hidden transition-all duration-500 ease-out motion-reduce:transition-none ${
-        active ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-      }`}
-      id={panelId}
-    >
-      <div className="min-h-0">
-        <div className="grid gap-8 border-t border-border px-5 py-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8 lg:py-8">
-          <ProjectMediaCarousel active={active} key={`${project.id}-${resetKey}`} project={project} />
-          <div className="space-y-6">
-            <p className="max-w-xl text-sm leading-7 text-body-foreground">{project.description[language]}</p>
-            {project.inDevelopment ? (
-              <p className="mono inline-flex rounded-full border border-border bg-surface px-3 py-1 text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-                {dictionary.projects.inDevelopment}
-              </p>
-            ) : null}
-            <div className="flex flex-wrap gap-2">
-              {project.tech.map((tech) => (
-                <Chip key={`${project.id}-${tech}`}>{tech}</Chip>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {project.links.map((link) => (
-                <ProjectAction key={`${project.id}-${link.kind}-${link.labelKey}`} link={link} />
-              ))}
-            </div>
-          </div>
-        </div>
+    <div className="grid gap-8 border-t border-border py-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-8">
+      <ProjectMediaCarousel active={active} key={`${project.id}-${resetKey}`} project={project} />
+      <div className="space-y-6">
+        <p className="max-w-xl text-sm leading-7 text-body-foreground">{project.description[language]}</p>
+        {project.inDevelopment ? (
+          <Badge className="font-mono uppercase" variant="outline">
+            {dictionary.projects.inDevelopment}
+          </Badge>
+        ) : null}
+        <Cluster gap="sm">
+          {project.tech.map((tech) => (
+            <Badge className="font-mono" key={`${project.id}-${tech}`} variant="outline">{tech}</Badge>
+          ))}
+        </Cluster>
+        <Cluster gap="sm">
+          {project.links.map((link) => (
+            <ProjectAction key={`${project.id}-${link.kind}-${link.labelKey}`} link={link} />
+          ))}
+        </Cluster>
       </div>
     </div>
   );
@@ -270,7 +276,6 @@ function ProjectPanel({ active, panelId, project, resetKey }: { active: boolean;
 export function ProjectsSection() {
   const { dictionary } = useLanguage();
   const sectionRef = useRef<HTMLElement | null>(null);
-  const idPrefix = useId();
   const [openedProject, setOpenedProject] = useState<Project["id"] | null>(null);
   const [mediaResetKey, setMediaResetKey] = useState(0);
   const hasEnteredView = useRef(false);
@@ -335,59 +340,56 @@ export function ProjectsSection() {
     if (prefersReducedMotion) {
       window.requestAnimationFrame(doScroll);
     } else {
-      // The collapsing sibling owns transitionend, so use a fixed delay.
+      // The accordion panel height settles before the opened item is scrolled into view.
       setTimeout(doScroll, 520);
     }
   }
 
-  function toggleProject(projectId: Project["id"]) {
+  function handleOpenChange(next: string[]) {
+    const nextOpen = (next[0] as Project["id"] | undefined) ?? null;
     hasAutoOpened.current = true;
     setMediaResetKey((resetKey) => resetKey + 1);
-    setOpenedProject((current) => {
-      const nextOpen = current === projectId ? null : projectId;
-      if (nextOpen !== null) {
-        scrollProjectIntoView(nextOpen);
-      }
-      return nextOpen;
-    });
+    setOpenedProject(nextOpen);
+    if (nextOpen !== null) {
+      scrollProjectIntoView(nextOpen);
+    }
   }
 
   return (
-    <SectionShell id="projects" ref={sectionRef}>
-      <SectionHeading description={dictionary.projects.description} label={dictionary.projects.label} title={dictionary.projects.title} />
-      <div className="overflow-hidden rounded-[28px] border border-border bg-card">
-        {projects.map((project, index) => {
-          const panelId = `${idPrefix}-${project.id}-panel`;
-          const active = openedProject === project.id;
+    <Section className="portfolio-contrast portfolio-projects scroll-mt-[var(--scroll-header-offset)] py-24 lg:py-32" id="projects" ref={sectionRef} spacing="none">
+      <Container>
+        <SectionHeading description={dictionary.projects.description} label={dictionary.projects.label} title={dictionary.projects.title} />
+        <Accordion keepMounted value={openedProject ? [openedProject] : []} onValueChange={handleOpenChange}>
+          {projects.map((project, index) => {
+            const active = openedProject === project.id;
 
-          return (
-            <article
-              className={index > 0 ? "border-t border-border" : undefined}
-              data-project-id={project.id}
-              key={project.id}
-              style={{ scrollMarginTop: "var(--scroll-header-offset)" }}
-            >
-              <button
-                aria-controls={panelId}
-                aria-expanded={active}
-                className="group flex w-full items-center gap-4 px-5 py-5 text-left transition-colors hover:bg-foreground/[0.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-foreground lg:px-8 lg:py-6"
-                onClick={() => toggleProject(project.id)}
-                type="button"
+            return (
+              <AccordionItem
+                data-project-id={project.id}
+                key={project.id}
+                style={{ scrollMarginTop: "var(--scroll-header-offset)" }}
+                value={project.id}
               >
-                <span className="mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
-                <span className="min-w-0 flex-1">
-                  <h3 className="block text-lg font-semibold tracking-[-0.02em] text-foreground">{project.name}</h3>
-                  <span className="mono mt-1 block text-[11px] tracking-[0.08em] text-muted-foreground uppercase">{project.tag}</span>
-                </span>
-                <span className="grid size-9 shrink-0 place-items-center rounded-full border border-border transition-transform duration-300 group-hover:border-border-strong">
-                  <span className={`text-2xl leading-none transition-transform duration-300 ${active ? "rotate-45" : "rotate-0"}`}>+</span>
-                </span>
-              </button>
-              <ProjectPanel active={active} panelId={panelId} project={project} resetKey={active ? mediaResetKey : 0} />
-            </article>
-          );
-        })}
-      </div>
-    </SectionShell>
+                <AccordionTrigger className="px-1 py-5 lg:py-6">
+                  <span className="flex min-w-0 flex-1 items-center gap-4">
+                    <span className="mono text-xs font-normal text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-lg font-semibold tracking-[-0.02em] text-foreground">{project.name}</span>
+                      <span className="mono mt-1 block text-[11px] font-normal tracking-[0.08em] text-muted-foreground uppercase">{project.tag}</span>
+                    </span>
+                  </span>
+                  <span className="project-disclosure grid size-9 shrink-0 place-items-center rounded-full border border-border">
+                    <span className="text-2xl leading-none">+</span>
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <ProjectPanel active={active} project={project} resetKey={active ? mediaResetKey : 0} />
+                </AccordionContent>
+              </AccordionItem>
+            );
+          })}
+        </Accordion>
+      </Container>
+    </Section>
   );
 }

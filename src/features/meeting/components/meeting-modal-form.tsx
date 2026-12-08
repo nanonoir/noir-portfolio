@@ -1,12 +1,17 @@
 "use client";
 
-import type { FormEventHandler } from "react";
-import type { UseFormReturn } from "react-hook-form";
+import type { FormEvent, FormEventHandler, InputHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { Controller, type UseFormRegisterReturn, type UseFormReturn } from "react-hook-form";
 
 import type { Dictionary } from "@/lib/i18n";
-import { Button, FormError, HandwrittenIcon, Label, Select } from "@/components/ui";
+import { FormError, HandwrittenIcon, Label } from "@/components/ui";
+import { Button } from "@/components/ui/raw/button";
+import { Input } from "@/components/ui/raw/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/raw/select";
+import { Textarea } from "@/components/ui/raw/textarea";
+import { isAllowedNameInsertion } from "@/features/service-request/components/service-form-fields";
+import { meetingReasons } from "../lib/schemas";
 import type { MeetingFormValues } from "../lib/meeting-payload-mapper";
-import { TextAreaField, TextField } from "@/features/service-request/components/service-form-fields";
 
 type MeetingModalFormProps = {
   dictionary: Dictionary;
@@ -20,6 +25,8 @@ type MeetingModalFormProps = {
   selectedTime: string;
 };
 
+const PHONE_CHAR_REGEX = /^[+0-9]$/;
+
 function translateError(dictionary: Dictionary, message?: string) {
   if (!message) return undefined;
 
@@ -29,6 +36,108 @@ function translateError(dictionary: Dictionary, message?: string) {
 
 function FieldError({ dictionary, id, message }: { dictionary: Dictionary; id: string; message?: string }) {
   return <FormError id={id}>{translateError(dictionary, message)}</FormError>;
+}
+
+function handleNameBeforeInput(event: FormEvent<HTMLInputElement>) {
+  const insertion = event as FormEvent<HTMLInputElement> & { data: string | null };
+  if (insertion.data && !isAllowedNameInsertion(insertion.data)) {
+    event.preventDefault();
+  }
+}
+
+function isAllowedPhoneInsertion(data: string) {
+  return data.length > 0 && Array.from(data).every((character) => PHONE_CHAR_REGEX.test(character));
+}
+
+function handlePhoneBeforeInput(event: FormEvent<HTMLInputElement>) {
+  const insertion = event as FormEvent<HTMLInputElement> & { data: string | null };
+  if (!insertion.data) return;
+  if (!isAllowedPhoneInsertion(insertion.data)) {
+    event.preventDefault();
+    return;
+  }
+  // Allow "+" only at the start (when the current value is empty).
+  if (
+    insertion.data.includes("+")
+    && (insertion.data[0] !== "+" || insertion.data.indexOf("+", 1) !== -1 || event.currentTarget.value.length > 0)
+  ) {
+    event.preventDefault();
+  }
+}
+
+function MeetingTextField({
+  dictionary,
+  error,
+  label,
+  name,
+  registration,
+  required = false,
+  variant,
+  ...props
+}: {
+  dictionary: Dictionary;
+  error?: string;
+  label: string;
+  name: string;
+  registration: UseFormRegisterReturn;
+  required?: boolean;
+  variant?: "name" | "phone";
+} & InputHTMLAttributes<HTMLInputElement>) {
+  const errorId = `${name}-error`;
+  const translatedError = translateError(dictionary, error);
+  const variantProps = variant === "name"
+    ? { autoComplete: "name" as const, inputMode: "text" as const, onBeforeInput: handleNameBeforeInput }
+    : variant === "phone"
+      ? { autoComplete: "tel" as const, inputMode: "tel" as const, onBeforeInput: handlePhoneBeforeInput }
+      : {};
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={name} required={required}>{label}</Label>
+      <Input
+        aria-describedby={translatedError ? errorId : undefined}
+        aria-invalid={Boolean(translatedError)}
+        id={name}
+        {...variantProps}
+        {...registration}
+        {...props}
+      />
+      <FieldError dictionary={dictionary} id={errorId} message={error} />
+    </div>
+  );
+}
+
+function MeetingTextAreaField({
+  dictionary,
+  error,
+  label,
+  name,
+  registration,
+  ...props
+}: {
+  dictionary: Dictionary;
+  error?: string;
+  label: string;
+  name: string;
+  registration: UseFormRegisterReturn;
+} & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const errorId = `${name}-error`;
+  const translatedError = translateError(dictionary, error);
+
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={name}>{label}</Label>
+      <Textarea
+        aria-describedby={translatedError ? errorId : undefined}
+        aria-invalid={Boolean(translatedError)}
+        id={name}
+        rows={6}
+        {...registration}
+        {...props}
+      />
+      <FieldError dictionary={dictionary} id={errorId} message={error} />
+    </div>
+  );
 }
 
 export function MeetingModalForm({
@@ -43,6 +152,11 @@ export function MeetingModalForm({
   selectedTime,
 }: MeetingModalFormProps) {
   const errors = form.formState.errors;
+  const reasonItems = {
+    project: dictionary.meeting.reasons.project,
+    job: dictionary.meeting.reasons.job,
+    general: dictionary.meeting.reasons.general,
+  };
 
   return (
     <form className="space-y-5" id={formId} noValidate onSubmit={onSubmit}>
@@ -69,42 +183,72 @@ export function MeetingModalForm({
         <div className="min-w-0 space-y-4">
           {isContactOrigin ? (
             <>
-              <TextField dictionary={dictionary} error={errors.name?.message} label={dictionary.meeting.fields.name} name="name" placeholder={dictionary.forms.common.namePlaceholder} registration={form.register("name")} required variant="name" />
-              <TextField autoComplete="email" dictionary={dictionary} error={errors.email?.message} label={dictionary.meeting.fields.email} name="email" placeholder={dictionary.forms.common.emailPlaceholder} registration={form.register("email")} required type="email" />
-              <TextField dictionary={dictionary} error={errors.phone?.message} label={dictionary.meeting.fields.phone} name="phone" placeholder={dictionary.forms.common.phonePlaceholder} registration={form.register("phone")} required type="tel" variant="phone" />
+              <MeetingTextField dictionary={dictionary} error={errors.name?.message} label={dictionary.meeting.fields.name} name="name" placeholder={dictionary.forms.common.namePlaceholder} registration={form.register("name")} required variant="name" />
+              <MeetingTextField autoComplete="email" dictionary={dictionary} error={errors.email?.message} label={dictionary.meeting.fields.email} name="email" placeholder={dictionary.forms.common.emailPlaceholder} registration={form.register("email")} required type="email" />
+              <MeetingTextField dictionary={dictionary} error={errors.phone?.message} label={dictionary.meeting.fields.phone} name="phone" placeholder={dictionary.forms.common.phonePlaceholder} registration={form.register("phone")} required type="tel" variant="phone" />
               <div className="space-y-2">
                 <Label htmlFor="reason" required>{dictionary.meeting.fields.reason}</Label>
-                <Select id="reason" aria-describedby={errors.reason ? "reason-error" : undefined} aria-invalid={Boolean(errors.reason)} {...form.register("reason")}>
-                  <option value="">{dictionary.meeting.fields.reason}</option>
-                  <option value="project">{dictionary.meeting.reasons.project}</option>
-                  <option value="job">{dictionary.meeting.reasons.job}</option>
-                  <option value="general">{dictionary.meeting.reasons.general}</option>
-                </Select>
+                <Controller
+                  control={form.control}
+                  name="reason"
+                  render={({ field }) => (
+                    <Select
+                      items={reasonItems}
+                      name={field.name}
+                      value={field.value ?? null}
+                      onValueChange={(next) => {
+                        field.onChange(next ?? undefined);
+                      }}
+                      // Focus moves into the popup while it is open, so the field
+                      // counts as blurred only once the popup closes.
+                      onOpenChange={(open) => {
+                        if (!open) field.onBlur();
+                      }}
+                    >
+                      <SelectTrigger
+                        aria-describedby={errors.reason ? "reason-error" : undefined}
+                        aria-invalid={Boolean(errors.reason)}
+                        className="w-full"
+                        id="reason"
+                        ref={field.ref}
+                        onBlur={(event) => {
+                          if (event.currentTarget.getAttribute("aria-expanded") !== "true") field.onBlur();
+                        }}
+                      >
+                        <SelectValue placeholder={dictionary.meeting.fields.reason} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {meetingReasons.map((value) => (
+                          <SelectItem key={value} value={value}>{reasonItems[value]}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
                 <FieldError dictionary={dictionary} id="reason-error" message={errors.reason?.message} />
               </div>
             </>
           ) : null}
 
-          <TextAreaField dictionary={dictionary} error={errors.message?.message} label={dictionary.meeting.fields.message} name="message" placeholder={dictionary.forms.common.messagePlaceholder} registration={form.register("message")} />
+          <MeetingTextAreaField dictionary={dictionary} error={errors.message?.message} label={dictionary.meeting.fields.message} name="message" placeholder={dictionary.forms.common.messagePlaceholder} registration={form.register("message")} />
         </div>
 
         <div className="min-w-0 space-y-3">
           <div aria-live="polite" className="rounded-2xl border border-border bg-surface/20 px-4 py-4" role="group">
-            <p className="text-sm font-medium text-foreground">{dictionary.meeting.fields.date} / {dictionary.meeting.fields.time}</p>
+            <p className="text-sm font-semibold text-foreground">{dictionary.meeting.fields.date} / {dictionary.meeting.fields.time}</p>
             <p className="mt-1 text-base text-body-foreground md:text-sm">{selectedDate && selectedTime ? `${selectedDate} · ${selectedTime}` : dictionary.meeting.dateTime.open}</p>
             <Button
               aria-describedby={errors.date || errors.time ? "meeting-date-time-error" : undefined}
               aria-invalid={Boolean(errors.date || errors.time)}
               className="mt-3"
               data-field-id="date time"
-              icon={<HandwrittenIcon className="size-4" icon="calendar" />}
-              iconPosition="start"
               id="meeting-date-time-selector"
-              onClick={onOpenDateTime}
               type="button"
-              variant="outlined"
+              variant="outline"
+              onClick={onOpenDateTime}
             >
-              {dictionary.meeting.dateTime.open}
+              <HandwrittenIcon className="size-4" icon="calendar" />
+              <span>{dictionary.meeting.dateTime.open}</span>
             </Button>
           </div>
           {errors.date?.message || errors.time?.message ? <FieldError dictionary={dictionary} id="meeting-date-time-error" message={errors.date?.message || errors.time?.message} /> : null}

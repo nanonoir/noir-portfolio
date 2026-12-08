@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Dictionary, Language } from "@/lib/i18n";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/raw/button";
 import { AvailabilityCalendar, type AvailabilityCalendarSelection } from "@/features/meeting/components/availability-calendar";
 import { getVisitorTimeZone, isValidTimeZone } from "@/features/meeting/lib/date-time-constants";
 import { contactLinks } from "@/data/content";
@@ -152,14 +152,20 @@ export function ProposalForm({ dictionary, language, meetingId }: ProposalFormPr
       {card ? (
         <ActionResultCard {...card}>
           {state === PROPOSAL_FORM_STATES.UNAVAILABLE ? (
-            <a
-              className="inline-flex items-center justify-center rounded-full border border-foreground/20 px-5 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:text-sm"
-              href={contactLinks.whatsApp}
-              rel="noreferrer"
-              target="_blank"
+            <Button
+              nativeButton={false}
+              render={<a href={contactLinks.whatsApp} rel="noreferrer" target="_blank" />}
+              role="link"
+              variant="outline"
+              onKeyDown={(event) => {
+                if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+              }}
+              onKeyUp={(event) => {
+                if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+              }}
             >
               {dictionary.meeting.actions.whatsapp}
-            </a>
+            </Button>
           ) : null}
         </ActionResultCard>
       ) : null}
@@ -174,12 +180,12 @@ export function ProposalForm({ dictionary, language, meetingId }: ProposalFormPr
         whatsappUrl={contactLinks.whatsApp}
       />
       <section aria-live="polite" className="rounded-2xl border border-border bg-surface/20 p-4">
-        <h2 className="text-base font-medium text-foreground md:text-sm">{dictionary.meet.action.proposalSelectedSlot}</h2>
+        <h2 className="text-base font-semibold text-foreground md:text-sm">{dictionary.meet.action.proposalSelectedSlot}</h2>
         <p className="mt-1 text-base text-body-foreground md:text-sm">
           {selection.date && selection.time ? `${selection.date} · ${selection.time} · ${timeZone}` : dictionary.meet.action.proposalSelectSlot}
         </p>
       </section>
-      <Button disabled={!canSubmit} onClick={() => void handleSubmit()}>
+      <Button disabled={!canSubmit} type="button" onClick={() => void handleSubmit()}>
         {isSubmitting ? dictionary.meet.action.submitting : dictionary.meet.action.submit}
       </Button>
     </div>

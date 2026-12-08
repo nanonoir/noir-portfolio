@@ -1,7 +1,8 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
-import { ActionLink, Button } from "@/components/ui";
+import { Button } from "@/components/ui/raw/button";
+import { Card } from "@/components/ui/raw/card";
 import { createWhatsAppUrl } from "@/features/service-request/lib/whatsapp-link";
 
 type MeetingErrorProps = {
@@ -17,29 +18,35 @@ export function MeetingError({ code, dictionary, message, onBackToForm, onRetry,
   const whatsappUrl = createWhatsAppUrl(whatsappMessage);
 
   return (
-    <div className="space-y-5" role="alert" aria-live="assertive">
-      <div className="space-y-3 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-4">
-        <p className="mono text-[11px] tracking-[0.18em] text-red-500 uppercase">
+    <Card aria-live="assertive" role="alert" size="sm">
+      <div className="status-danger space-y-3 rounded-2xl px-4 py-4">
+        <p className="mono text-[11px] tracking-[0.18em] uppercase">
           {dictionary.meeting.error.title}
         </p>
-        <p className="text-base leading-7 text-red-500 md:text-sm md:leading-6">
+        <p className="text-base leading-7 md:text-sm md:leading-6">
           {message || dictionary.meeting.error.message}
         </p>
-        {code ? <p className="mono text-[11px] tracking-[0.12em] text-red-500/80">{code}</p> : null}
+        {code ? <p className="mono text-[11px] tracking-[0.12em] opacity-80">{code}</p> : null}
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button variant="outlined" onClick={onBackToForm}>{dictionary.meeting.actions.backToForm}</Button>
-        <Button onClick={onRetry}>{dictionary.meeting.actions.retry}</Button>
-        <ActionLink
-          href={whatsappUrl}
-          label={dictionary.meeting.actions.whatsapp}
-          rel="noreferrer"
-          size="md"
-          target="_blank"
-          variant="outlined"
-        />
+        <Button type="button" variant="outline" onClick={onBackToForm}>{dictionary.meeting.actions.backToForm}</Button>
+        <Button type="button" onClick={onRetry}>{dictionary.meeting.actions.retry}</Button>
+        <Button
+          nativeButton={false}
+          render={<a href={whatsappUrl} rel="noreferrer" target="_blank" />}
+          role="link"
+          variant="outline"
+          onKeyDown={(event) => {
+            if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+          }}
+          onKeyUp={(event) => {
+            if (event.key === " " && event.currentTarget.tagName === "A" && event.currentTarget.hasAttribute("href")) event.preventBaseUIHandler();
+          }}
+        >
+          {dictionary.meeting.actions.whatsapp}
+        </Button>
       </div>
-    </div>
+    </Card>
   );
 }

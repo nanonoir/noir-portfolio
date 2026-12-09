@@ -10,12 +10,18 @@ import {
   blotOpacity,
   blotOutline,
   blotTarget,
+  inkOpacity,
+  quantise,
   ribbonOutline,
+  RING_LIFE_MS,
+  ringDuration,
+  ringPoints,
   STROKE_LIFE_MS,
   strokeRuns,
   WET_MS,
   type Blot,
   type InkPoint,
+  type Rect,
 } from "./ink-engine";
 
 /**
@@ -29,10 +35,77 @@ import {
  * erased out of the ink so it reads as absorbed. Points and blots live in page
  * coordinates, so ink stays on the paper when the page scrolls.
  *
+ * Hovering an interactive element circles it with a hand-drawn ring of the
+ * same ink, which stays wet while the pointer is on it and dries once it
+ * leaves. The pen does not pool over those elements, so a blot never hides a
+ * label.
+ *
  * Its colour is the theme ink, or the contrast foreground over a
  * `.portfolio-contrast` band. It only runs with a fine pointer that can hover
  * and without reduced motion.
  */
+
+/** Elements the pen circles. Checkboxes and radios defer to their label when they have one. */
+const INTERACTIVE = [
+  "a[href]",
+  "button",
+  "input:not([type='hidden'])",
+  "select",
+  "textarea",
+  "summary",
+  "label:has(input)",
+  "[role='button']",
+  "[role='link']",
+  "[role='tab']",
+  "[role='checkbox']",
+  "[role='radio']",
+  "[role='switch']",
+  "[role='menuitem']",
+  "[role='option']",
+  "[tabindex]:not([tabindex='-1'])",
+].join(", ");
+
+type RingReason = "hover" | "focus";
+
+interface Ring {
+  element: Element;
+  seed: number;
+  born: number;
+  /** Draw-in time; 0 draws it whole at once. */
+  duration: number;
+  released: number | null;
+  reasons: Set<RingReason>;
+  /** Last known box, in page coordinates, kept once the element is gone. */
+  rect: Rect;
+}
+
+function interactiveTarget(node: EventTarget | null) {
+  if (!(node instanceof Element)) {
+    return null;
+  }
+
+  const hit = node.closest(INTERACTIVE);
+
+  if (!hit || hit.matches(":disabled, [aria-disabled='true']")) {
+    return null;
+  }
+
+  return hit.matches("input[type='checkbox'], input[type='radio']") ? (hit.closest("label") ?? hit) : hit;
+}
+
+function pageRect(element: Element): Rect | null {
+  const box = element.getBoundingClientRect();
+
+  if (box.width === 0 && box.height === 0) {
+    return null;
+  }
+
+  return { x: box.left + window.scrollX, y: box.top + window.scrollY, width: box.width, height: box.height };
+}
+
+function easeOut(value: number) {
+  return 1 - Math.pow(1 - Math.min(1, Math.max(0, value)), 3);
+}
 
 const MIN_WIDTH = 3.5;
 const MAX_WIDTH = 13;
@@ -128,6 +201,10 @@ export function InkTrail() {
     let brushY = 0;
     let brushWidth = MAX_WIDTH;
     let restingSince: number | null = null;
+    let rings: Ring[] = [];
+    let hovered: Element | null = null;
+    let pointerX = 0;
+    let pointerY = 0;
 
     const enabled = () => finePointer.matches && !reducedMotion.matches;
 
@@ -180,7 +257,9 @@ export function InkTrail() {
       }
 
       // A resting pen pools ink; moving on lifts it and the pool starts to dry.
-      if (speed >= REST_SPEED) {
+      // Over an interactive element the ring marks the spot and a blot would
+      // only hide its label, so the pen does not pool there.
+      if (speed >= REST_SPEED || hovered !== null) {
         releasePool(now);
         return;
       }
@@ -266,6 +345,89 @@ export function InkTrail() {
       });
     };
 
+    const engage = (element: Element, reason: RingReason) => {
+      const existing = rings.find((ring) => ring.element === element);
+
+      if (existing) {
+        existing.reasons.add(reason);
+        existing.released = null;
+      } else {
+        const rect = pageRect(element);
+
+        if (!rect) {
+          return;
+        }
+
+        rings.push({
+          element,
+          seed: nextId,
+          born: performance.now(),
+          duration: reducedMotion.matches ? 0 : ringDuration(rect),
+          released: null,
+          reasons: new Set([reason]),
+          rect,
+        });
+        nextId += 1;
+      }
+
+      start();
+    };
+
+    const disengage = (element: Element, reason: RingReason) => {
+      const ring = rings.find((candidate) => candidate.element === element);
+
+      if (!ring) {
+        return;
+      }
+
+      ring.reasons.delete(reason);
+
+      if (ring.reasons.size === 0 && ring.released === null) {
+        ring.released = performance.now();
+        start();
+      }
+    };
+
+    const updateHover = (element: Element | null) => {
+      if (element === hovered) {
+        return;
+      }
+
+      if (hovered) {
+        disengage(hovered, "hover");
+      }
+
+      hovered = element;
+
+      if (element) {
+        engage(element, "hover");
+      }
+    };
+
+    const paintRings = (now: number, scrollX: number, scrollY: number) => {
+      rings.forEach((ring) => {
+        // Follow the element while it is on the page; a gone element keeps its last box.
+        const rect = ring.element.isConnected ? pageRect(ring.element) : null;
+
+        if (rect) {
+          ring.rect = rect;
+        }
+
+        const progress = ring.duration === 0 ? 1 : easeOut((now - ring.born) / ring.duration);
+        const opacity = ring.released === null ? 1 : quantise(inkOpacity(now - ring.released, RING_LIFE_MS));
+
+        if (opacity <= 0) {
+          return;
+        }
+
+        const tone = ring.element.closest(".portfolio-contrast") ? 1 : 0;
+        context.globalAlpha = opacity;
+        context.fillStyle = tones[tone];
+        tracePolygon(context, ribbonOutline(ringPoints(ring.rect, ring.seed, progress)), scrollX, scrollY);
+        context.fill();
+      });
+    };
+
     /** Erases a paper grain out of the ink, anchored to the page so it does not swim on scroll. */
     const paintGrain = (scrollX: number, scrollY: number) => {
       if (!grainPattern) {
@@ -290,6 +452,7 @@ export function InkTrail() {
 
       points = points.filter((point) => now - point.born < STROKE_LIFE_MS);
       blots = blots.filter((blot) => blot.released === null || now - blot.released < BLOT_LIFE_MS);
+      rings = rings.filter((ring) => ring.released === null || now - ring.released < RING_LIFE_MS);
       clear();
 
       const scrollX = window.scrollX;
@@ -298,6 +461,8 @@ export function InkTrail() {
       paintStroke(now, scrollX, scrollY);
       paintBlots(now, scrollX, scrollY);
       paintGrain(scrollX, scrollY);
+      // Rings go on after the grain: an indicator stays crisp.
+      paintRings(now, scrollX, scrollY);
       context.globalAlpha = 1;
 
       // Animate while anything is drying, spreading or catching up; a pen that
@@ -306,8 +471,11 @@ export function InkTrail() {
       const pooling = pool !== null && (pool.target < BLOT_MAX_RADIUS || Math.abs(pool.target - pool.radius) > 0.05);
       const drying = blots.some((blot) => blot.released !== null || Math.abs(blot.target - blot.radius) > 0.05);
       const waitingToPool = hasTarget && pool === null && restingSince !== null;
+      // A ring that is fully drawn and wet only needs a frame when the page
+      // scrolls or resizes, which restart the loop.
+      const ringsMoving = rings.some((ring) => ring.released !== null || now - ring.born < ring.duration);
 
-      if (points.length > 0 || drying || pooling || waitingToPool || !penSettled) {
+      if (points.length > 0 || drying || pooling || waitingToPool || !penSettled || ringsMoving) {
         frame = window.requestAnimationFrame(draw);
       }
     };
@@ -334,13 +502,29 @@ export function InkTrail() {
 
       targetX = x;
       targetY = y;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
       targetTone = event.target instanceof Element && event.target.closest(".portfolio-contrast") ? 1 : 0;
+      updateHover(interactiveTarget(event.target));
       start();
     };
 
     const handleLeave = () => {
       hasTarget = false;
       releasePool(performance.now());
+      updateHover(null);
+    };
+
+    // Scrolling moves the page under a still pointer: re-read what it is over
+    // and redraw rings at their new place. Captured, so inner scrollers count.
+    const handleScroll = () => {
+      if (hasTarget && enabled()) {
+        updateHover(interactiveTarget(document.elementFromPoint(pointerX, pointerY)));
+      }
+
+      if (rings.length > 0 || points.length > 0 || blots.length > 0) {
+        start();
+      }
     };
 
     const handlePreferenceChange = () => {
@@ -349,18 +533,33 @@ export function InkTrail() {
         blots = [];
         pool = null;
         hasTarget = false;
+        updateHover(null);
+        rings = rings.filter((ring) => ring.released === null);
         clear();
+        start();
       }
+    };
+
+    // A resize clears the canvas and a theme change recolours the ink: repaint.
+    const handleResize = () => {
+      resize();
+      start();
+    };
+
+    const handleThemeChange = () => {
+      readTones();
+      start();
     };
 
     readTones();
     resize();
 
-    const themeObserver = new MutationObserver(readTones);
+    const themeObserver = new MutationObserver(handleThemeChange);
     themeObserver.observe(document.documentElement, { attributeFilter: ["class"], attributes: true });
 
     window.addEventListener("pointermove", handleMove, { passive: true });
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("scroll", handleScroll, { capture: true, passive: true });
     document.documentElement.addEventListener("pointerleave", handleLeave);
     finePointer.addEventListener("change", handlePreferenceChange);
     reducedMotion.addEventListener("change", handlePreferenceChange);
@@ -368,7 +567,8 @@ export function InkTrail() {
     return () => {
       themeObserver.disconnect();
       window.removeEventListener("pointermove", handleMove);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("scroll", handleScroll, { capture: true });
       document.documentElement.removeEventListener("pointerleave", handleLeave);
       finePointer.removeEventListener("change", handlePreferenceChange);
       reducedMotion.removeEventListener("change", handlePreferenceChange);

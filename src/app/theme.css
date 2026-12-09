@@ -966,8 +966,8 @@ html {
 }
 
 /*
- * Paper scraps (`PaperScrap`), and Toolbox: four of them laid on a work table.
- * - Table: the hero's 56px grid, drawn still. Toolbox only.
+ * Paper scraps (`PaperScrap`), and Toolbox: four of them laid on the page.
+ * The grid background belongs to the hero only.
  * - Paper: each scrap's silhouette is its own `clip-path` (torn edges are in
  *   px, so a taller scrap keeps the same tear). Two static SVG noise layers
  *   give it its material: fine grain and coarse fibre stretched sideways.
@@ -1008,12 +1008,7 @@ html {
 }
 
 :root [data-style="raw"] .toolbox {
-  --toolbox-rule: color-mix(in srgb, var(--foreground) 9%, transparent);
   --scrap-pad: 1.4375rem;
-  background-image:
-    linear-gradient(to right, var(--toolbox-rule) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--toolbox-rule) 1px, transparent 1px);
-  background-size: 56px 56px;
   overflow-x: clip;
 }
 

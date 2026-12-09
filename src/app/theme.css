@@ -1412,3 +1412,13 @@ html {
     transition: none;
   }
 }
+
+/*
+ * Keyboard focus drawn in ink (`InkTrail`): while the canvas rings an element,
+ * its outline turns transparent instead of going away. It keeps its width, a
+ * failed script leaves the native outline, and forced-colors mode still paints
+ * it. Component indicators that are not an outline (underlines, reveals) stay.
+ */
+[data-ink-focus]:focus-visible {
+  outline-color: transparent !important;
+}

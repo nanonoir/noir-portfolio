@@ -40,9 +40,14 @@ import {
  * leaves. The pen does not pool over those elements, so a blot never hides a
  * label.
  *
- * Its colour is the theme ink, or the contrast foreground over a
- * `.portfolio-contrast` band. It only runs with a fine pointer that can hover
- * and without reduced motion.
+ * Keyboard focus (`:focus-visible`) gets the same ring, text fields included,
+ * on any device: the ring stays wet while the element has focus. With reduced
+ * motion it appears whole instead of drawing in. One element never gets two
+ * rings when it is hovered and focused at once.
+ *
+ * Its colour is the theme ink or the contrast foreground, whichever is closer
+ * to the text colour of the surface underneath. The pen and the hover rings only run with a fine
+ * pointer that can hover and without reduced motion.
  */
 
 /** Elements the pen circles. Checkboxes and radios defer to their label when they have one. */
@@ -66,6 +71,9 @@ const INTERACTIVE = [
 ].join(", ");
 
 type RingReason = "hover" | "focus";
+
+/** Marks an element whose keyboard focus the canvas draws; `theme.css` hides its outline colour. */
+const FOCUS_ATTRIBUTE = "data-ink-focus";
 
 interface Ring {
   element: Element;
@@ -208,12 +216,61 @@ export function InkTrail() {
 
     const enabled = () => finePointer.matches && !reducedMotion.matches;
 
+    // Computed colours may come back in any CSS syntax (oklch, color-mix…), so
+    // luminance is read by painting the colour into a 1px probe.
+    const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const luminanceCache = new Map<string, number>();
+    let toneLuminance: [number, number] = [0, 1];
+    let toneCache = new WeakMap<Element, 0 | 1>();
+
+    const luminance = (color: string) => {
+      const cached = luminanceCache.get(color);
+
+      if (cached !== undefined || !probe) {
+        return cached ?? 0;
+      }
+
+      probe.clearRect(0, 0, 1, 1);
+      probe.fillStyle = "#000";
+      probe.fillStyle = color;
+      probe.fillRect(0, 0, 1, 1);
+      const [red, green, blue] = probe.getImageData(0, 0, 1, 1).data;
+      const value = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+      luminanceCache.set(color, value);
+
+      return value;
+    };
+
+    /**
+     * Ink takes the tone closest to the text colour of the surface it lies on,
+     * so it reads on any paper: contrast sections, dark scraps, either theme.
+     */
+    const toneFor = (element: Element | null): 0 | 1 => {
+      if (!element) {
+        return 0;
+      }
+
+      const cached = toneCache.get(element);
+
+      if (cached !== undefined) {
+        return cached;
+      }
+
+      const text = luminance(getComputedStyle(element).color);
+      const tone = Math.abs(text - toneLuminance[0]) <= Math.abs(text - toneLuminance[1]) ? 0 : 1;
+      toneCache.set(element, tone);
+
+      return tone;
+    };
+
     const readTones = () => {
       const styles = getComputedStyle(document.documentElement);
       tones = [
         styles.getPropertyValue("--nn-ink").trim() || "#111111",
         styles.getPropertyValue("--nn-surface-contrast-foreground").trim() || "#f5f4ef",
       ];
+      toneLuminance = [luminance(tones[0]), luminance(tones[1])];
+      toneCache = new WeakMap();
     };
 
     const resize = () => {
@@ -354,6 +411,7 @@ export function InkTrail() {
       } else {
         const rect = pageRect(element);
 
+        // Nothing to circle: the native outline stays in charge.
         if (!rect) {
           return;
         }
@@ -370,11 +428,19 @@ export function InkTrail() {
         nextId += 1;
       }
 
+      if (reason === "focus") {
+        element.setAttribute(FOCUS_ATTRIBUTE, "");
+      }
+
       start();
     };
 
     const disengage = (element: Element, reason: RingReason) => {
       const ring = rings.find((candidate) => candidate.element === element);
+
+      if (reason === "focus") {
+        element.removeAttribute(FOCUS_ATTRIBUTE);
+      }
 
       if (!ring) {
         return;
@@ -420,7 +486,8 @@ export function InkTrail() {
           return;
         }
 
-        const tone = ring.element.closest(".portfolio-contrast") ? 1 : 0;
+        // The ring lies on the surface around the element, not on the element.
+        const tone = toneFor(ring.element.parentElement ?? ring.element);
         context.globalAlpha = opacity;
         context.fillStyle = tones[tone];
         tracePolygon(context, ribbonOutline(ringPoints(ring.rect, ring.seed, progress)), scrollX, scrollY);
@@ -504,7 +571,7 @@ export function InkTrail() {
       targetY = y;
       pointerX = event.clientX;
       pointerY = event.clientY;
-      targetTone = event.target instanceof Element && event.target.closest(".portfolio-contrast") ? 1 : 0;
+      targetTone = toneFor(event.target instanceof Element ? event.target : null);
       updateHover(interactiveTarget(event.target));
       start();
     };
@@ -540,6 +607,20 @@ export function InkTrail() {
       }
     };
 
+    const handleFocusIn = (event: FocusEvent) => {
+      const element = event.target;
+
+      if (element instanceof Element && element !== document.body && element.matches(":focus-visible")) {
+        engage(element, "focus");
+      }
+    };
+
+    const handleFocusOut = (event: FocusEvent) => {
+      if (event.target instanceof Element) {
+        disengage(event.target, "focus");
+      }
+    };
+
     // A resize clears the canvas and a theme change recolours the ink: repaint.
     const handleResize = () => {
       resize();
@@ -560,7 +641,14 @@ export function InkTrail() {
     window.addEventListener("pointermove", handleMove, { passive: true });
     window.addEventListener("resize", handleResize);
     window.addEventListener("scroll", handleScroll, { capture: true, passive: true });
+    document.addEventListener("focusin", handleFocusIn);
+    document.addEventListener("focusout", handleFocusOut);
     document.documentElement.addEventListener("pointerleave", handleLeave);
+
+    // Focus that landed before this effect ran (autofocus, a restored page).
+    if (document.activeElement && document.activeElement !== document.body && document.activeElement.matches(":focus-visible")) {
+      engage(document.activeElement, "focus");
+    }
     finePointer.addEventListener("change", handlePreferenceChange);
     reducedMotion.addEventListener("change", handlePreferenceChange);
 
@@ -569,7 +657,11 @@ export function InkTrail() {
       window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll, { capture: true });
+      document.removeEventListener("focusin", handleFocusIn);
+      document.removeEventListener("focusout", handleFocusOut);
       document.documentElement.removeEventListener("pointerleave", handleLeave);
+      // Without the canvas the native outline must come back.
+      rings.forEach((ring) => ring.element.removeAttribute(FOCUS_ATTRIBUTE));
       finePointer.removeEventListener("change", handlePreferenceChange);
       reducedMotion.removeEventListener("change", handlePreferenceChange);
 

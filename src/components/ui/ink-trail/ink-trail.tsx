@@ -10,12 +10,16 @@ import {
   blotOpacity,
   blotOutline,
   blotTarget,
+  absorbedAway,
+  absorbFactor,
   inkOpacity,
   quantise,
   ribbonOutline,
   RING_LIFE_MS,
   ringDuration,
+  RING_PADDING,
   ringPoints,
+  ringStart,
   STROKE_LIFE_MS,
   strokeRuns,
   WET_MS,
@@ -25,8 +29,12 @@ import {
 } from "./ink-engine";
 
 /**
- * Ink pen that paints behind the cursor. Original implementation: a canvas
- * fixed to the viewport that never takes pointer events.
+ * Ink pen that paints behind the cursor. Original implementation: two canvases
+ * fixed to the viewport that never take pointer events. The pen's ink sits on
+ * a canvas under the page content, so text always reads over it and opaque
+ * surfaces (cards, scraps, dark sections) lie on top of it like paper on a
+ * table. The rings sit on a canvas above everything, navbar and modals
+ * included, so a focus indicator is never covered.
  *
  * Ink is laid wet and dries: full black with a faint bleed, then paler and
  * thinner towards the tail until it fades. Where the stroke crosses older ink
@@ -35,10 +43,11 @@ import {
  * erased out of the ink so it reads as absorbed. Points and blots live in page
  * coordinates, so ink stays on the paper when the page scrolls.
  *
- * Hovering an interactive element circles it with a hand-drawn ring of the
- * same ink, which stays wet while the pointer is on it and dries once it
- * leaves. The pen does not pool over those elements, so a blot never hides a
- * label.
+ * Hovering an interactive element turns the stroke into a ring: the pen lifts,
+ * the ink already over the element fades into it, and a hand-drawn ring
+ * circles the element starting where the pen came in. It stays wet while the
+ * pointer is on it and dries once it leaves; the stroke starts again from the
+ * way out, never across the element.
  *
  * Keyboard focus (`:focus-visible`) gets the same ring, text fields included,
  * on any device: the ring stays wet while the element has focus. With reduced
@@ -85,6 +94,8 @@ interface Ring {
   reasons: Set<RingReason>;
   /** Last known box, in page coordinates, kept once the element is gone. */
   rect: Rect;
+  /** Where along its perimeter the ring starts (0–1): where the pen came in. */
+  start: number;
 }
 
 function interactiveTarget(node: EventTarget | null) {
@@ -181,12 +192,15 @@ function traceSmooth(context: CanvasRenderingContext2D, outline: Array<[number, 
 
 export function InkTrail() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const ringCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
+    const ringCanvas = ringCanvasRef.current;
+    const ringContext = ringCanvas?.getContext("2d");
 
-    if (!canvas || !context) {
+    if (!canvas || !context || !ringCanvas || !ringContext) {
       return;
     }
 
@@ -275,13 +289,21 @@ export function InkTrail() {
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(window.innerWidth * ratio);
-      canvas.height = Math.round(window.innerHeight * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      context.lineJoin = "round";
+
+      [canvas, ringCanvas].forEach((target) => {
+        target.width = Math.round(window.innerWidth * ratio);
+        target.height = Math.round(window.innerHeight * ratio);
+      });
+      [context, ringContext].forEach((target) => {
+        target.setTransform(ratio, 0, 0, ratio, 0, 0);
+        target.lineJoin = "round";
+      });
     };
 
-    const clear = () => context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    const clear = () => {
+      context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ringContext.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    };
 
     const releasePool = (now: number) => {
       if (pool) {
@@ -304,7 +326,8 @@ export function InkTrail() {
 
       const last = points[points.length - 1];
 
-      if (!last || Math.hypot(brushX - last.x, brushY - last.y) >= MIN_STEP) {
+      // Over an interactive element the pen is lifted: the ring is the stroke.
+      if (hovered === null && (!last || Math.hypot(brushX - last.x, brushY - last.y) >= MIN_STEP)) {
         points.push({ id: nextId, x: brushX, y: brushY, width: brushWidth, born: now, tone: targetTone });
         nextId += 1;
 
@@ -314,8 +337,7 @@ export function InkTrail() {
       }
 
       // A resting pen pools ink; moving on lifts it and the pool starts to dry.
-      // Over an interactive element the ring marks the spot and a blot would
-      // only hide its label, so the pen does not pool there.
+      // A lifted pen does not pool either.
       if (speed >= REST_SPEED || hovered !== null) {
         releasePool(now);
         return;
@@ -370,7 +392,10 @@ export function InkTrail() {
       blots.forEach((blot) => {
         blot.radius += (blot.target - blot.radius) * 0.12;
 
-        const { body, rim } = blotOpacity(blot.released === null ? 0 : now - blot.released);
+        const opacity = blotOpacity(blot.released === null ? 0 : now - blot.released);
+        const absorb = absorbFactor(now, blot.absorbed);
+        const body = opacity.body * absorb;
+        const rim = opacity.rim * absorb;
         const outline = blotOutline(blot);
         context.fillStyle = tones[blot.tone];
         context.strokeStyle = tones[blot.tone];
@@ -402,7 +427,8 @@ export function InkTrail() {
       });
     };
 
-    const engage = (element: Element, reason: RingReason) => {
+    /** `from`: page point the pen comes from, where the ring starts. */
+    const engage = (element: Element, reason: RingReason, from?: { x: number; y: number }) => {
       const existing = rings.find((ring) => ring.element === element);
 
       if (existing) {
@@ -424,6 +450,7 @@ export function InkTrail() {
           released: null,
           reasons: new Set([reason]),
           rect,
+          start: from ? ringStart(rect, from) : 0,
         });
         nextId += 1;
       }
@@ -466,8 +493,35 @@ export function InkTrail() {
       hovered = element;
 
       if (element) {
-        engage(element, "hover");
+        absorb(element);
+        // The stroke that comes out on the other side is a new one.
+        nextId += 1;
+        engage(element, "hover", { x: brushX, y: brushY });
       }
+    };
+
+    /** Ink already lying over the element fades into its ring. */
+    const absorb = (element: Element) => {
+      const rect = pageRect(element);
+
+      if (!rect) {
+        return;
+      }
+
+      const now = performance.now();
+      const inside = (x: number, y: number, margin: number) =>
+        x >= rect.x - margin && x <= rect.x + rect.width + margin && y >= rect.y - margin && y <= rect.y + rect.height + margin;
+
+      points.forEach((point) => {
+        if (point.absorbed === undefined && inside(point.x, point.y, RING_PADDING + point.width / 2)) {
+          point.absorbed = now;
+        }
+      });
+      blots.forEach((blot) => {
+        if (blot.absorbed === undefined && inside(blot.x, blot.y, RING_PADDING + blot.radius)) {
+          blot.absorbed = now;
+        }
+      });
     };
 
     const paintRings = (now: number, scrollX: number, scrollY: number) => {
@@ -488,10 +542,10 @@ export function InkTrail() {
 
         // The ring lies on the surface around the element, not on the element.
         const tone = toneFor(ring.element.parentElement ?? ring.element);
-        context.globalAlpha = opacity;
-        context.fillStyle = tones[tone];
-        tracePolygon(context, ribbonOutline(ringPoints(ring.rect, ring.seed, progress)), scrollX, scrollY);
-        context.fill();
+        ringContext.globalAlpha = opacity;
+        ringContext.fillStyle = tones[tone];
+        tracePolygon(ringContext, ribbonOutline(ringPoints(ring.rect, ring.seed, progress, ring.start)), scrollX, scrollY);
+        ringContext.fill();
       });
     };
 
@@ -517,8 +571,10 @@ export function InkTrail() {
         movePen(now);
       }
 
-      points = points.filter((point) => now - point.born < STROKE_LIFE_MS);
-      blots = blots.filter((blot) => blot.released === null || now - blot.released < BLOT_LIFE_MS);
+      points = points.filter((point) => now - point.born < STROKE_LIFE_MS && !absorbedAway(now, point.absorbed));
+      blots = blots.filter(
+        (blot) => (blot.released === null || now - blot.released < BLOT_LIFE_MS) && !absorbedAway(now, blot.absorbed),
+      );
       rings = rings.filter((ring) => ring.released === null || now - ring.released < RING_LIFE_MS);
       clear();
 
@@ -528,15 +584,18 @@ export function InkTrail() {
       paintStroke(now, scrollX, scrollY);
       paintBlots(now, scrollX, scrollY);
       paintGrain(scrollX, scrollY);
-      // Rings go on after the grain: an indicator stays crisp.
+      // Rings live on their own canvas, above the page and without grain: an indicator stays crisp.
       paintRings(now, scrollX, scrollY);
       context.globalAlpha = 1;
+      ringContext.globalAlpha = 1;
 
       // Animate while anything is drying, spreading or catching up; a pen that
       // rests on a full pool with no ink left to dry lets the loop sleep.
       const penSettled = !hasTarget || Math.hypot(targetX - brushX, targetY - brushY) < 0.5;
       const pooling = pool !== null && (pool.target < BLOT_MAX_RADIUS || Math.abs(pool.target - pool.radius) > 0.05);
-      const drying = blots.some((blot) => blot.released !== null || Math.abs(blot.target - blot.radius) > 0.05);
+      const drying = blots.some(
+        (blot) => blot.released !== null || blot.absorbed !== undefined || Math.abs(blot.target - blot.radius) > 0.05,
+      );
       const waitingToPool = hasTarget && pool === null && restingSince !== null;
       // A ring that is fully drawn and wet only needs a frame when the page
       // scrolls or resizes, which restart the loop.
@@ -671,5 +730,12 @@ export function InkTrail() {
     };
   }, []);
 
-  return <canvas aria-hidden="true" className="pointer-events-none fixed inset-0 z-[90] h-full w-full" ref={canvasRef} />;
+  // The pen's ink at z -1: over the page background (the body's, which paints
+  // the root) and under every box and line of text. The rings above all.
+  return (
+    <>
+      <canvas aria-hidden="true" className="pointer-events-none fixed inset-0 -z-1 h-full w-full" ref={canvasRef} />
+      <canvas aria-hidden="true" className="pointer-events-none fixed inset-0 z-[90] h-full w-full" ref={ringCanvasRef} />
+    </>
+  );
 }

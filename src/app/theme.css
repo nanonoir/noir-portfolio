@@ -175,6 +175,15 @@ html {
 }
 
 /*
+ * The paper is painted once, on the root. A body background would paint over
+ * the ink canvas (`InkTrail`, z -1), which lies between the paper and the
+ * content. Same colour as the root in both themes, so nothing else changes.
+ */
+html body {
+  background: transparent;
+}
+
+/*
  * Neue Montreal ships 400 and 600 only. RAW headings and card titles request
  * 800, which the browser would synthesize.
  */

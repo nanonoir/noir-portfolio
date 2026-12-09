@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ABSORB_MS,
+  absorbedAway,
+  absorbFactor,
   addBlot,
   BLOT_LIFE_MS,
   BLOT_MAX_RADIUS,
@@ -13,6 +16,7 @@ import {
   ringDuration,
   ringPerimeter,
   ringPoints,
+  ringStart,
   STROKE_LIFE_MS,
   strokeRuns,
   WET_MS,
@@ -138,5 +142,31 @@ describe("rings", () => {
 
   it("draws only the requested part", () => {
     expect(ringPoints(button, 3, 0.25).length).toBeLessThan(ringPoints(button, 3, 1).length / 2);
+  });
+
+  it("starts where the pen comes in", () => {
+    const from = { x: button.x + button.width + 40, y: button.y + button.height / 2 };
+    const [first] = ringPoints(button, 3, 1, ringStart(button, from));
+
+    // The first point lies on the right side, close to the pen.
+    expect(first.x).toBeGreaterThan(button.x + button.width);
+    expect(Math.abs(first.y - from.y)).toBeLessThan(12);
+  });
+});
+
+describe("absorption", () => {
+  it("fades absorbed ink out quickly and leaves other ink alone", () => {
+    expect(absorbFactor(500, undefined)).toBe(1);
+    expect(absorbFactor(500, 500)).toBe(1);
+    expect(absorbFactor(500 + ABSORB_MS / 2, 500)).toBeCloseTo(0.5);
+    expect(absorbedAway(500 + ABSORB_MS, 500)).toBe(true);
+    expect(absorbedAway(500 + ABSORB_MS, undefined)).toBe(false);
+  });
+
+  it("drops fully absorbed ink from the stroke", () => {
+    const now = 1000;
+    const points = [0, 1, 2].map((id) => ({ ...point(id, now), absorbed: now - ABSORB_MS }));
+
+    expect(strokeRuns(points, now)).toEqual([]);
   });
 });

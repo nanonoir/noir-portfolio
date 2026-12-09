@@ -12,6 +12,8 @@ export interface InkPoint {
   born: number;
   /** 0 = theme ink, 1 = contrast band foreground. */
   tone: 0 | 1;
+  /** When an element's ring absorbed this ink; it then fades out in `ABSORB_MS`. */
+  absorbed?: number;
 }
 
 export interface RibbonPoint {
@@ -38,6 +40,20 @@ export interface Blot {
   /** When the pen lifted; null while it is still pooling. */
   released: number | null;
   tone: 0 | 1;
+  absorbed?: number;
+}
+
+/** Ink an element's ring takes in fades out this fast. */
+export const ABSORB_MS = 150;
+
+/** 1 for ink nobody absorbed, then down to 0 over `ABSORB_MS`. */
+export function absorbFactor(now: number, absorbed: number | undefined) {
+  return absorbed === undefined ? 1 : 1 - Math.min(1, Math.max(0, (now - absorbed) / ABSORB_MS));
+}
+
+/** Ink an element's ring takes in has faded out. */
+export function absorbedAway(now: number, absorbed: number | undefined) {
+  return absorbed !== undefined && now - absorbed >= ABSORB_MS;
 }
 
 /** Ink stays fully wet this long before it starts to dry. */
@@ -116,7 +132,7 @@ export function strokeRuns(points: InkPoint[], now: number, life = STROKE_LIFE_M
 
   points.forEach((point, index) => {
     const age = now - point.born;
-    const opacity = quantise(inkOpacity(age, life));
+    const opacity = quantise(inkOpacity(age, life) * absorbFactor(now, point.absorbed));
     const ribbon = {
       x: point.x,
       y: point.y,
@@ -280,13 +296,42 @@ function roundedRectPoint(x: number, y: number, width: number, height: number, r
 }
 
 /**
- * Hand-drawn ring around `rect` (viewport or page coordinates alike). It
- * starts near the top-left, runs clockwise, wobbles outward by a fixed amount
- * and overshoots its start drifting outwards, like a marker circling a word.
- * `progress` (0–1) is how much of it is drawn. Width follows pen pressure:
- * light at the start, full in the middle, lifting at the end.
+ * Where along a ring (0–1 of its perimeter, clockwise from the top-left
+ * corner's end) the pen would touch it coming from `point`: the nearest spot.
  */
-export function ringPoints(rect: Rect, seed: number, progress = 1, padding = RING_PADDING): RibbonPoint[] {
+export function ringStart(rect: Rect, point: { x: number; y: number }, padding = RING_PADDING) {
+  const width = rect.width + padding * 2;
+  const height = rect.height + padding * 2;
+  const x = rect.x - padding;
+  const y = rect.y - padding;
+  const radius = ringRadius({ x, y, width, height });
+  const perimeter = ringPerimeter(rect, padding);
+  const samples = 96;
+  let best = 0;
+  let bestDistance = Infinity;
+
+  for (let index = 0; index < samples; index += 1) {
+    const [px, py] = roundedRectPoint(x, y, width, height, radius, (index / samples) * perimeter);
+    const distance = Math.hypot(px - point.x, py - point.y);
+
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = index / samples;
+    }
+  }
+
+  return best;
+}
+
+/**
+ * Hand-drawn ring around `rect` (viewport or page coordinates alike). It
+ * starts at `start` (0–1 of the perimeter, see `ringStart`), runs clockwise,
+ * wobbles outward by a fixed amount and overshoots its start drifting
+ * outwards, like a marker circling a word. `progress` (0–1) is how much of it
+ * is drawn. Width follows pen pressure: light at the start, full in the
+ * middle, lifting at the end.
+ */
+export function ringPoints(rect: Rect, seed: number, progress = 1, start = 0, padding = RING_PADDING): RibbonPoint[] {
   const width = rect.width + padding * 2;
   const height = rect.height + padding * 2;
   const x = rect.x - padding;
@@ -304,7 +349,7 @@ export function ringPoints(rect: Rect, seed: number, progress = 1, padding = RIN
 
   for (let index = 0; index < drawn; index += 1) {
     const t = index / (count - 1);
-    const s = (t * total) % perimeter;
+    const s = (start * perimeter + t * total) % perimeter;
     const [px, py] = roundedRectPoint(x, y, width, height, radius, s);
     const dx = px - centreX;
     const dy = py - centreY;

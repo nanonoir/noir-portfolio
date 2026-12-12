@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentType, useEffect, useRef, useState } from "react";
+import { type ComponentType, type MouseEvent, useEffect, useRef, useState } from "react";
 
 import { useCharacterMotion } from "./use-character-motion";
 
@@ -12,6 +12,8 @@ const LOAD_MARGIN = "600px";
 type InteractiveCharacterProps = {
   /** Accessible name of the illustration. */
   label: string;
+  /** Accessible name of the keyboard control that triggers the reaction. */
+  reactionLabel: string;
   className?: string;
 };
 
@@ -20,8 +22,9 @@ type InteractiveCharacterProps = {
  * shifts, and the heavy geometry is only imported once the box is near the
  * viewport.
  */
-export function InteractiveCharacter({ label, className }: InteractiveCharacterProps) {
+export function InteractiveCharacter({ label, reactionLabel, className }: InteractiveCharacterProps) {
   const boxRef = useRef<HTMLDivElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
   const [Art, setArt] = useState<ComponentType<{ className?: string }> | null>(null);
 
   useEffect(() => {
@@ -48,15 +51,33 @@ export function InteractiveCharacter({ label, className }: InteractiveCharacterP
     };
   }, []);
 
-  useCharacterMotion(boxRef, Art !== null);
+  const react = useCharacterMotion(boxRef, Art !== null);
+
+  // One handler for both inputs: the button's click (keyboard) and clicks on the
+  // drawing (pointer) bubble here. Clicks on the desk, laptop or empty space do nothing.
+  const handleClick = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target === buttonRef.current || target.closest('[data-part="character"]')) react();
+  };
 
   return (
-    <div aria-label={label} className={["noir-character relative aspect-[1122/1170] w-full", className].filter(Boolean).join(" ")} ref={boxRef} role="img">
-      {Art ? <Art className="absolute inset-0 size-full" /> : null}
-      <noscript>
-        {/* eslint-disable-next-line @next/next/no-img-element -- static fallback shown only without JavaScript */}
-        <img alt="" className="absolute inset-0 size-full" src="/noir-character.svg" />
-      </noscript>
+    // The wrapper carries no role or tabindex on purpose: pointer clicks reach it from the
+    // SVG, while keyboard users get the button below (decision C3).
+    <div className={["noir-character relative aspect-[1122/1170] w-full", className].filter(Boolean).join(" ")} onClick={handleClick} ref={boxRef}>
+      <div aria-label={label} className="absolute inset-0" role="img">
+        {Art ? <Art className="absolute inset-0 size-full" /> : null}
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element -- static fallback shown only without JavaScript */}
+          <img alt="" className="absolute inset-0 size-full" src="/noir-character.svg" />
+        </noscript>
+      </div>
+      <button
+        aria-label={reactionLabel}
+        className="pointer-events-none absolute inset-0 size-full bg-transparent focus-visible:outline-none"
+        ref={buttonRef}
+        type="button"
+      />
     </div>
   );
 }

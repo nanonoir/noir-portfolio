@@ -78,7 +78,7 @@ export function AboutSection() {
             </Reveal>
           </div>
           <Reveal className="lg:flex lg:self-center lg:justify-center" delay={200}>
-            <InteractiveCharacter className="mx-auto max-w-[22rem] lg:max-w-[26rem]" label={about.characterLabel} />
+            <InteractiveCharacter className="mx-auto max-w-[22rem] lg:max-w-[26rem]" label={about.characterLabel} reactionLabel={about.characterReactionLabel} />
           </Reveal>
         </Grid>
       </Container>

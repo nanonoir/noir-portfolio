@@ -1,11 +1,13 @@
 "use client";
 
-import { type RefObject, useEffect } from "react";
+import { type RefObject, useCallback, useEffect, useRef } from "react";
 
 import { CHARACTER_CONFIG, CHARACTER_VIEWBOX } from "./character-config";
 import {
   BLINK_DURATION,
   blinkClosure,
+  browSpringFor,
+  browTarget,
   buildNeckPath,
   clamp,
   computeFrame,
@@ -22,12 +24,14 @@ import {
   stepSpring,
 } from "./character-engine";
 
-const { faceCenter, head, eyes, lean, breath, blink, rectRefreshMs } = CHARACTER_CONFIG;
+const { faceCenter, head, eyes, lean, breath, blink, brow, rectRefreshMs } = CHARACTER_CONFIG;
 
 type Writer = (name: string, attribute: string, value: string) => void;
 
 /** Drives the character's parts straight on the DOM: no React state, no render per frame. */
 export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready: boolean) {
+  const reactRef = useRef<() => void>(() => undefined);
+
   useEffect(() => {
     const root = rootRef.current;
     if (!ready || !root) return;
@@ -61,6 +65,8 @@ export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready
       write("right-pupil", "transform", frame.rightPupil);
       write("left-eyelid", "transform", frame.leftEyelid);
       write("right-eyelid", "transform", frame.rightEyelid);
+      for (const part of ["left-pupil", "right-pupil"]) write(part, "opacity", frame.pupilOpacity);
+      for (const part of ["left-eyelid", "right-eyelid"]) write(part, "opacity", frame.eyelidOpacity);
       const neckD = isNeutral(frame.joint) ? restNeck! : buildNeckPath(neckTemplate, frame.joint);
       if (written.get("neck.d") !== neckD) {
         written.set("neck.d", neckD);
@@ -82,6 +88,10 @@ export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready
     let eyeY = REST_SPRING;
     let leanSpring = REST_SPRING;
     let breathClock = 0;
+    let browSpring = REST_SPRING;
+    // One timestamp, read by the loop: re-activating moves it, nothing stacks.
+    let reactionUntil = 0;
+    let reducedTimeout: ReturnType<typeof setTimeout> | undefined;
     // Blink timing runs on the frame clock, so pausing the loop pauses it too.
     let blinkStart: number | null = null;
     let nextBlinkAt: number | null = null;
@@ -123,6 +133,8 @@ export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready
       eyeX = stepSpring(eyeX, pupilX, eyes.spring, dt);
       eyeY = stepSpring(eyeY, pupilY, eyes.spring, dt);
       leanSpring = stepSpring(leanSpring, leanTarget(targetX), lean.spring, dt);
+      const browAim = browTarget(time, reactionUntil);
+      browSpring = stepSpring(browSpring, browAim, browSpringFor(browAim), dt);
       breathClock += Math.min(dt, CHARACTER_CONFIG.maxStep) * 1000;
 
       if (nextBlinkAt === null) nextBlinkAt = time + nextBlinkDelay(Math.random());
@@ -149,6 +161,7 @@ export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready
         leanDegrees: leanSpring.value,
         breath: breath.amplitude * Math.sin((2 * Math.PI * breathClock) / breath.periodMs),
         blink: closure,
+        brow: browSpring.value,
       };
       writeFrame(computeFrame(input));
     }
@@ -173,10 +186,24 @@ export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready
     }
 
     function resetToNeutral() {
-      lookX = lookY = eyeX = eyeY = leanSpring = REST_SPRING;
+      lookX = lookY = eyeX = eyeY = leanSpring = browSpring = REST_SPRING;
+      reactionUntil = 0;
+      clearTimeout(reducedTimeout);
       breathClock = 0;
       writeFrame(computeFrame(NEUTRAL_INPUT));
     }
+
+    function react() {
+      if (!reduced) {
+        reactionUntil = performance.now() + brow.holdMs;
+        return;
+      }
+      // No motion: brows jump up, then drop back after a single timeout.
+      writeFrame(computeFrame({ ...NEUTRAL_INPUT, brow: brow.rise }));
+      clearTimeout(reducedTimeout);
+      reducedTimeout = setTimeout(() => writeFrame(computeFrame(NEUTRAL_INPUT)), brow.reducedHoldMs);
+    }
+    reactRef.current = react;
 
     const markRectDirty = () => {
       rectDirty = true;
@@ -221,6 +248,8 @@ export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready
     reducedQuery.addEventListener("change", onReducedChange);
 
     return () => {
+      reactRef.current = () => undefined;
+      clearTimeout(reducedTimeout);
       if (frameId !== null) cancelAnimationFrame(frameId);
       frameId = null;
       intersection.disconnect();
@@ -235,4 +264,6 @@ export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready
       reducedQuery.removeEventListener("change", onReducedChange);
     };
   }, [ready, rootRef]);
+
+  return useCallback(() => reactRef.current(), []);
 }

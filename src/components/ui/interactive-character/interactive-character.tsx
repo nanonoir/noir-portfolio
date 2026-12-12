@@ -74,7 +74,7 @@ export function InteractiveCharacter({ label, reactionLabel, className }: Intera
       </div>
       <button
         aria-label={reactionLabel}
-        className="pointer-events-none absolute inset-0 size-full bg-transparent focus-visible:outline-none"
+        className="pointer-events-none absolute inset-0 size-full bg-transparent"
         ref={buttonRef}
         type="button"
       />

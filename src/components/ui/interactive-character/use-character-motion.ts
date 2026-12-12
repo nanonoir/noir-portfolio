@@ -4,13 +4,17 @@ import { type RefObject, useEffect } from "react";
 
 import { CHARACTER_CONFIG, CHARACTER_VIEWBOX } from "./character-config";
 import {
+  BLINK_DURATION,
+  blinkClosure,
   buildNeckPath,
   clamp,
   computeFrame,
   type Frame,
   type FrameInput,
   isNeutral,
+  leanTarget,
   NEUTRAL_INPUT,
+  nextBlinkDelay,
   normalisePointer,
   parseNeck,
   pupilTarget,
@@ -18,7 +22,7 @@ import {
   stepSpring,
 } from "./character-engine";
 
-const { faceCenter, head, eyes, rectRefreshMs } = CHARACTER_CONFIG;
+const { faceCenter, head, eyes, lean, breath, blink, rectRefreshMs } = CHARACTER_CONFIG;
 
 type Writer = (name: string, attribute: string, value: string) => void;
 
@@ -76,6 +80,12 @@ export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready
     let lookY = REST_SPRING;
     let eyeX = REST_SPRING;
     let eyeY = REST_SPRING;
+    let leanSpring = REST_SPRING;
+    let breathClock = 0;
+    // Blink timing runs on the frame clock, so pausing the loop pauses it too.
+    let blinkStart: number | null = null;
+    let nextBlinkAt: number | null = null;
+    let followUpBlink = false;
 
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduced = reducedQuery.matches;
@@ -112,6 +122,23 @@ export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready
       lookY = stepSpring(lookY, targetY, head.spring, dt);
       eyeX = stepSpring(eyeX, pupilX, eyes.spring, dt);
       eyeY = stepSpring(eyeY, pupilY, eyes.spring, dt);
+      leanSpring = stepSpring(leanSpring, leanTarget(targetX), lean.spring, dt);
+      breathClock += Math.min(dt, CHARACTER_CONFIG.maxStep) * 1000;
+
+      if (nextBlinkAt === null) nextBlinkAt = time + nextBlinkDelay(Math.random());
+      if (blinkStart === null && time >= nextBlinkAt) blinkStart = time;
+      let closure = 0;
+      if (blinkStart !== null) {
+        const elapsed = time - blinkStart;
+        if (elapsed >= BLINK_DURATION) {
+          blinkStart = null;
+          const again = !followUpBlink && Math.random() < blink.doubleChance;
+          followUpBlink = again;
+          nextBlinkAt = time + (again ? blink.doubleGapMs : nextBlinkDelay(Math.random()));
+        } else {
+          closure = blinkClosure(elapsed);
+        }
+      }
 
       const input: FrameInput = {
         ...NEUTRAL_INPUT,
@@ -119,6 +146,9 @@ export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready
         lookY: clamp(lookY.value, -1, 1),
         eyeX: eyeX.value,
         eyeY: eyeY.value,
+        leanDegrees: leanSpring.value,
+        breath: breath.amplitude * Math.sin((2 * Math.PI * breathClock) / breath.periodMs),
+        blink: closure,
       };
       writeFrame(computeFrame(input));
     }
@@ -132,6 +162,8 @@ export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready
       if (run && frameId === null) {
         // Fresh clock so springs do not jump over the time spent paused.
         lastTime = null;
+        blinkStart = null;
+        nextBlinkAt = null;
         rectDirty = true;
         frameId = requestAnimationFrame(frame);
       } else if (!run && frameId !== null) {
@@ -141,7 +173,8 @@ export function useCharacterMotion(rootRef: RefObject<HTMLElement | null>, ready
     }
 
     function resetToNeutral() {
-      lookX = lookY = eyeX = eyeY = REST_SPRING;
+      lookX = lookY = eyeX = eyeY = leanSpring = REST_SPRING;
+      breathClock = 0;
       writeFrame(computeFrame(NEUTRAL_INPUT));
     }
 

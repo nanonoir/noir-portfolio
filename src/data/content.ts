@@ -48,7 +48,6 @@ export const contactLinks = {
 export const assets = {
   /** Hero portrait. Same file as the community section's speaking photo. */
   heroPortrait: { src: "/community/speaking-at-tech-event.png", width: 1122, height: 1402 },
-  profile: "/profile.jpg",
   diploma: "/TituloNoirNahuel.pdf",
   resume: {
     es: "/Noir_Nahuel_Nicolas_ES.pdf",
@@ -558,14 +557,3 @@ export const stackCategories: StackCategory[] = [
   },
 ];
 
-export const aboutOrbitTech = [
-  // Outer ring (first 4): Node.js, PostgreSQL, Docker, JavaScript
-  { name: "Node.js" },
-  { name: "PostgreSQL" },
-  { name: "Docker" },
-  { name: "JavaScript" },
-  // Inner ring (last 3): React, Next.js, TypeScript
-  { name: "React" },
-  { name: "Next.js" },
-  { name: "TypeScript" },
-] as const;

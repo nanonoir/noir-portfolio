@@ -1,0 +1,58 @@
+"use client";
+
+import { type ComponentType, useEffect, useRef, useState } from "react";
+
+type ArtComponent = typeof import("./character-art").CharacterArt;
+
+// Start loading the geometry a little before the box scrolls into view.
+const LOAD_MARGIN = "600px";
+
+type InteractiveCharacterProps = {
+  /** Accessible name of the illustration. */
+  label: string;
+  className?: string;
+};
+
+/**
+ * The owner's portrait. The box reserves the source aspect ratio so nothing
+ * shifts, and the heavy geometry is only imported once the box is near the
+ * viewport.
+ */
+export function InteractiveCharacter({ label, className }: InteractiveCharacterProps) {
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const [Art, setArt] = useState<ComponentType<{ className?: string }> | null>(null);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+
+    let cancelled = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        void import("./character-art").then((module) => {
+          const CharacterArt: ArtComponent = module.CharacterArt;
+          if (!cancelled) setArt(() => CharacterArt);
+        });
+      },
+      { rootMargin: LOAD_MARGIN },
+    );
+
+    observer.observe(box);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, []);
+
+  return (
+    <div aria-label={label} className={["noir-character relative aspect-[1122/1170] w-full", className].filter(Boolean).join(" ")} ref={boxRef} role="img">
+      {Art ? <Art className="absolute inset-0 size-full" /> : null}
+      <noscript>
+        {/* eslint-disable-next-line @next/next/no-img-element -- static fallback shown only without JavaScript */}
+        <img alt="" className="absolute inset-0 size-full" src="/noir-character.svg" />
+      </noscript>
+    </div>
+  );
+}

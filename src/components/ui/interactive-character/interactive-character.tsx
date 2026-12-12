@@ -2,6 +2,8 @@
 
 import { type ComponentType, useEffect, useRef, useState } from "react";
 
+import { useCharacterMotion } from "./use-character-motion";
+
 type ArtComponent = typeof import("./character-art").CharacterArt;
 
 // Start loading the geometry a little before the box scrolls into view.
@@ -45,6 +47,8 @@ export function InteractiveCharacter({ label, className }: InteractiveCharacterP
       observer.disconnect();
     };
   }, []);
+
+  useCharacterMotion(boxRef, Art !== null);
 
   return (
     <div aria-label={label} className={["noir-character relative aspect-[1122/1170] w-full", className].filter(Boolean).join(" ")} ref={boxRef} role="img">

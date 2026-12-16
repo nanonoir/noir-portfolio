@@ -131,75 +131,26 @@ html {
   }
 }
 
-@keyframes orbit-cw {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* Interactive character: palette of public/noir-character.svg. The portfolio
+   theme is the .dark class on <html>, so the manual choice wins over the OS. */
+.noir-character {
+  --noir-ink: #242424;
+  --noir-paper: #faf8f6;
+  --noir-fade: #888783;
+  --noir-edge: #242424;
+  --noir-desk: #242424;
+  --noir-seam: #faf8f6;
 }
 
-@keyframes orbit-ccw {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(-360deg);
-  }
+/* Pointer clicks land on the drawing itself; desk, laptop and empty space stay inert. */
+.noir-character [data-part="character"] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-@keyframes icon-counter-cw {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(-360deg);
-  }
-}
-
-@keyframes icon-counter-ccw {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.orbit-ring-outer {
-  animation: orbit-cw 20s linear infinite;
-  transform-origin: center center;
-}
-
-.orbit-ring-inner {
-  animation: orbit-ccw 14s linear infinite;
-  transform-origin: center center;
-}
-
-/* Pause orbit animations when the about section is outside the viewport.
-   IntersectionObserver sets data-orbit-visible="false" on the wrapper div,
-   which pauses all child animations without per-scroll React state updates. */
-.about-orbit[data-orbit-visible="false"] .orbit-ring-outer,
-.about-orbit[data-orbit-visible="false"] .orbit-ring-inner,
-.about-orbit[data-orbit-visible="false"] .orbit-icon-cw,
-.about-orbit[data-orbit-visible="false"] .orbit-icon-ccw {
-  animation-play-state: paused;
-}
-
-/* container-type:size enables cqmin units in child transforms */
-.orbit-ring {
-  container-type: size;
-}
-
-.orbit-icon-cw {
-  animation: icon-counter-cw 20s linear infinite;
-  transform-origin: center center;
-}
-
-.orbit-icon-ccw {
-  animation: icon-counter-ccw 14s linear infinite;
-  transform-origin: center center;
+:root.dark .noir-character {
+  --noir-edge: #e7e5e4;
+  --noir-desk: #e7e5e4;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -210,14 +161,6 @@ html {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .about-orbit {
-    display: none !important;
-  }
-
-  .about-static {
-    display: block !important;
   }
 }
 

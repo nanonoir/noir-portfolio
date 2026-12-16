@@ -58,7 +58,8 @@ export type Dictionary = {
     resumeCta: string;
     capabilitiesLabel: string;
     capabilities: string[];
-    profileAlt: string;
+    characterLabel: string;
+    characterReactionLabel: string;
   };
   projects: {
     label: string;
@@ -348,7 +349,8 @@ export const dictionaries: Record<Language, Dictionary> = {
         "Automatización",
         "AI Workflows",
       ],
-      profileAlt: "Nahuel Noir",
+      characterLabel: "Ilustración de Nahuel trabajando en su laptop",
+      characterReactionLabel: "Sorprender a Nahuel",
     },
     projects: {
       label: "— PROYECTOS",
@@ -660,7 +662,8 @@ export const dictionaries: Record<Language, Dictionary> = {
         "Automation",
         "AI Workflows",
       ],
-      profileAlt: "Nahuel Noir",
+      characterLabel: "Illustration of Nahuel working at his laptop",
+      characterReactionLabel: "Surprise Nahuel",
     },
     projects: {
       label: "— WORK",

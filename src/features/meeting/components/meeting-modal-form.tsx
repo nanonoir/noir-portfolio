@@ -3,7 +3,7 @@
 import type { FormEvent, FormEventHandler, InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { type UseFormRegisterReturn, type UseFormReturn } from "react-hook-form";
 
-import type { Dictionary } from "@/lib/i18n";
+import type { MeetingDictionary } from "@/lib/i18n";
 import { FormError, Icon, Label } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 import { Input } from "@/components/ui/raw/input";
@@ -12,7 +12,7 @@ import { isAllowedNameInsertion } from "@/features/service-request/components/se
 import type { MeetingFormValues } from "../lib/meeting-payload-mapper";
 
 type MeetingModalFormProps = {
-  dictionary: Dictionary;
+  dictionary: MeetingDictionary;
   form: UseFormReturn<MeetingFormValues>;
   formId: string;
   isContactOrigin: boolean;
@@ -25,14 +25,14 @@ type MeetingModalFormProps = {
 
 const PHONE_CHAR_REGEX = /^[+0-9]$/;
 
-function translateError(dictionary: Dictionary, message?: string) {
+function translateError(dictionary: MeetingDictionary, message?: string) {
   if (!message) return undefined;
 
-  const key = message.replace("forms.errors.", "") as keyof Dictionary["forms"]["errors"];
+  const key = message.replace("forms.errors.", "") as keyof MeetingDictionary["forms"]["errors"];
   return dictionary.forms.errors[key] ?? message;
 }
 
-function FieldError({ dictionary, id, message }: { dictionary: Dictionary; id: string; message?: string }) {
+function FieldError({ dictionary, id, message }: { dictionary: MeetingDictionary; id: string; message?: string }) {
   return <FormError id={id}>{translateError(dictionary, message)}</FormError>;
 }
 
@@ -73,7 +73,7 @@ function MeetingTextField({
   variant,
   ...props
 }: {
-  dictionary: Dictionary;
+  dictionary: MeetingDictionary;
   error?: string;
   label: string;
   name: string;
@@ -113,7 +113,7 @@ function MeetingTextAreaField({
   registration,
   ...props
 }: {
-  dictionary: Dictionary;
+  dictionary: MeetingDictionary;
   error?: string;
   label: string;
   name: string;

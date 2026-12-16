@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
+import { useTranslations } from "next-intl";
 import { assets } from "@/data/content";
-import { useLanguage } from "@/components/providers/language-provider";
 import { Container } from "@/components/layout/container";
 import { Icon } from "@/components/ui";
 import { Emphasis } from "@/components/ui/emphasis";
@@ -67,9 +67,14 @@ function StaggeredHeadline({ headline, highlightFragment }: { headline: string; 
 }
 
 export function Hero() {
-  const { dictionary } = useLanguage();
+  const t = useTranslations("hero");
   const prefersReducedMotion = useReducedMotion();
-  const hero = dictionary.hero;
+  const headline = t("headline");
+  const highlightFragment = t("highlightFragment");
+  const description = t("description");
+  const descriptionEmphasis = t.raw("descriptionEmphasis") as string[];
+  const metric = t("metric");
+  const metricPrefix = t("metricPrefix");
 
   function handleNavigation(event: MouseEvent<HTMLAnchorElement>, hash: string) {
     event.preventDefault();
@@ -92,17 +97,17 @@ export function Hero() {
             className="enter mono text-[1.05rem] font-medium tracking-[0.16em] text-muted-foreground uppercase"
             style={delay(SEQUENCE.label)}
           >
-            {hero.label}
+            {t("label")}
           </p>
 
           {/* Keyed by the sentence so a language change replays the letters. */}
-          <StaggeredHeadline headline={hero.headline} highlightFragment={hero.highlightFragment} key={hero.headline} />
+          <StaggeredHeadline headline={headline} highlightFragment={highlightFragment} key={headline} />
 
           <p
             className="enter mt-8 max-w-2xl text-[1.35rem] leading-9 text-muted-foreground sm:text-2xl sm:leading-10"
             style={delay(SEQUENCE.description)}
           >
-            <Emphasis phrases={hero.descriptionEmphasis} text={hero.description} />
+            <Emphasis phrases={descriptionEmphasis} text={description} />
           </p>
 
           <div className="enter mt-9 flex flex-wrap gap-3" style={delay(SEQUENCE.actions)}>
@@ -111,7 +116,7 @@ export function Hero() {
               render={<a href="#contact" onClick={(event) => handleNavigation(event, "#contact")} />}
               size="lg"
             >
-              <span>{hero.ctaContact}</span>
+              <span>{t("ctaContact")}</span>
               <Icon className="size-4 shrink-0" icon="card" />
             </Button>
             <Button
@@ -120,7 +125,7 @@ export function Hero() {
               size="lg"
               variant="outline"
             >
-              <span>{hero.ctaProjects}</span>
+              <span>{t("ctaProjects")}</span>
               <Icon className="size-4 shrink-0" icon="view" />
             </Button>
           </div>
@@ -130,9 +135,9 @@ export function Hero() {
             style={delay(SEQUENCE.metric)}
           >
             <span className="text-2xl font-semibold text-foreground underline decoration-foreground underline-offset-4">
-              {hero.metricPrefix}
+              {metricPrefix}
             </span>
-            <span>{metricText(hero.metric, hero.metricPrefix)}</span>
+            <span>{metricText(metric, metricPrefix)}</span>
           </p>
         </div>
 
@@ -146,7 +151,7 @@ export function Hero() {
                 sizes: "(min-width: 1024px) 380px, 280px",
                 width: assets.heroPortrait.width,
                 height: assets.heroPortrait.height,
-                alt: hero.portraitAlt,
+                alt: t("portraitAlt"),
                 objectPosition: "50% 20%",
                 loading: "eager",
                 decoding: "async",
@@ -159,7 +164,7 @@ export function Hero() {
               shape="portrait"
             />
             <p className="mt-6 text-right text-[1.2rem] font-normal leading-[1.2] text-muted-foreground">
-              {hero.illustrationPhrase}
+              {t("illustrationPhrase")}
             </p>
           </div>
         </aside>

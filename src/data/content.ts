@@ -1,11 +1,13 @@
-import type { LocalizedString } from "@/lib/i18n";
-
 export type AssetKind = "image" | "video" | "pdf" | "icon";
+
+export type ProjectId = "agendoxa" | "entrenar" | "gympoint" | "butaca";
+
+export type ProjectStatus = "inProduction" | "inDevelopment";
 
 export type ProjectMedia = {
   type: "video" | "image";
   src: string;
-  /** Optional mobile WebP source for responsive images. */
+  /** Optional mobile WebP source for responsive art direction. */
   mobileSrc?: string;
   /** Optional static poster image shown before video playback starts. */
   poster?: string;
@@ -13,7 +15,8 @@ export type ProjectMedia = {
   width: number;
   height: number;
   aspect: "mobile" | "desktop" | "desktop-wide";
-  alt: LocalizedString;
+  /** Translation key under `projects.items.<projectId>.mediaAlt.<altKey>`. */
+  altKey: string;
 };
 
 export type ProjectLink = {
@@ -22,24 +25,19 @@ export type ProjectLink = {
   labelKey: "github" | "caseStudy" | "live";
 };
 
-export type ProjectId = "agendoxa" | "entrenar" | "gympoint" | "butaca";
-
-export type ProjectStatus = "inProduction" | "inDevelopment";
-
 export type Project = {
   id: ProjectId;
   name: string;
-  tag: LocalizedString;
-  description: LocalizedString;
   status?: ProjectStatus;
   tech: string[];
   links: ProjectLink[];
   media: ProjectMedia[];
 };
 
+export type StackCategoryId = "frontend-ui" | "backend-data" | "devops-quality" | "ai-engineering";
+
 export type StackCategory = {
-  id: "frontend-ui" | "backend-data" | "devops-quality" | "ai-engineering";
-  title: LocalizedString;
+  id: StackCategoryId;
   tools: Array<{
     name: string;
   }>;
@@ -98,14 +96,6 @@ export const projects: Project[] = [
   {
     id: "agendoxa",
     name: "Agendoxa",
-    tag: {
-      es: "Agente de IA · CRM de turnos",
-      en: "AI agent · Booking CRM",
-    },
-    description: {
-      es: "Plataforma multi-tenant de turnos donde un agente de IA atiende y agenda por WhatsApp, y un CRM mantiene sincronizada la operación de cada negocio. Ya atiende a más de 300 usuarios con respuestas en menos de 3 segundos, sobre una arquitectura hexagonal que redujo un 49% el costo estimado de infraestructura.",
-      en: "A multi-tenant booking platform where an AI agent handles customers and schedules appointments over WhatsApp, while a CRM keeps each business's operations in sync. It already serves 300+ users with responses in under 3 seconds, on a hexagonal architecture that cut estimated infrastructure costs by 49%.",
-    },
     tech: ["Next.js", "NestJS", "PostgreSQL", "pg-boss", "LangGraph"],
     status: "inProduction",
     links: [{ kind: "live", href: "https://agendoxa.onflowlabs.com/", labelKey: "live" }],
@@ -117,10 +107,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Hero principal de Agendoxa con el agente Doxa",
-          en: "Agendoxa main hero showcasing the Doxa AI agent",
-        },
+        altKey: "hero",
       },
       {
         type: "image",
@@ -129,10 +116,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Vista del CRM de agenda, clientes y servicios de Agendoxa",
-          en: "Agendoxa CRM view for schedule, clients, and services",
-        },
+        altKey: "crm",
       },
       {
         type: "image",
@@ -141,24 +125,13 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Conversación de ejemplo con el agente de IA de Agendoxa por WhatsApp",
-          en: "Sample WhatsApp conversation with the Agendoxa AI agent",
-        },
+        altKey: "chat",
       },
     ],
   },
   {
     id: "entrenar",
     name: "EntrenAR",
-    tag: {
-      es: "E-commerce",
-      en: "E-commerce",
-    },
-    description: {
-      es: "Tienda online con más de 600 productos, pagos con Mercado Pago y tarjetas de crédito, inicio de sesión con Google y cálculo de envíos según la ubicación del cliente. Optimicé la carga inicial hasta un 94%.",
-      en: "An online store with 600+ products, Mercado Pago and credit card payments, Google sign-in and shipping costs calculated from the customer's location. I sped up its initial load by up to 94%.",
-    },
     tech: ["Next.js", "TypeScript", "Tailwind CSS", "NestJS", "Prisma", "PostgreSQL"],
     status: "inProduction",
     links: [
@@ -173,10 +146,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Hero principal de la tienda online EntrenAR",
-          en: "Main hero of the EntrenAR online store",
-        },
+        altKey: "hero",
       },
       {
         type: "image",
@@ -185,10 +155,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Categorías de suplementos y productos en EntrenAR",
-          en: "Supplement and product categories in EntrenAR",
-        },
+        altKey: "categories",
       },
       {
         type: "image",
@@ -197,24 +164,13 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Detalle de producto con variantes y carrito en EntrenAR",
-          en: "Product detail page with variants and cart in EntrenAR",
-        },
+        altKey: "product",
       },
     ],
   },
   {
     id: "gympoint",
     name: "GymPoint",
-    tag: {
-      es: "App mobile",
-      en: "Mobile app",
-    },
-    description: {
-      es: "App mobile para gimnasios, hoy retirada de App Store y Play Store. Se mantiene su landing.",
-      en: "A mobile app for gyms, now retired from the App Store and Google Play. Its landing page is still live.",
-    },
     tech: ["React Native", "Node.js", "Express", "MySQL", "Docker"],
     links: [
       { kind: "live", href: "https://gympoint-landing.vercel.app/", labelKey: "live" },
@@ -228,10 +184,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Video de la landing de GymPoint",
-          en: "GymPoint landing page video",
-        },
+        altKey: "landingVideo",
       },
       {
         type: "image",
@@ -240,10 +193,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Hero de la landing de GymPoint",
-          en: "GymPoint landing page hero",
-        },
+        altKey: "landingHome",
       },
       {
         type: "image",
@@ -252,10 +202,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Sección de funcionalidades en la landing de GymPoint",
-          en: "Features section on the GymPoint landing page",
-        },
+        altKey: "landingFeatures",
       },
       {
         type: "video",
@@ -264,10 +211,7 @@ export const projects: Project[] = [
         width: 1920,
         height: 1080,
         aspect: "desktop",
-        alt: {
-          es: "Video de la aplicación mobile GymPoint",
-          en: "GymPoint mobile app video",
-        },
+        altKey: "appVideo",
       },
       {
         type: "image",
@@ -275,10 +219,7 @@ export const projects: Project[] = [
         width: 828,
         height: 1792,
         aspect: "mobile",
-        alt: {
-          es: "Pantalla de inicio de la app GymPoint",
-          en: "GymPoint mobile app home screen",
-        },
+        altKey: "appHome",
       },
       {
         type: "image",
@@ -286,24 +227,13 @@ export const projects: Project[] = [
         width: 828,
         height: 1792,
         aspect: "mobile",
-        alt: {
-          es: "Mapa de gimnasios en la app GymPoint",
-          en: "Gym discovery map in the GymPoint app",
-        },
+        altKey: "appMap",
       },
     ],
   },
   {
     id: "butaca",
     name: "Butaca",
-    tag: {
-      es: "IA · Recomendaciones con RAG",
-      en: "AI · RAG recommendations",
-    },
-    description: {
-      es: "Plataforma para descubrir películas con recomendaciones basadas en RAG sobre un catálogo de más de 1,4 millones de títulos. La desarrollamos en un equipo de 3 personas, con un 89% de cobertura de tests.",
-      en: "A movie discovery platform with RAG-based recommendations over a catalog of 1.4M+ titles. Built by a 3-person team, with 89% test coverage.",
-    },
     tech: ["Next.js", "TypeScript", "Drizzle", "Vercel AI SDK", "RAG", "pgvector", "Supabase"],
     links: [
       { kind: "live", href: "https://butaca.lat", labelKey: "live" },
@@ -317,10 +247,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Video demo de Butaca y su asistente de recomendaciones",
-          en: "Demo video of Butaca and its recommendation assistant",
-        },
+        altKey: "demo",
       },
       {
         type: "image",
@@ -329,10 +256,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Pantalla Descubrir de Butaca con controles de reacción y sugerencia de Buti",
-          en: "Butaca Discover view with reaction controls and Buti suggestion",
-        },
+        altKey: "discover",
       },
       {
         type: "image",
@@ -341,10 +265,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Recomendaciones conversacionales del asistente Buti en Butaca",
-          en: "Conversational recommendations from the Buti assistant in Butaca",
-        },
+        altKey: "assistantRecs",
       },
       {
         type: "image",
@@ -353,10 +274,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Biblioteca de películas y filtros de estado en Butaca",
-          en: "Movie library and status filters in Butaca",
-        },
+        altKey: "library",
       },
       {
         type: "image",
@@ -365,10 +283,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Inicio del asistente conversacional Buti en Butaca",
-          en: "Start screen of the Buti conversational assistant in Butaca",
-        },
+        altKey: "assistant",
       },
       {
         type: "image",
@@ -377,10 +292,7 @@ export const projects: Project[] = [
         width: 1600,
         height: 900,
         aspect: "desktop",
-        alt: {
-          es: "Sección Acerca de Butaca",
-          en: "About Butaca section",
-        },
+        altKey: "about",
       },
     ],
   },
@@ -389,7 +301,6 @@ export const projects: Project[] = [
 export const stackCategories: StackCategory[] = [
   {
     id: "frontend-ui",
-    title: { es: "Frontend & UI", en: "Frontend & UI" },
     tools: [
       { name: "React" },
       { name: "Next.js" },
@@ -401,7 +312,6 @@ export const stackCategories: StackCategory[] = [
   },
   {
     id: "backend-data",
-    title: { es: "Backend & Data", en: "Backend & Data" },
     tools: [
       { name: "Node.js" },
       { name: "NestJS" },
@@ -417,7 +327,6 @@ export const stackCategories: StackCategory[] = [
   },
   {
     id: "devops-quality",
-    title: { es: "DevOps & Quality", en: "DevOps & Quality" },
     tools: [
       { name: "Docker" },
       { name: "AWS" },
@@ -433,7 +342,6 @@ export const stackCategories: StackCategory[] = [
   },
   {
     id: "ai-engineering",
-    title: { es: "AI Engineering", en: "AI Engineering" },
     tools: [
       { name: "LangGraph" },
       { name: "LangChain" },

@@ -1,12 +1,12 @@
 "use client";
 
-import type { Dictionary } from "@/lib/i18n";
+import type { MeetingDictionary } from "@/lib/i18n";
 import { FormError } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 import type { AvailabilitySlot, AvailabilityState } from "../lib/date-time-constants";
 
 type MeetingSlotsProps = {
-  dictionary: Dictionary;
+  dictionary: MeetingDictionary;
   error?: string;
   id?: string;
   onRetry: () => void;
@@ -16,10 +16,10 @@ type MeetingSlotsProps = {
   whatsappUrl: string;
 };
 
-function translateError(dictionary: Dictionary, message?: string) {
+function translateError(dictionary: MeetingDictionary, message?: string) {
   if (!message) return undefined;
 
-  const key = message.replace("forms.errors.", "") as keyof Dictionary["forms"]["errors"];
+  const key = message.replace("forms.errors.", "") as keyof MeetingDictionary["forms"]["errors"];
 
   return dictionary.forms.errors[key] ?? message;
 }

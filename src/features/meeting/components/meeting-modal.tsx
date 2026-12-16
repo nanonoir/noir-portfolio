@@ -1,6 +1,6 @@
 "use client";
 
-import type { Dictionary, Language } from "@/lib/i18n";
+import type { Language, MeetingDictionary } from "@/lib/i18n";
 import { Modal } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 import { DateTimeModal } from "./date-time-modal";
@@ -14,7 +14,7 @@ import type { ServiceRequestValues } from "@/features/service-request/lib/whatsa
 
 type MeetingModalProps = {
   closeLabel?: string;
-  dictionary: Dictionary;
+  dictionary: MeetingDictionary;
   isOpen: boolean;
   language: Language;
   onClose: () => void;

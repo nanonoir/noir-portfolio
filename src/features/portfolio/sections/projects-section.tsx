@@ -126,21 +126,36 @@ function MediaFrame({ media, onMediaError, paused }: { media?: ProjectMedia; onM
   );
 }
 
-function ProjectMediaCarousel({ active, project }: { active: boolean; project: Project }) {
+function ProjectMediaCarousel({
+  active,
+  activeIndex,
+  mediaFailed,
+  onActiveIndexChange,
+  onMediaFailedChange,
+  onPausedChange,
+  paused,
+  project,
+}: {
+  active: boolean;
+  activeIndex: number;
+  mediaFailed: boolean;
+  onActiveIndexChange: (index: number) => void;
+  onMediaFailedChange: (failed: boolean) => void;
+  onPausedChange: (paused: boolean | ((previous: boolean) => boolean)) => void;
+  paused: boolean;
+  project: Project;
+}) {
   const { dictionary } = useLanguage();
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [mediaFailed, setMediaFailed] = useState(false);
   const pointerStartRef = useRef<{ id: number; x: number } | null>(null);
-  const currentMedia = project.media[activeIndex];
+  const currentMedia = project.media[activeIndex] ?? project.media[0];
   const hasMultipleMedia = project.media.length > 1;
   const isVideoMedia = currentMedia.type === "video";
 
   function goToMedia(nextIndex: number) {
     if (!project.media.length) return;
-    setActiveIndex((nextIndex + project.media.length) % project.media.length);
-    setMediaFailed(false);
-    setPaused(false);
+    onActiveIndexChange((nextIndex + project.media.length) % project.media.length);
+    onMediaFailedChange(false);
+    onPausedChange(false);
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -187,7 +202,7 @@ function ProjectMediaCarousel({ active, project }: { active: boolean; project: P
         {mediaFailed ? (
           <p className="max-w-56 text-center text-sm leading-6 text-muted-foreground">{dictionary.projects.videoPlaceholder}</p>
         ) : (
-          <MediaFrame media={currentMedia} onMediaError={() => setMediaFailed(true)} paused={paused || !active} />
+          <MediaFrame media={currentMedia} onMediaError={() => onMediaFailedChange(true)} paused={paused || !active} />
         )}
 
         {isVideoMedia ? (
@@ -197,7 +212,7 @@ function ProjectMediaCarousel({ active, project }: { active: boolean; project: P
             size="icon"
             type="button"
             variant="secondary"
-            onClick={() => setPaused((value) => !value)}
+            onClick={() => onPausedChange((value) => !value)}
           >
             <Icon className="size-4" icon={paused ? "play" : "pause"} />
           </Button>
@@ -229,16 +244,16 @@ function ProjectMediaCarousel({ active, project }: { active: boolean; project: P
         ) : null}
       </div>
 
-      {hasMultipleMedia ? <p aria-live="polite" className="mono whitespace-nowrap text-center text-[11px] tracking-[0.12em] text-muted-foreground uppercase">{dictionary.projects.mediaProgress.replace("{current}", String(activeIndex + 1)).replace("{total}", String(project.media.length))}</p> : null}
+      {hasMultipleMedia ? <p aria-live={active ? "polite" : undefined} className="mono whitespace-nowrap text-center text-[11px] tracking-[0.12em] text-muted-foreground uppercase">{dictionary.projects.mediaProgress.replace("{current}", String(activeIndex + 1)).replace("{total}", String(project.media.length))}</p> : null}
     </div>
   );
 }
 
-function ProjectCopy({ index, project }: { index: number; project: Project }) {
+function ProjectCopy({ active, index, project }: { active: boolean; index: number; project: Project }) {
   const { dictionary, language } = useLanguage();
 
   return (
-    <div aria-live="polite" className="project-swap project-swap-late space-y-6">
+    <div aria-live={active ? "polite" : undefined} className="project-swap project-swap-late space-y-6">
       <div>
         <p className="mono text-sm font-medium tracking-[0.12em] text-muted-foreground">
           <span className="text-foreground">{String(index + 1).padStart(2, "0")}</span> / {String(projects.length).padStart(2, "0")}
@@ -274,10 +289,20 @@ function ProjectCopy({ index, project }: { index: number; project: Project }) {
 export function ProjectsSection() {
   const { dictionary } = useLanguage();
   const [index, setIndex] = useState(0);
-  const project = projects[index];
+  const [mediaIndex, setMediaIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [mediaFailed, setMediaFailed] = useState(false);
 
   function goTo(next: number) {
-    setIndex((next + projects.length) % projects.length);
+    const nextIndex = (next + projects.length) % projects.length;
+    if (nextIndex === index) {
+      return;
+    }
+
+    setIndex(nextIndex);
+    setMediaIndex(0);
+    setPaused(false);
+    setMediaFailed(false);
   }
 
   return (
@@ -305,33 +330,61 @@ export function ProjectsSection() {
 
         <Reveal delay={200}>
           <div aria-label={dictionary.projects.showcaseLabel} aria-roledescription="carousel" role="group">
-            {/* Capture on the left; number, title, copy and stack on the right. */}
-            <div className="project-layout">
-              {/* Keyed by the project: its media starts over and the swap animation replays. */}
-              <div className="project-swap min-w-0" key={`${project.id}-media`}>
-                <ProjectMediaCarousel active project={project} />
-              </div>
-              {/* The two columns are siblings, so each needs its own key. */}
-              <ProjectCopy index={index} key={`${project.id}-copy`} project={project} />
-            </div>
+            {projects.map((item, itemIndex) => {
+              const isActive = itemIndex === index;
+
+              return (
+                <div
+                  aria-labelledby={`project-tab-${item.id}`}
+                  hidden={!isActive}
+                  id={`project-panel-${item.id}`}
+                  key={item.id}
+                  role="tabpanel"
+                >
+                  {/* Capture on the left; number, title, copy and stack on the right. */}
+                  <div className="project-layout">
+                    <div className="project-swap min-w-0">
+                      <ProjectMediaCarousel
+                        active={isActive}
+                        activeIndex={isActive ? mediaIndex : 0}
+                        mediaFailed={isActive ? mediaFailed : false}
+                        onActiveIndexChange={setMediaIndex}
+                        onMediaFailedChange={setMediaFailed}
+                        onPausedChange={setPaused}
+                        paused={isActive ? paused : false}
+                        project={item}
+                      />
+                    </div>
+                    <ProjectCopy active={isActive} index={itemIndex} project={item} />
+                  </div>
+                </div>
+              );
+            })}
 
             {/* One line per project, and the arrows that move between them. */}
             <div className="mt-12 flex items-end gap-4 sm:gap-6 lg:mt-16">
-              <div aria-label={dictionary.projects.indexLabel} className="flex min-w-0 flex-1 gap-2 sm:gap-3" role="group">
-                {projects.map((item, itemIndex) => (
-                  <button
-                    aria-current={itemIndex === index ? "true" : undefined}
-                    className="project-index-item"
-                    key={item.id}
-                    type="button"
-                    onClick={() => goTo(itemIndex)}
-                  >
-                    <span className="grid gap-1">
-                      <span className="mono text-xs font-medium tracking-[0.12em]">{String(itemIndex + 1).padStart(2, "0")}</span>
-                      <span className="truncate text-sm font-semibold tracking-[-0.01em]">{item.name}</span>
-                    </span>
-                  </button>
-                ))}
+              <div aria-label={dictionary.projects.indexLabel} className="flex min-w-0 flex-1 gap-2 sm:gap-3" role="tablist">
+                {projects.map((item, itemIndex) => {
+                  const isActive = itemIndex === index;
+
+                  return (
+                    <button
+                      aria-controls={`project-panel-${item.id}`}
+                      aria-selected={isActive}
+                      className="project-index-item"
+                      id={`project-tab-${item.id}`}
+                      key={item.id}
+                      role="tab"
+                      type="button"
+                      onClick={() => goTo(itemIndex)}
+                    >
+                      <span className="grid gap-1">
+                        <span className="mono text-xs font-medium tracking-[0.12em]">{String(itemIndex + 1).padStart(2, "0")}</span>
+                        <span className="truncate text-sm font-semibold tracking-[-0.01em]">{item.name}</span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
               <div className="flex shrink-0 gap-2 pb-2">
                 <Button aria-label={dictionary.projects.previousProjectLabel} size="icon" type="button" variant="outline" onClick={() => goTo(index - 1)}>

@@ -38,27 +38,29 @@ export function Reveal({ as = "div", children, className, delay = 0, effect = "r
 
     element.dataset.reveal = "pending";
 
-    const show = () => {
-      element.dataset.reveal = "in";
+    const show = (state: "in" | "instant") => {
+      element.dataset.reveal = state;
       observer.disconnect();
-      element.removeEventListener("focusin", show);
+      element.removeEventListener("focusin", showOnFocus);
     };
+
+    const showOnFocus = () => show("instant");
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          show();
+          show("in");
         }
       },
       { rootMargin: "0px 0px -12% 0px" },
     );
 
     observer.observe(element);
-    element.addEventListener("focusin", show);
+    element.addEventListener("focusin", showOnFocus);
 
     return () => {
       observer.disconnect();
-      element.removeEventListener("focusin", show);
+      element.removeEventListener("focusin", showOnFocus);
     };
   }, []);
 

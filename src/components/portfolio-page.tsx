@@ -16,45 +16,47 @@ export function PortfolioPage({ locale = DEFAULT_LOCALE }: { locale?: Locale }) 
   const messages = getMessagesForLocale(locale);
 
   return (
-    <main>
-      <SmoothScroll />
-      <InkTrail />
-      <NextIntlClientProvider
-        locale={locale}
-        messages={pickClientMessages(messages, ["navigation", "modals"])}
-      >
-        <PortfolioNavigation siteName={messages.meta.siteName} />
-      </NextIntlClientProvider>
-      <NextIntlClientProvider locale={locale} messages={pickClientMessages(messages, ["hero"])}>
-        <Hero />
-      </NextIntlClientProvider>
-      <NextIntlClientProvider locale={locale} messages={pickClientMessages(messages, ["projects"])}>
-        <ProjectsSection />
-      </NextIntlClientProvider>
-      <NextIntlClientProvider
-        locale={locale}
-        messages={pickClientMessages(messages, ["about", "modals"])}
-      >
-        <AboutSection />
-      </NextIntlClientProvider>
-      <NextIntlClientProvider
-        locale={locale}
-        messages={pickClientMessages(messages, ["community"])}
-      >
-        <CommunitySection />
-      </NextIntlClientProvider>
-      <NextIntlClientProvider locale={locale} messages={pickClientMessages(messages, ["stack"])}>
-        <StackSection />
-      </NextIntlClientProvider>
-      <NextIntlClientProvider
-        locale={locale}
-        messages={pickClientMessages(messages, ["contact", "forms", "meeting", "modals"])}
-      >
-        <ContactSection />
-      </NextIntlClientProvider>
+    <>
+      <main>
+        <SmoothScroll />
+        <InkTrail />
+        <NextIntlClientProvider
+          locale={locale}
+          messages={pickClientMessages(messages, ["navigation", "modals"])}
+        >
+          <PortfolioNavigation siteName={messages.meta.siteName} />
+        </NextIntlClientProvider>
+        <NextIntlClientProvider locale={locale} messages={pickClientMessages(messages, ["hero"])}>
+          <Hero />
+        </NextIntlClientProvider>
+        <NextIntlClientProvider locale={locale} messages={pickClientMessages(messages, ["projects"])}>
+          <ProjectsSection />
+        </NextIntlClientProvider>
+        <NextIntlClientProvider
+          locale={locale}
+          messages={pickClientMessages(messages, ["about", "modals"])}
+        >
+          <AboutSection />
+        </NextIntlClientProvider>
+        <NextIntlClientProvider
+          locale={locale}
+          messages={pickClientMessages(messages, ["community"])}
+        >
+          <CommunitySection />
+        </NextIntlClientProvider>
+        <NextIntlClientProvider locale={locale} messages={pickClientMessages(messages, ["stack"])}>
+          <StackSection />
+        </NextIntlClientProvider>
+        <NextIntlClientProvider
+          locale={locale}
+          messages={pickClientMessages(messages, ["contact", "forms", "meeting", "modals"])}
+        >
+          <ContactSection />
+        </NextIntlClientProvider>
+      </main>
       <NextIntlClientProvider locale={locale} messages={pickClientMessages(messages, ["footer"])}>
         <PortfolioFooter />
       </NextIntlClientProvider>
-    </main>
+    </>
   );
 }

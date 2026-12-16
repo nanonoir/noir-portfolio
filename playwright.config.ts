@@ -15,6 +15,7 @@ export default defineConfig({
   testDir: "tests/e2e",
   use: {
     baseURL,
+    locale: "es-AR",
   },
   webServer: {
     command: "pnpm dev",

@@ -1,0 +1,21 @@
+{
+  "about": "About Me",
+  "projects": "Projects",
+  "community": "Community",
+  "stack": "Stack",
+  "contact": "Contact",
+  "resume": "Resume",
+  "changeToEnglish": "Change to English",
+  "changeToSpanish": "Cambiar a Español",
+  "lightTheme": "Light Theme",
+  "darkTheme": "Dark Theme",
+  "homeLabel": "Go to top",
+  "menuLabel": "Open menu",
+  "closeMenuLabel": "Close menu",
+  "themeToggleLabel": "Toggle theme",
+  "languageToggleLabel": "Change language to Spanish",
+  "primaryNavigationLabel": "Primary navigation",
+  "stickyNavigationLabel": "Sticky navigation",
+  "mobileNavigationLabel": "Mobile navigation",
+  "drawerLabel": "Navigation menu"
+}

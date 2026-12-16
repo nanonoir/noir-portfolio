@@ -1,0 +1,24 @@
+{
+  "name": "Nahuel Nicolás Noir",
+  "role": "Full Stack Developer | AI Engineer",
+  "tagline": "I build web applications, SaaS platforms and AI agents, from idea to production.",
+  "socialLabel": "Social and direct contact",
+  "navigationHeading": "Navigation",
+  "navigation": {
+    "home": "Home",
+    "projects": "Projects",
+    "about": "About",
+    "hackathons": "Hackathons",
+    "stack": "Stack",
+    "contact": "Contact"
+  },
+  "projectsHeading": "Projects",
+  "contactHeading": "Contact",
+  "contact": {
+    "email": "Email",
+    "whatsApp": "WhatsApp",
+    "downloadResume": "Download Resume →"
+  },
+  "stack": "TypeScript · JavaScript · React · Next.js · Node.js · NestJS · PostgreSQL · LangGraph",
+  "copyright": "© 2026 Nahuel Nicolás Noir · Corrientes, Argentina"
+}

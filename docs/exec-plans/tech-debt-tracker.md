@@ -46,3 +46,10 @@ Kept in place. Meeting is the remaining consumer. No file was moved.
 | Hero portrait source is oversized for mobile | src/features/portfolio/sections/hero.tsx | Since Phase 2 the portrait also renders below lg. `next/image` serves it resized, but the 1.9 MB source above is still what gets optimised. |
 | Duplicated @property --mui-interaction-* rules | src/app/globals.css (end of the registry block) | Appended by shadcn add raw-silhouette#v0.1.0. Harmless; registry-managed, so not edited. Report upstream. |
 | pnpm test:integration never run for this migration | — | The Firestore emulator needs Java on the validating machine. |
+
+## Phase 2 leftover / unconsumed items (2026-12-16)
+
+| Item | Path | Note |
+| --- | --- | --- |
+| `assets.icons` & `assets.iconFallback` | `src/data/content.ts` | Handwritten SVG icon map left unconsumed after migrating to Phosphor Bold `Icon` in `feat/p2-icons`. |
+| `meeting.fields.reason`, `meeting.reasons.*`, and `reason` UI schema/default | `src/lib/i18n.ts`, `src/features/meeting/` | UI select removed in `a90b9af`; API still receives `"general"`. |

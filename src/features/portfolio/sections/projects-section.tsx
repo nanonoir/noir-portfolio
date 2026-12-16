@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { projects, type Project, type ProjectMedia } from "@/data/content";
 import { Container } from "@/components/layout/container";
@@ -292,6 +292,7 @@ export function ProjectsSection() {
   const [mediaIndex, setMediaIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [mediaFailed, setMediaFailed] = useState(false);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   function goTo(next: number) {
     const nextIndex = (next + projects.length) % projects.length;
@@ -303,6 +304,28 @@ export function ProjectsSection() {
     setMediaIndex(0);
     setPaused(false);
     setMediaFailed(false);
+  }
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, itemIndex: number) {
+    let nextIndex: number | null = null;
+
+    if (event.key === "ArrowRight") {
+      nextIndex = (itemIndex + 1) % projects.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (itemIndex - 1 + projects.length) % projects.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = projects.length - 1;
+    }
+
+    if (nextIndex === null) {
+      return;
+    }
+
+    event.preventDefault();
+    goTo(nextIndex);
+    tabRefs.current[nextIndex]?.focus();
   }
 
   return (
@@ -374,9 +397,14 @@ export function ProjectsSection() {
                       className="project-index-item"
                       id={`project-tab-${item.id}`}
                       key={item.id}
+                      ref={(element) => {
+                        tabRefs.current[itemIndex] = element;
+                      }}
                       role="tab"
+                      tabIndex={isActive ? 0 : -1}
                       type="button"
                       onClick={() => goTo(itemIndex)}
+                      onKeyDown={(event) => handleTabKeyDown(event, itemIndex)}
                     >
                       <span className="grid gap-1">
                         <span className="mono text-xs font-medium tracking-[0.12em]">{String(itemIndex + 1).padStart(2, "0")}</span>

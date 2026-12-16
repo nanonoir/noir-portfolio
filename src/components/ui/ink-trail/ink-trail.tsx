@@ -575,6 +575,16 @@ export function InkTrail() {
       blots = blots.filter(
         (blot) => (blot.released === null || now - blot.released < BLOT_LIFE_MS) && !absorbedAway(now, blot.absorbed),
       );
+      rings.forEach((ring) => {
+        if (ring.released === null && !ring.element.isConnected) {
+          ring.released = now;
+          ring.reasons.clear();
+          ring.element.removeAttribute(FOCUS_ATTRIBUTE);
+          if (hovered === ring.element) {
+            hovered = null;
+          }
+        }
+      });
       rings = rings.filter((ring) => ring.released === null || now - ring.released < RING_LIFE_MS);
       clear();
 
@@ -696,6 +706,12 @@ export function InkTrail() {
 
     const themeObserver = new MutationObserver(handleThemeChange);
     themeObserver.observe(document.documentElement, { attributeFilter: ["class"], attributes: true });
+    const domObserver = new MutationObserver(() => {
+      if (rings.some((ring) => ring.released === null && !ring.element.isConnected)) {
+        start();
+      }
+    });
+    domObserver.observe(document.body, { childList: true, subtree: true });
 
     window.addEventListener("pointermove", handleMove, { passive: true });
     window.addEventListener("resize", handleResize);
@@ -713,6 +729,7 @@ export function InkTrail() {
 
     return () => {
       themeObserver.disconnect();
+      domObserver.disconnect();
       window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll, { capture: true });

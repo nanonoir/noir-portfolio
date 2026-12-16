@@ -6,7 +6,7 @@ import { PersonWebSiteJsonLd } from "@/components/seo/json-ld";
 import { PortfolioToaster } from "@/components/portfolio-toaster";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ThemeScript } from "@/components/providers/theme-script";
-import type { Locale } from "@/i18n/locales";
+import { HTML_LANG, type Locale } from "@/i18n/locales";
 import "@/app/globals.css";
 
 type PortfolioDocumentProps = {
@@ -16,7 +16,11 @@ type PortfolioDocumentProps = {
 
 export function PortfolioDocument({ children, language }: PortfolioDocumentProps) {
   return (
-    <html lang={language} suppressHydrationWarning className={`${fontVariables} h-full antialiased`}>
+    <html
+      lang={HTML_LANG[language]}
+      suppressHydrationWarning
+      className={`${fontVariables} h-full antialiased`}
+    >
       <body
         className="flex min-h-full flex-col bg-background text-foreground"
         data-style="raw"
@@ -29,7 +33,7 @@ export function PortfolioDocument({ children, language }: PortfolioDocumentProps
             <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
           </NextIntlClientProvider>
           <PortfolioToaster />
-          <PersonWebSiteJsonLd />
+          <PersonWebSiteJsonLd locale={language} />
         </ThemeProvider>
       </body>
     </html>

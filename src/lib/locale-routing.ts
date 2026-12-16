@@ -1,44 +1,102 @@
-import { DEFAULT_LANGUAGE, isLanguage, type Language } from "@/lib/i18n";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/locales";
+import { HOME_ROUTE, SEO_ORIGIN, alternateUrls, localizedUrl } from "@/i18n/routes";
 
-export const SEO_ORIGIN = "https://noirnahuel.com";
-export const LANGUAGE_COOKIE = "nn-lang";
+export { SEO_ORIGIN };
 
-const ACCEPT_LANGUAGE_PATTERN = /^([a-z]{1,8})(?:-[a-z0-9]{1,8})*(?:\s*;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?$/i;
+export const LANGUAGE_COOKIE = "NEXT_LOCALE";
+export const SWITCH_QUERY_PARAM = "lang_switch";
 
-type LanguagePreference = { language: Language; quality: number; order: number };
+const ACCEPT_LANGUAGE_PATTERN =
+  /^([a-z]{1,8})(?:-[a-z0-9]{1,8})*(?:\s*;\s*q\s*=\s*(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?$/i;
 
-function parseAcceptLanguageHeader(header: string | null): LanguagePreference[] {
-  if (!header) return [];
+function bestQualityByFamily(header: string | null): Record<Locale, number> {
+  const best: Record<Locale, number> = { es: 0, en: 0 };
+  if (!header) {
+    return best;
+  }
 
-  return header
-    .split(",")
-    .map((part, order) => {
-      const match = part.trim().match(ACCEPT_LANGUAGE_PATTERN);
-      if (!match) return null;
+  for (const part of header.split(",")) {
+    const trimmed = part.trim();
+    if (!trimmed || trimmed.startsWith("*")) {
+      continue;
+    }
 
-      const language = match[1].toLowerCase().split("-")[0];
-      if (!isLanguage(language)) return null;
+    const match = trimmed.match(ACCEPT_LANGUAGE_PATTERN);
+    if (!match) {
+      continue;
+    }
 
-      const quality = match[2] === undefined ? 1 : Number(match[2]);
-      return { language, quality, order };
-    })
-    .filter((preference): preference is LanguagePreference => preference !== null && preference.quality > 0)
-    .sort((first, second) => second.quality - first.quality || first.order - second.order);
+    const family = match[1].toLowerCase();
+    if (!isLocale(family)) {
+      continue;
+    }
+
+    const quality = match[2] === undefined ? 1 : Number(match[2]);
+    if (Number.isNaN(quality) || quality <= 0) {
+      continue;
+    }
+
+    if (quality > best[family]) {
+      best[family] = quality;
+    }
+  }
+
+  return best;
 }
 
-export function selectRequestLanguage(cookie: string | undefined, acceptLanguage: string | null): Language {
-  if (isLanguage(cookie)) return cookie;
-  return parseAcceptLanguageHeader(acceptLanguage)[0]?.language ?? DEFAULT_LANGUAGE;
+export type HomeNegotiationInput = {
+  acceptLanguage: string | null;
+  cookieLocale: string | undefined;
+  method: string;
+  isPrefetchOrRsc: boolean;
+};
+
+/**
+ * Googlebot-safe first-visit negotiation for `/`:
+ * - Only document GET/HEAD requests (never prefetch, RSC/Flight, or POST).
+ * - Suppressed whenever a valid `NEXT_LOCALE` cookie already exists (even `en`).
+ * - Redirects to `/en` ONLY when English has an explicit quality strictly above Spanish.
+ * - Missing headers, wildcards, ties, `q=0`, and malformed headers always stay on Spanish (`/`).
+ */
+export function shouldRedirectHomeToEnglish({
+  acceptLanguage,
+  cookieLocale,
+  method,
+  isPrefetchOrRsc,
+}: HomeNegotiationInput): boolean {
+  if (method !== "GET" && method !== "HEAD") {
+    return false;
+  }
+
+  if (isPrefetchOrRsc) {
+    return false;
+  }
+
+  if (isLocale(cookieLocale)) {
+    return false;
+  }
+
+  const qualities = bestQualityByFamily(acceptLanguage);
+  return qualities.en > 0 && qualities.en > qualities.es;
 }
 
-export function localeUrl(locale: Language): URL {
-  return new URL(locale === "es" ? "/" : "/en", SEO_ORIGIN);
+export function selectRequestLanguage(cookie: string | undefined, acceptLanguage: string | null): Locale {
+  if (isLocale(cookie)) {
+    return cookie;
+  }
+
+  const qualities = bestQualityByFamily(acceptLanguage);
+  if (qualities.en > 0 && qualities.en > qualities.es) {
+    return "en";
+  }
+
+  return DEFAULT_LOCALE;
 }
 
-export function languageAlternates(): Record<Language | "x-default", string> {
-  return {
-    en: localeUrl("en").toString(),
-    es: localeUrl("es").toString(),
-    "x-default": localeUrl("es").toString(),
-  };
+export function localeUrl(locale: Locale): URL {
+  return localizedUrl(HOME_ROUTE, locale);
+}
+
+export function languageAlternates(): Record<string, string> {
+  return alternateUrls(HOME_ROUTE);
 }

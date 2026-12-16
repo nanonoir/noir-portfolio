@@ -259,7 +259,7 @@ function ProjectCopy({ active, index, project }: { active: boolean; index: numbe
           <span className="text-foreground">{String(index + 1).padStart(2, "0")}</span> / {String(projects.length).padStart(2, "0")}
         </p>
         <h3 className="mt-4 text-3xl leading-[1.05] font-semibold tracking-[-0.03em] text-foreground lg:text-4xl">{project.name}</h3>
-        <p className="mono mt-3 text-xs font-medium tracking-[0.1em] text-muted-foreground uppercase">{project.tag}</p>
+        <p className="mono mt-3 text-xs font-medium tracking-[0.1em] text-muted-foreground uppercase">{project.tag[language]}</p>
       </div>
       <p className="text-lg leading-8 text-body-foreground">{project.description[language]}</p>
       <dl className="grid gap-5 border-t border-border pt-6">
@@ -267,12 +267,12 @@ function ProjectCopy({ active, index, project }: { active: boolean; index: numbe
           <dt className="mono text-[11px] font-medium tracking-[0.16em] text-muted-foreground uppercase">{dictionary.projects.stackLabel}</dt>
           <dd className="mono mt-2 text-base leading-7 text-foreground">{project.tech.join(" / ")}</dd>
         </div>
-        {project.inDevelopment ? (
+        {project.status ? (
           <div>
             <dt className="sr-only">{dictionary.projects.statusLabel}</dt>
             <dd className="mono flex items-center gap-2.5 text-sm font-medium tracking-[0.06em] text-foreground uppercase">
               <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
-              {dictionary.projects.inDevelopment}
+              {dictionary.projects[project.status]}
             </dd>
           </div>
         ) : null}

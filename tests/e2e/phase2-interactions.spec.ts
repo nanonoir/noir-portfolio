@@ -11,46 +11,50 @@ test.describe("Phase 2 interactive behaviors", () => {
     const tablist = projectsSection.getByRole("tablist", { name: "Choose a project" });
     await expect(tablist).toBeVisible();
 
+    const agendoxaTab = tablist.getByRole("tab", { name: /Agendoxa/i });
     const entrenarTab = tablist.getByRole("tab", { name: /EntrenAR/i });
-    const gympointAppTab = tablist.getByRole("tab", { name: /GymPoint Fitness App/i });
-    const gympointLandingTab = tablist.getByRole("tab", { name: /Gympoint Landing Page/i });
+    const gympointTab = tablist.getByRole("tab", { name: /GymPoint/i });
+    const butacaTab = tablist.getByRole("tab", { name: /Butaca/i });
 
+    const agendoxaPanel = projectsSection.locator("#project-panel-agendoxa");
     const entrenarPanel = projectsSection.locator("#project-panel-entrenar");
-    const gympointAppPanel = projectsSection.locator("#project-panel-gympoint-app");
-    const gympointLandingPanel = projectsSection.locator("#project-panel-gympoint-landing");
+    const gympointPanel = projectsSection.locator("#project-panel-gympoint");
+    const butacaPanel = projectsSection.locator("#project-panel-butaca");
 
-    // All three panels exist in the DOM; only the active one is visible.
-    await expect(entrenarTab).toHaveAttribute("aria-selected", "true");
-    await expect(entrenarPanel).toBeVisible();
-    await expect(gympointAppPanel).toHaveAttribute("hidden", "");
-    await expect(gympointLandingPanel).toHaveAttribute("hidden", "");
+    // All four panels exist in the DOM; only the active one is visible.
+    await expect(agendoxaTab).toHaveAttribute("aria-selected", "true");
+    await expect(entrenarTab).toHaveAttribute("aria-selected", "false");
+    await expect(agendoxaPanel).toBeVisible();
+    await expect(entrenarPanel).toHaveAttribute("hidden", "");
+    await expect(gympointPanel).toHaveAttribute("hidden", "");
+    await expect(butacaPanel).toHaveAttribute("hidden", "");
 
     // Switch via tab to the multi-media project and advance media controls.
-    await gympointAppTab.click();
-    await expect(gympointAppTab).toHaveAttribute("aria-selected", "true");
-    await expect(entrenarTab).toHaveAttribute("aria-selected", "false");
-    await expect(gympointAppPanel).toBeVisible();
-    await expect(entrenarPanel).toHaveAttribute("hidden", "");
+    await gympointTab.click();
+    await expect(gympointTab).toHaveAttribute("aria-selected", "true");
+    await expect(agendoxaTab).toHaveAttribute("aria-selected", "false");
+    await expect(gympointPanel).toBeVisible();
+    await expect(agendoxaPanel).toHaveAttribute("hidden", "");
 
-    await expect(gympointAppPanel.getByText("Media 1 of 16")).toBeVisible();
-    await gympointAppPanel.getByRole("button", { name: "View next media" }).click();
-    await expect(gympointAppPanel.getByText("Media 2 of 16")).toBeVisible();
-    await gympointAppPanel.getByRole("button", { name: "View previous media" }).click();
-    await expect(gympointAppPanel.getByText("Media 1 of 16")).toBeVisible();
+    await expect(gympointPanel.getByText(/Media 1 of \d+/)).toBeVisible();
+    await gympointPanel.getByRole("button", { name: "View next media" }).click();
+    await expect(gympointPanel.getByText(/Media 2 of \d+/)).toBeVisible();
+    await gympointPanel.getByRole("button", { name: "View previous media" }).click();
+    await expect(gympointPanel.getByText(/Media 1 of \d+/)).toBeVisible();
 
     // Advance one more media item, switch away and back via prev/next buttons, and confirm media resets to 1.
-    await gympointAppPanel.getByRole("button", { name: "View next media" }).click();
-    await expect(gympointAppPanel.getByText("Media 2 of 16")).toBeVisible();
+    await gympointPanel.getByRole("button", { name: "View next media" }).click();
+    await expect(gympointPanel.getByText(/Media 2 of \d+/)).toBeVisible();
 
     await projectsSection.getByRole("button", { name: "View next project" }).click();
-    await expect(gympointLandingTab).toHaveAttribute("aria-selected", "true");
-    await expect(gympointLandingPanel).toBeVisible();
-    await expect(gympointAppPanel).toHaveAttribute("hidden", "");
+    await expect(butacaTab).toHaveAttribute("aria-selected", "true");
+    await expect(butacaPanel).toBeVisible();
+    await expect(gympointPanel).toHaveAttribute("hidden", "");
 
     await projectsSection.getByRole("button", { name: "View previous project" }).click();
-    await expect(gympointAppTab).toHaveAttribute("aria-selected", "true");
-    await expect(gympointAppPanel).toBeVisible();
-    await expect(gympointAppPanel.getByText("Media 1 of 16")).toBeVisible();
+    await expect(gympointTab).toHaveAttribute("aria-selected", "true");
+    await expect(gympointPanel).toBeVisible();
+    await expect(gympointPanel.getByText(/Media 1 of \d+/)).toBeVisible();
   });
 
   test("community carousel updates slide and caption with next/prev and dot controls", async ({ page }) => {

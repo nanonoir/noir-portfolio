@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   skipTrailingSlashRedirect: true,
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   turbopack: {
     resolveAlias: {
       // The RAW registry imports its internal icons from `lucide-react`. Serve Phosphor Bold instead.

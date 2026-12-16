@@ -13,6 +13,8 @@ export interface SilhouetteMedia {
   srcSet?: string;
   sizes?: string;
   loading?: ComponentProps<"img">["loading"];
+  decoding?: ComponentProps<"img">["decoding"];
+  fetchPriority?: ComponentProps<"img">["fetchPriority"];
   objectFit?: CSSProperties["objectFit"];
   objectPosition?: CSSProperties["objectPosition"];
 }
@@ -68,7 +70,7 @@ export function Silhouette({ mode = "shadow", media, children, shape = "landscap
     {mask && <svg className="mui-silhouette-defs" aria-hidden="true" focusable="false"><defs><clipPath id={id} clipPathUnits="objectBoundingBox"><path d={geometry.normalizedPath} /></clipPath></defs></svg>}
     {/* Native semantic media is framework-independent and reserves intrinsic dimensions. */}
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img className="mui-silhouette-image" data-mode={mask ? "mask" : "shadow"} data-custom={geometry.custom} src={media.src} alt={media.alt} width={width} height={height} srcSet={media.srcSet} sizes={media.sizes} loading={media.loading} style={{ ...imageStyle, ...(mask ? { "--mui-silhouette-clip": `url(#${id})` } : {}) } as CSSProperties} />
+    <img className="mui-silhouette-image" data-mode={mask ? "mask" : "shadow"} data-custom={geometry.custom} src={media.src} alt={media.alt} width={width} height={height} srcSet={media.srcSet} sizes={media.sizes} loading={media.loading} decoding={media.decoding} fetchPriority={media.fetchPriority} style={{ ...imageStyle, ...(mask ? { "--mui-silhouette-clip": `url(#${id})` } : {}) } as CSSProperties} />
   </> : children;
   return <div {...props} className={cn("mui-silhouette", "mui-interaction-target", className)} style={rootStyle} data-interaction={effects?.intensity ?? props["data-interaction"]} data-media={media ? "true" : "false"} data-mode={mask ? "mask" : "shadow"} data-custom={geometry.custom ? "true" : "false"} data-alpha={alpha ? "true" : "false"} data-reveal={reveal} data-geometry={geometry.valid ? "valid" : "fallback"}>
     {media ? <div className="mui-silhouette-visual mui-interaction-shake"><div className="mui-silhouette-media-pulse mui-interaction-pulse"><div className="mui-silhouette-media-tilt mui-interaction-tilt">{paint}{image}</div></div></div> : <>{decoration}<div className="mui-silhouette-content">{image}</div></>}

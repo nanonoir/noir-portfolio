@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { projects, type Project, type ProjectId, type ProjectMedia } from "@/data/content";
@@ -48,6 +48,28 @@ function ProjectAction({ link }: { link: Project["links"][number] }) {
 function VideoFrame({ media, onMediaError, paused }: { media: ProjectMedia; onMediaError: () => void; paused: boolean }) {
   const { language } = useLanguage();
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setInView(entry.isIntersecting);
+        }
+      },
+      { rootMargin: "120px 0px", threshold: 0.15 },
+    );
+
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -56,12 +78,12 @@ function VideoFrame({ media, onMediaError, paused }: { media: ProjectMedia; onMe
       return;
     }
 
-    if (paused) {
+    if (paused || !inView) {
       video.pause();
       return;
     }
 
-    // Delay source assignment until active to avoid buffering collapsed media.
+    // Delay source assignment until active and in viewport to protect LCP and mobile bandwidth.
     if (!video.src || video.src !== new URL(media.src, location.href).href) {
       video.src = media.src;
       video.load();
@@ -75,7 +97,7 @@ function VideoFrame({ media, onMediaError, paused }: { media: ProjectMedia; onMe
     video.muted = true;
 
     const playVideo = () => {
-      if (!videoRef.current || paused) {
+      if (!videoRef.current || paused || !inView) {
         return;
       }
 
@@ -93,7 +115,7 @@ function VideoFrame({ media, onMediaError, paused }: { media: ProjectMedia; onMe
       video.removeEventListener("loadeddata", playVideo);
       video.pause();
     };
-  }, [media.src, paused]);
+  }, [inView, media.src, paused]);
 
   return (
     <video
@@ -104,9 +126,56 @@ function VideoFrame({ media, onMediaError, paused }: { media: ProjectMedia; onMe
       muted
       onError={onMediaError}
       playsInline
+      poster={media.poster}
       preload="none"
       ref={videoRef}
     />
+  );
+}
+
+function ResponsiveProjectImage({
+  alt,
+  media,
+  onMediaError,
+}: {
+  alt: string;
+  media: ProjectMedia;
+  onMediaError: () => void;
+}) {
+  const sizes = "(min-width: 1024px) 60vw, 100vw";
+
+  if (!media.mobileSrc) {
+    return (
+      <Image
+        alt={alt}
+        className="object-cover"
+        fill
+        onError={onMediaError}
+        sizes={sizes}
+        src={media.src}
+      />
+    );
+  }
+
+  const common = { alt, fill: true, sizes };
+  const {
+    props: { srcSet: mobileSrcSet },
+  } = getImageProps({ ...common, src: media.mobileSrc });
+  const {
+    props: { srcSet: desktopSrcSet, ...desktopRest },
+  } = getImageProps({ ...common, src: media.src });
+
+  return (
+    <picture className="contents">
+      <source media="(max-width: 767px)" sizes="100vw" srcSet={mobileSrcSet} />
+      <source media="(min-width: 768px)" sizes={sizes} srcSet={desktopSrcSet} />
+      <img
+        {...desktopRest}
+        alt={alt}
+        className="size-full object-cover"
+        onError={onMediaError}
+      />
+    </picture>
   );
 }
 
@@ -121,9 +190,7 @@ function MediaFrame({ media, onMediaError, paused }: { media?: ProjectMedia; onM
     return <VideoFrame media={media} onMediaError={onMediaError} paused={paused} />;
   }
 
-  return (
-    <Image alt={media.alt[language]} className="object-cover" fill onError={onMediaError} sizes="(min-width: 1024px) 60vw, 100vw" src={media.src} />
-  );
+  return <ResponsiveProjectImage alt={media.alt[language]} media={media} onMediaError={onMediaError} />;
 }
 
 function ProjectMediaCarousel({

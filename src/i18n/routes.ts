@@ -43,7 +43,7 @@ export function alternateUrls(route: RouteRef): Record<string, string> {
 }
 
 export function ogImagePath(locale: Locale): string {
-  return `/og/${locale}`;
+  return `/og/${locale}.png`;
 }
 
 export function llmsPath(locale: Locale): string {

@@ -53,8 +53,8 @@ describe("i18n route registry and locales", () => {
       en: `${SEO_ORIGIN}/en`,
       "x-default": `${SEO_ORIGIN}/`,
     });
-    expect(ogImagePath("es")).toBe("/og/es");
-    expect(ogImagePath("en")).toBe("/og/en");
+    expect(ogImagePath("es")).toBe("/og/es.png");
+    expect(ogImagePath("en")).toBe("/og/en.png");
     expect(llmsPath("es")).toBe("/llms.txt");
     expect(llmsPath("en")).toBe("/en/llms.txt");
   });

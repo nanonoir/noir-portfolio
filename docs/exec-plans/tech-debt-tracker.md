@@ -53,3 +53,4 @@ Kept in place. Meeting is the remaining consumer. No file was moved.
 | --- | --- | --- |
 | `assets.icons` & `assets.iconFallback` | `src/data/content.ts` | Handwritten SVG icon map left unconsumed after migrating to Phosphor Bold `Icon` in `feat/p2-icons`. |
 | `meeting.fields.reason`, `meeting.reasons.*`, and `reason` UI schema/default | `src/lib/i18n.ts`, `src/features/meeting/` | UI select removed in `a90b9af`; API still receives `"general"`. |
+| `public/profile.jpg` | `public/profile.jpg` | Remains on disk with no remaining page consumer after `InteractiveCharacter` replaced the mobile About card (decision C2). |

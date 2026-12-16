@@ -43,14 +43,17 @@ for (const theme of ["light", "dark"] as const) {
       await expectNoBlockingViolations(page);
     });
 
-    test("meeting dialog and the call-reason popup have no serious or critical violations", async ({ page }) => {
+    test("meeting dialog and date/time picker dialog have no serious or critical violations", async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto("/");
       await page.getByRole("button", { name: "Agendar llamada" }).click();
       const dialog = page.getByRole("dialog", { name: "Agendar llamada" });
       await expect(dialog).toBeVisible();
-      await dialog.getByLabel("Motivo de la llamada").click();
-      await expect(page.locator("[data-slot=select-content]")).toBeVisible();
+      await expectNoBlockingViolations(page);
+
+      await dialog.getByRole("button", { name: "Elegir fecha y horario" }).click();
+      const dateTimeDialog = page.getByRole("dialog", { name: "Elegí fecha y horario" });
+      await expect(dateTimeDialog).toBeVisible();
       await expectNoBlockingViolations(page);
     });
 

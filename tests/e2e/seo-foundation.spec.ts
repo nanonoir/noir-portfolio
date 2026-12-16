@@ -172,6 +172,9 @@ test.describe("SEO foundation", () => {
     await englishControl.click();
     await expect(page).toHaveURL(/\/en\?ref=portfolio#projects$/);
 
+    // Jumping down to #projects on navigation hides the scroll-direction header; scroll up to reveal it.
+    await page.evaluate(() => window.scrollTo(0, 0));
+
     const control = page.getByRole("button", { name: /spanish|español/i }).first();
     await expect(control).toBeVisible();
     await control.click();

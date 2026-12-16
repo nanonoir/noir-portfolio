@@ -135,13 +135,13 @@ test.describe("@wu1 @foundation frontend foundation", () => {
     const themeToggle = page.getByRole("button", { name: /theme|tema/i }).first();
     await expect(themeToggle).toBeVisible();
 
-    const before = await page.locator("body").evaluate((element) => getComputedStyle(element).backgroundColor);
+    const before = await page.locator("html").evaluate((element) => getComputedStyle(element).backgroundColor);
     const hadDarkTheme = await page.locator("html").evaluate((element) => element.classList.contains("dark"));
 
     await themeToggle.click();
     await expect(page.locator("html")).toHaveClass(hadDarkTheme ? /^(?!.*\bdark\b).*$/ : /\bdark\b/);
 
-    const after = await page.locator("body").evaluate((element) => getComputedStyle(element).backgroundColor);
+    const after = await page.locator("html").evaluate((element) => getComputedStyle(element).backgroundColor);
     expect(after).not.toBe(before);
   });
 
@@ -228,6 +228,11 @@ test.describe("@wu1 @foundation frontend foundation", () => {
     });
 
     for (const control of [outlined, ghost]) {
+      if (control === ghost) {
+        // Scrolling down to the hero CTA hides the scroll-direction header; return to top before exercising it.
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await expect(ghost).toBeVisible();
+      }
       await control.evaluate((element) => element.scrollIntoView({ block: "center", inline: "nearest" }));
       await waitUntilSettled(control);
       const tilt = control.locator(".mui-interaction-tilt");

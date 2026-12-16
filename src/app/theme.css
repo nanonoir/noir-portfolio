@@ -570,6 +570,14 @@ html body {
     animation: none;
     opacity: 0;
   }
+
+  /* Focus/click inside a held block shows it immediately without shifting it under the pointer. */
+  :root [data-style="raw"] .enter[data-reveal="instant"],
+  :root [data-style="raw"] [data-reveal="instant"] .enter,
+  :root [data-style="raw"] [data-reveal="instant"] .enter-char,
+  :root [data-style="raw"] [data-reveal="instant"] .enter-clip {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -787,11 +795,11 @@ html body {
   transition: background-color var(--motion-base) var(--motion-ease-out);
 }
 
-:root [data-style="raw"] .project-index-item[aria-current="true"] {
+:root [data-style="raw"] .project-index-item[aria-selected="true"] {
   color: var(--foreground);
 }
 
-:root [data-style="raw"] .project-index-item[aria-current="true"]::before {
+:root [data-style="raw"] .project-index-item[aria-selected="true"]::before {
   background: var(--accent);
 }
 
@@ -1344,7 +1352,8 @@ html body {
     animation-name: enter-scrap-place;
   }
 
-  :root [data-style="raw"] [data-reveal="pending"] .paper-scrap.enter {
+  :root [data-style="raw"] [data-reveal="pending"] .paper-scrap.enter,
+  :root [data-style="raw"] [data-reveal="instant"] .paper-scrap.enter {
     animation-name: none;
   }
 }

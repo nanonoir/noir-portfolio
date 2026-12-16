@@ -1,7 +1,7 @@
 {
   "label": "— STACK",
   "title": "Toolbox",
-  "description": "Tools I use to design, build, optimize and ship digital products.",
+  "description": "The tools I use to design, build, deploy and run AI products.",
   "categories": {
     "frontend-ui": "Frontend & UI",
     "backend-data": "Backend & Data",

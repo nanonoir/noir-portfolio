@@ -1,14 +1,14 @@
 {
   "label": "— PROFILE",
   "title": "About Me",
-  "introHeading": "I'm Nahuel Noir, a Full-Stack Developer focused on building digital products from idea to production.",
+  "introHeading": "I'm Nahuel Noir, a Full Stack Developer and AI Engineer: I build web applications, SaaS platforms and AI agents from idea to production.",
   "paragraphs": [
-    "I help turn ideas, business needs and internal processes into real software: clear interfaces, functional workflows, reliable backend logic and deployable solutions.",
-    "My work starts by understanding the problem, defining what needs to be built and then shaping it into a product that is useful, maintainable and ready to grow.",
-    "I care about clean user experiences, solid architecture and practical execution. Whether it is a landing page, an e-commerce platform, an internal tool or an automation, my goal is to build software that looks good, works well and solves a real need."
+    "I work end to end: I understand the problem, design the architecture, build frontend and backend, integrate AI where it adds value and make sure everything runs in production.",
+    "I've built AI agents with LangGraph that reduced businesses' daily workload by more than 34%, optimized applications to load up to 94% faster and maintain systems with 99.9% uptime, monitored in real time with Grafana and Sentry.",
+    "I work with SDD and TDD, coordinate teams and use AI agents in my daily workflow to ship faster without compromising quality."
   ],
   "educationHeading": "Education — Software Development Technician",
-  "educationInstitution": "Instituto Económico Nacional (I.E.N.)",
+  "educationInstitution": "Instituto Educativo Económico Nacional (I.E.N.)",
   "educationDetail": "2023–2025 · Completed · GPA 8.50 / 10",
   "diplomaCta": "View diploma",
   "resumeCta": "Resume",
@@ -21,8 +21,8 @@
     "APIs",
     "Databases",
     "Deploy",
-    "Automation",
-    "AI Workflows"
+    "AI Agents",
+    "RAG"
   ],
   "characterLabel": "Illustration of Nahuel working at his laptop",
   "characterReactionLabel": "Surprise Nahuel"

@@ -1,20 +1,34 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
 import { assets } from "@/data/content";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Container } from "@/components/layout/container";
-import { HandwrittenIcon } from "@/components/ui";
+import { Icon } from "@/components/ui";
+import { Emphasis } from "@/components/ui/emphasis";
+import { StaggeredText } from "@/components/ui/staggered-text";
 import { Button } from "@/components/ui/raw/button";
 import { Silhouette } from "@/components/ui/raw/silhouette";
 import { InteractiveWarpGrid } from "@/components/ui/interactive-warp-grid/interactive-warp-grid";
 import { scrollToHash } from "@/features/portfolio/navigation/portfolio-navigation";
 
-const TYPE_SPEED_MS = 26;
-const LABEL_DELAY_MS = 180;
-const HEADLINE_DELAY_MS = 220;
-const DESCRIPTION_DELAY_MS = 180;
-const ILLUSTRATION_DELAY_MS = 120;
+/**
+ * Entrance sequence, in milliseconds from first paint. It is plain CSS
+ * (`.enter`, `.enter-char` in theme.css), so the hero is complete in the
+ * server HTML and never waits for scroll or hydration to appear.
+ */
+const SEQUENCE = {
+  label: 0,
+  headline: 140,
+  description: 620,
+  actions: 760,
+  metric: 880,
+  portrait: 480,
+} as const;
+
+function delay(milliseconds: number) {
+  return { "--enter-delay": `${milliseconds}ms` } as CSSProperties;
+}
 
 function useReducedMotion() {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -32,96 +46,22 @@ function useReducedMotion() {
   return prefersReducedMotion;
 }
 
-function splitHeadline(headline: string, italicFragment: string) {
-  const italicStart = headline.indexOf(italicFragment);
-
-  if (italicStart === -1) {
-    return { prefix: headline, italic: "", suffix: "" };
-  }
-
-  return {
-    prefix: headline.slice(0, italicStart),
-    italic: italicFragment,
-    suffix: headline.slice(italicStart + italicFragment.length),
-  };
-}
-
 function metricText(metric: string, metricPrefix: string) {
   return metric.replace(metricPrefix, "").trimStart();
 }
 
-function renderTypedHeadline(headline: string, italicFragment: string, visibleCharacters: number) {
-  const { prefix, italic, suffix } = splitHeadline(headline, italicFragment);
-  const visiblePrefix = prefix.slice(0, visibleCharacters);
-  const italicVisibleCount = Math.max(0, Math.min(italic.length, visibleCharacters - prefix.length));
-  const suffixVisibleCount = Math.max(0, visibleCharacters - prefix.length - italic.length);
-
-  return (
-    <>
-      {visiblePrefix}
-      {italicVisibleCount > 0 ? (
-        <em className="font-normal italic leading-[1.1] text-foreground/75">{italic.slice(0, italicVisibleCount)}</em>
-      ) : null}
-      {suffix.slice(0, suffixVisibleCount)}
-      {visibleCharacters < headline.length ? <span aria-hidden="true" className="text-foreground/40">|</span> : null}
-    </>
-  );
-}
-
-function HeadlineTypewriter({
-  headline,
-  italicFragment,
-  onComplete,
-  prefersReducedMotion,
-  showFinal,
-  shouldAnimate,
-}: {
-  headline: string;
-  italicFragment: string;
-  onComplete: () => void;
-  prefersReducedMotion: boolean;
-  showFinal: boolean;
-  shouldAnimate: boolean;
-}) {
-  const [visibleCharacters, setVisibleCharacters] = useState(0);
-  const onCompleteRef = useRef(onComplete);
-
-  useEffect(() => {
-    onCompleteRef.current = onComplete;
-  }, [onComplete]);
-
-  useEffect(() => {
-    if (!shouldAnimate) {
-      return;
-    }
-
-    let currentCharacters = 0;
-    const interval = window.setInterval(() => {
-      currentCharacters += 1;
-      setVisibleCharacters(Math.min(currentCharacters, headline.length));
-
-      if (currentCharacters >= headline.length) {
-        window.clearInterval(interval);
-        onCompleteRef.current();
-      }
-    }, TYPE_SPEED_MS);
-
-    return () => window.clearInterval(interval);
-  }, [headline, shouldAnimate]);
-
-  const renderedCharacters = prefersReducedMotion || showFinal ? headline.length : visibleCharacters;
-
+/**
+ * Headline whose letters rise in one after another. The accessible name is the
+ * plain sentence; the split letters are presentation only.
+ */
+function StaggeredHeadline({ headline, highlightFragment }: { headline: string; highlightFragment: string }) {
   return (
     <h1
       aria-label={headline}
-      className="mui-raw-heading relative mt-7 max-w-4xl text-[36px] leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-5xl lg:text-[68px]"
+      className="mui-raw-heading mt-6 text-[clamp(2rem,3.7vw,3.5rem)] leading-[1.04] font-normal tracking-[-0.035em] text-balance"
+      style={delay(SEQUENCE.headline)}
     >
-      <span aria-hidden="true" className="invisible block select-none">
-        {renderTypedHeadline(headline, italicFragment, headline.length)}
-      </span>
-      <span className="absolute inset-0">
-        {renderTypedHeadline(headline, italicFragment, renderedCharacters)}
-      </span>
+      <StaggeredText highlight={highlightFragment} text={headline} />
     </h1>
   );
 }
@@ -129,190 +69,90 @@ function HeadlineTypewriter({
 export function Hero() {
   const { dictionary } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
-  const [labelCharacters, setLabelCharacters] = useState(0);
-  const [headlineStarted, setHeadlineStarted] = useState(false);
-  const [descriptionVisible, setDescriptionVisible] = useState(false);
-  const [illustrationVisible, setIllustrationVisible] = useState(false);
-  const [ctasVisible, setCtasVisible] = useState(false);
-  const [metricVisible, setMetricVisible] = useState(false);
-  const [metricCount, setMetricCount] = useState(0);
-  const [metricCharacters, setMetricCharacters] = useState(0);
-  const [animationComplete, setAnimationComplete] = useState(false);
-  const completionTimeoutsRef = useRef<number[]>([]);
   const hero = dictionary.hero;
-  const finalMetricText = useMemo(() => metricText(hero.metric, hero.metricPrefix), [hero.metric, hero.metricPrefix]);
 
   function handleNavigation(event: MouseEvent<HTMLAnchorElement>, hash: string) {
     event.preventDefault();
     scrollToHash(hash);
   }
 
-  useEffect(() => {
-    const timeouts: number[] = [];
-    const intervals: number[] = [];
-    completionTimeoutsRef.current.forEach((timeout) => window.clearTimeout(timeout));
-    completionTimeoutsRef.current = [];
-
-    const showFinalContent = () => {
-      setLabelCharacters(hero.label.length);
-      setHeadlineStarted(true);
-      setDescriptionVisible(true);
-      setIllustrationVisible(true);
-      setCtasVisible(true);
-      setMetricVisible(true);
-      setMetricCount(3);
-      setMetricCharacters(finalMetricText.length);
-    };
-
-    if (prefersReducedMotion || animationComplete) {
-      showFinalContent();
-      return;
-    }
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Reset timeline when locale or motion changes.
-    setLabelCharacters(0);
-    setHeadlineStarted(false);
-    setAnimationComplete(false);
-    setDescriptionVisible(false);
-    setIllustrationVisible(false);
-    setCtasVisible(true);
-    setMetricVisible(true);
-    setMetricCount(3);
-    setMetricCharacters(finalMetricText.length);
-
-    timeouts.push(
-      window.setTimeout(() => {
-        let currentLabelCharacters = 0;
-        const labelInterval = window.setInterval(() => {
-          currentLabelCharacters += 1;
-          setLabelCharacters(Math.min(currentLabelCharacters, hero.label.length));
-
-          if (currentLabelCharacters < hero.label.length) {
-            return;
-          }
-
-          window.clearInterval(labelInterval);
-          timeouts.push(
-            window.setTimeout(() => setHeadlineStarted(true), HEADLINE_DELAY_MS),
-          );
-        }, TYPE_SPEED_MS);
-
-        intervals.push(labelInterval);
-      }, LABEL_DELAY_MS),
-    );
-
-    return () => {
-      timeouts.forEach((timeout) => window.clearTimeout(timeout));
-      intervals.forEach((interval) => window.clearInterval(interval));
-      completionTimeoutsRef.current.forEach((timeout) => window.clearTimeout(timeout));
-      completionTimeoutsRef.current = [];
-    };
-  }, [animationComplete, finalMetricText, hero.headline, hero.label, prefersReducedMotion]);
-
-  function handleHeadlineComplete() {
-    const descriptionTimeout = window.setTimeout(() => {
-      setDescriptionVisible(true);
-      setAnimationComplete(true);
-      const illustrationTimeout = window.setTimeout(() => setIllustrationVisible(true), ILLUSTRATION_DELAY_MS);
-      completionTimeoutsRef.current.push(illustrationTimeout);
-    }, DESCRIPTION_DELAY_MS);
-    completionTimeoutsRef.current.push(descriptionTimeout);
-  }
-
   return (
     <section className="relative overflow-hidden pt-44 pb-20 text-foreground lg:pt-60 lg:pb-28" id="top">
-        <InteractiveWarpGrid
-          spacing={56}
-          radius={530}
-          maxDisplacement={27}
-          followSpeed={0.025}
-          lineOpacity={0.12}
-          reducedMotion={prefersReducedMotion}
-        />
-        <Container className="relative grid grid-cols-1 items-center gap-14 lg:grid-cols-3 lg:gap-16" size="wide">
-          <div className="lg:col-span-2">
-            <p className="mono min-h-[1.4rem] text-[18px] tracking-[0.18em] text-muted-foreground uppercase">
-              {hero.label.slice(0, labelCharacters)}
-              {labelCharacters < hero.label.length ? <span aria-hidden="true" className="text-foreground/40">|</span> : null}
-            </p>
+      <InteractiveWarpGrid
+        spacing={56}
+        radius={530}
+        maxDisplacement={27}
+        followSpeed={0.025}
+        lineOpacity={0.12}
+        reducedMotion={prefersReducedMotion}
+      />
+      <Container className="relative grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-12" size="wide">
+        <div className="lg:col-span-8">
+          <p
+            className="enter mono text-[1.05rem] font-medium tracking-[0.16em] text-muted-foreground uppercase"
+            style={delay(SEQUENCE.label)}
+          >
+            {hero.label}
+          </p>
 
-            <HeadlineTypewriter
-              headline={hero.headline}
-              italicFragment={hero.italicFragment}
-              key={hero.headline}
-              onComplete={handleHeadlineComplete}
-              prefersReducedMotion={prefersReducedMotion}
-              showFinal={animationComplete}
-              shouldAnimate={headlineStarted && !animationComplete}
-            />
+          {/* Keyed by the sentence so a language change replays the letters. */}
+          <StaggeredHeadline headline={hero.headline} highlightFragment={hero.highlightFragment} key={hero.headline} />
 
-            <p
-              className={`mt-7 max-w-xl text-base leading-8 text-body-foreground transition duration-500 ease-out motion-reduce:transition-none sm:text-[17px] ${
-                descriptionVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
-              }`}
+          <p
+            className="enter mt-8 max-w-2xl text-[1.35rem] leading-9 text-muted-foreground sm:text-2xl sm:leading-10"
+            style={delay(SEQUENCE.description)}
+          >
+            <Emphasis phrases={hero.descriptionEmphasis} text={hero.description} />
+          </p>
+
+          <div className="enter mt-9 flex flex-wrap gap-3" style={delay(SEQUENCE.actions)}>
+            <Button
+              nativeButton={false}
+              render={<a href="#contact" onClick={(event) => handleNavigation(event, "#contact")} />}
+              size="lg"
             >
-              {hero.description}
-            </p>
-
-            <div
-              className={`mt-9 flex flex-wrap gap-3 transition duration-500 ease-out motion-reduce:transition-none ${
-                ctasVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
-              }`}
+              <span>{hero.ctaContact}</span>
+              <Icon className="size-4 shrink-0" icon="card" />
+            </Button>
+            <Button
+              nativeButton={false}
+              render={<a href="#projects" onClick={(event) => handleNavigation(event, "#projects")} />}
+              size="lg"
+              variant="outline"
             >
-              <Button
-                nativeButton={false}
-                render={<a href="#contact" onClick={(event) => handleNavigation(event, "#contact")} />}
-                size="lg"
-              >
-                <span>{hero.ctaContact}</span>
-                <HandwrittenIcon className="size-4 shrink-0" icon="card" />
-              </Button>
-              <Button
-                nativeButton={false}
-                render={<a href="#projects" onClick={(event) => handleNavigation(event, "#projects")} />}
-                size="lg"
-                variant="outline"
-              >
-                <span>{hero.ctaProjects}</span>
-                <HandwrittenIcon className="size-4 shrink-0" icon="view" />
-              </Button>
-            </div>
-
-            <p
-              className={`mono mt-8 flex min-h-8 items-center gap-2 text-sm text-body-foreground transition duration-500 ease-out motion-reduce:transition-none ${
-                metricVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
-              }`}
-            >
-              <span className="text-lg font-medium text-foreground underline decoration-foreground underline-offset-4">
-                +{metricCount}
-              </span>
-              <span>
-                {finalMetricText.slice(0, metricCharacters)}
-                {metricCharacters < finalMetricText.length ? <span aria-hidden="true" className="text-foreground/40">|</span> : null}
-              </span>
-            </p>
+              <span>{hero.ctaProjects}</span>
+              <Icon className="size-4 shrink-0" icon="view" />
+            </Button>
           </div>
 
-          <aside
-            className={`hidden transition duration-700 ease-out motion-reduce:transition-none lg:block ${
-              illustrationVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-            }`}
+          <p
+            className="enter mono mt-8 flex min-h-8 items-center gap-2 text-[1.2rem] font-medium text-body-foreground"
+            style={delay(SEQUENCE.metric)}
           >
-            <div className="relative ml-auto w-full max-w-[380px]">
-              {/* RAW Silhouette: the portrait clipped to the irregular portrait shape, over its hard ink shadow. */}
-              <Silhouette
-                media={{ ...assets.heroPortrait, alt: hero.portraitAlt, objectPosition: "50% 20%" }}
-                mode="mask"
-                offsetX={10}
-                offsetY={12}
-                shape="portrait"
-              />
-              <p className="mt-6 text-right text-sm font-normal italic leading-[1.1] text-muted-foreground">
-                {hero.illustrationPhrase}
-              </p>
-            </div>
-          </aside>
-        </Container>
+            <span className="text-2xl font-semibold text-foreground underline decoration-foreground underline-offset-4">
+              {hero.metricPrefix}
+            </span>
+            <span>{metricText(hero.metric, hero.metricPrefix)}</span>
+          </p>
+        </div>
+
+        <aside className="enter enter-portrait lg:col-span-4" style={delay(SEQUENCE.portrait)}>
+          <div className="relative mx-auto w-full max-w-[280px] lg:mr-0 lg:max-w-[380px]">
+            {/* RAW Silhouette: the portrait clipped to the irregular portrait shape, over its hard ink shadow. */}
+            <Silhouette
+              media={{ ...assets.heroPortrait, alt: hero.portraitAlt, objectPosition: "50% 20%" }}
+              effects={{ intensity: "expressive", pulse: "hover", tilt: true }}
+              mode="mask"
+              offsetX={10}
+              offsetY={12}
+              shape="portrait"
+            />
+            <p className="mt-6 text-right text-[1.2rem] font-normal leading-[1.2] text-muted-foreground">
+              {hero.illustrationPhrase}
+            </p>
+          </div>
+        </aside>
+      </Container>
     </section>
   );
 }

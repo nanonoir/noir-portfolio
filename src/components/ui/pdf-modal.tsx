@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { ComponentProps, ReactNode } from "react";
-import { HandwrittenIcon } from "./handwritten-icon";
+import { Icon } from "./icon";
 import { Modal } from "./modal";
 import { Button } from "./raw/button";
 
@@ -76,13 +76,13 @@ export function PdfModal({ closeLabel, config, isOpen, onClose }: PdfModalProps)
   const headerActions = downloadHref ? (
     <div className="flex shrink-0 flex-wrap items-center gap-2">
       <AnchorButton ariaLabel={downloadLabel} download href={downloadHref}>
-        <HandwrittenIcon className="size-4 shrink-0" icon="download" />
+        <Icon className="size-4 shrink-0" icon="download" />
         {downloadLabel}
       </AnchorButton>
       {openLabel ? (
         <AnchorButton ariaLabel={openLabel} href={downloadHref} rel="noreferrer" target="_blank">
           {openLabel}
-          <HandwrittenIcon className="size-4 shrink-0" icon="request" />
+          <Icon className="size-4 shrink-0" icon="external" />
         </AnchorButton>
       ) : null}
     </div>

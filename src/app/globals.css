@@ -202,15 +202,6 @@ html {
   transform-origin: center center;
 }
 
-.contact-illustration-reveal {
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 1500ms var(--ease-emphasized);
-}
-
-.contact-illustration-reveal[data-contact-illustration-visible="true"] {
-  clip-path: inset(0);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -227,11 +218,6 @@ html {
 
   .about-static {
     display: block !important;
-  }
-
-  .contact-illustration-reveal {
-    clip-path: inset(0) !important;
-    transition: none !important;
   }
 }
 

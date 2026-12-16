@@ -15,7 +15,7 @@
   --nn-ink: #111111;
   --nn-card: #ffffff;
   --nn-muted: #e8e7e2;
-  --nn-muted-foreground: #626262;
+  --nn-muted-foreground: #3d3d3d;
   --nn-border: #d4d3ce;
   --nn-accent: #facc15;
   --nn-accent-foreground: #111111;
@@ -45,7 +45,7 @@
   --nn-ink: #f5f4ef;
   --nn-card: #292929;
   --nn-muted: #303030;
-  --nn-muted-foreground: #b0b0b0;
+  --nn-muted-foreground: #d0cfca;
   --nn-border: #484848;
 
   --nn-body-foreground: #d2d1cc;
@@ -62,6 +62,41 @@
   --warning-surface: oklch(0.28 0.04 80);
   --danger: oklch(0.78 0.14 25);
   --danger-surface: oklch(0.28 0.045 25);
+}
+
+/* ---- Motion ---------------------------------------------------------------
+ * One scale for every portfolio-owned transition and animation. RAW keeps its
+ * own stepped interaction feedback on controls; these tokens are for layout
+ * and entrance motion. Entrances decelerate (`out`), exits accelerate (`in`),
+ * and exits are always the shorter of the two.
+ */
+
+:root {
+  --motion-fast: 200ms;
+  --motion-base: 320ms;
+  --motion-slow: 480ms;
+  --motion-enter: 760ms;
+  /* Delay between consecutive letters of a staggered headline. */
+  --motion-stagger: 14ms;
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/*
+ * Lenis (smooth wheel scrolling). Only the two rules it needs here: the
+ * document keeps its natural height, and native smooth scrolling is off while
+ * Lenis drives the position so the two do not fight. Its stock stylesheet is
+ * not imported: it also disables pointer events on iframes, which would break
+ * the PDF previews.
+ */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis {
+  scroll-behavior: auto;
 }
 
 /* ---- Semantic tokens ------------------------------------------------------
@@ -137,6 +172,15 @@
 
 html {
   background: var(--nn-paper);
+}
+
+/*
+ * The paper is painted once, on the root. A body background would paint over
+ * the ink canvas (`InkTrail`, z -1), which lies between the paper and the
+ * content. Same colour as the root in both themes, so nothing else changes.
+ */
+html body {
+  background: transparent;
 }
 
 /*
@@ -222,6 +266,12 @@ html {
   :root [data-style="raw"] .portfolio-header-top > .mui-raw-navbar-actions {
     justify-self: end;
   }
+
+  /* In the page flow it is already off screen whenever RAW hides it, so it never animates out. */
+  :root [data-style="raw"] .portfolio-header-top[data-visible="false"] {
+    opacity: 1;
+    translate: none;
+  }
 }
 
 /*
@@ -246,20 +296,37 @@ html {
   transform-origin: center top;
   /* Entrance: a slow settle. RAW's stepped 160ms reads as dropped frames on a bar this wide. */
   transition:
-    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
-    translate 520ms cubic-bezier(0.16, 1, 0.3, 1),
-    scale 520ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity var(--motion-slow) var(--motion-ease-out),
+    translate var(--motion-slow) var(--motion-ease-out),
+    scale var(--motion-slow) var(--motion-ease-out);
 }
 
-/* Exit: shorter than the entrance, and a short lift instead of leaving through the top edge. */
-:root [data-style="raw"] .portfolio-header-floating[data-visible="false"] {
+/*
+ * Exit: shorter than the entrance, and a short lift instead of leaving through the top edge.
+ * `data-at-top` is the consumer's own rule: near the start of the page the top
+ * header is on screen, so the floating bar is out whatever RAW resolved (it
+ * shows a `scroll-direction` bar there, and keeps one that holds focus).
+ */
+:root [data-style="raw"] .portfolio-header-floating[data-visible="false"],
+:root [data-style="raw"] .portfolio-header-floating[data-at-top="true"] {
   opacity: 0;
   translate: 0 -0.875rem;
   scale: 0.985;
+  pointer-events: none;
   transition:
-    opacity 200ms cubic-bezier(0.4, 0, 1, 1),
-    translate 240ms cubic-bezier(0.4, 0, 1, 1),
-    scale 240ms cubic-bezier(0.4, 0, 1, 1);
+    opacity var(--motion-fast) var(--motion-ease-in),
+    translate var(--motion-fast) var(--motion-ease-in),
+    scale var(--motion-fast) var(--motion-ease-in);
+}
+
+/* Out of the tab order too, once it has faded. */
+:root [data-style="raw"] .portfolio-header-floating[data-at-top="true"] {
+  visibility: hidden;
+  transition:
+    opacity var(--motion-fast) var(--motion-ease-in),
+    translate var(--motion-fast) var(--motion-ease-in),
+    scale var(--motion-fast) var(--motion-ease-in),
+    visibility 0s linear var(--motion-fast);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -273,7 +340,7 @@ html {
 
 /*
  * Section links in the bars: IBM Plex Mono, small caps-style labels. Plex Mono
- * is loaded at 400 and 500, so the current link is 500, not RAW's 700.
+ * is loaded at 400, 500 and 600: links are 500 and the current one 600, not RAW's 700.
  * The sheet links keep the display face.
  */
 :root [data-style="raw"] .mui-raw-navbar-content {
@@ -283,15 +350,19 @@ html {
 :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link,
 :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link[aria-current] {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.84375rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
+:root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link[aria-current] {
+  font-weight: 600;
+}
+
 :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link:not([aria-current]) {
   color: var(--muted-foreground);
-  transition: color 180ms var(--ease-emphasized);
+  transition: color var(--motion-fast) var(--motion-ease-out);
 }
 
 :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link:not([aria-current]):focus-visible {
@@ -332,9 +403,11 @@ html {
       0 0 0 transparent,
       0 0 0 0 transparent;
     transition:
-      background-color 280ms cubic-bezier(0.4, 0, 1, 1),
-      border-color 280ms cubic-bezier(0.4, 0, 1, 1),
-      box-shadow 280ms cubic-bezier(0.4, 0, 1, 1);
+      opacity var(--motion-slow) var(--motion-ease-out),
+      translate var(--motion-slow) var(--motion-ease-out),
+      background-color var(--motion-fast) var(--motion-ease-in),
+      border-color var(--motion-fast) var(--motion-ease-in),
+      box-shadow var(--motion-fast) var(--motion-ease-in);
   }
 
   :root [data-style="raw"] .portfolio-header-top[data-scrolled="true"] {
@@ -342,9 +415,20 @@ html {
     background: var(--background);
     box-shadow: var(--portfolio-bar-shadow);
     transition:
-      background-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 380ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 460ms cubic-bezier(0.16, 1, 0.3, 1);
+      opacity var(--motion-slow) var(--motion-ease-out),
+      translate var(--motion-slow) var(--motion-ease-out),
+      background-color var(--motion-base) var(--motion-ease-out),
+      border-color var(--motion-base) var(--motion-ease-out),
+      box-shadow var(--motion-slow) var(--motion-ease-out);
+  }
+
+  /* Hidden while the page moves down: the same short lift as the floating bar, eased instead of RAW's steps. */
+  :root [data-style="raw"] .portfolio-header-top[data-visible="false"] {
+    opacity: 0;
+    translate: 0 -0.875rem;
+    transition:
+      opacity var(--motion-fast) var(--motion-ease-in),
+      translate var(--motion-fast) var(--motion-ease-in);
   }
 
   /* Brand and menu only; the trigger sits a little inside the capsule edge. */
@@ -378,7 +462,7 @@ html {
   background: currentColor;
   transform: scaleX(0);
   transform-origin: right center;
-  transition: transform 180ms var(--ease-emphasized);
+  transition: transform var(--motion-fast) var(--motion-ease-out);
 }
 
 :root [data-style="raw"] .mui-raw-navbar-content .mui-raw-navbar-link[aria-current]::after,
@@ -401,6 +485,110 @@ html {
 }
 
 /*
+ * Entrances. Timed sequences, never tied to the scroll position. The hero's
+ * starts at first paint: each block rises in after `--enter-delay`, and the headline's letters
+ * rise one after another from behind the baseline of their own word.
+ * `clip-path` is the mask because, unlike `overflow`, it leaves the word's
+ * baseline alone; its negative insets keep accents, descenders and the italic
+ * overhang visible once the letters are in place.
+ */
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+@keyframes enter-portrait-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.75rem;
+    rotate: 1.5deg;
+  }
+}
+
+@keyframes enter-char-rise {
+  from {
+    opacity: 0;
+    translate: 0 115%;
+  }
+}
+
+:root [data-style="raw"] .enter {
+  animation: enter-rise var(--motion-enter) var(--motion-ease-out) var(--enter-delay, 0ms) backwards;
+}
+
+:root [data-style="raw"] .enter-portrait {
+  animation-name: enter-portrait-rise;
+  animation-duration: calc(var(--motion-enter) * 1.3);
+}
+
+:root [data-style="raw"] .enter-word {
+  display: inline-block;
+  clip-path: inset(-0.3em -0.16em -0.14em -0.16em);
+}
+
+:root [data-style="raw"] .enter-char {
+  display: inline-block;
+  animation: enter-char-rise var(--motion-enter) var(--motion-ease-out) backwards;
+  animation-delay: calc(var(--enter-delay, 0ms) + var(--i, 0) * var(--motion-stagger));
+}
+
+/*
+ * Picture wipe: the image is uncovered from its bottom edge. The fill is
+ * `backwards` only, so no clip is left on the element once it is in place.
+ */
+@keyframes enter-clip-wipe {
+  from {
+    clip-path: inset(100% 0 0 0);
+    scale: 1.06;
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+    scale: 1;
+  }
+}
+
+:root [data-style="raw"] .enter-clip {
+  animation: enter-clip-wipe calc(var(--motion-enter) * 1.4) var(--motion-ease-out)
+    calc(var(--enter-delay, 0ms) + 140ms) backwards;
+}
+
+/*
+ * Blocks below the fold (`Reveal`). The same timed entrances, started when the
+ * block first comes into view instead of at first paint. `Reveal` marks a block
+ * `pending` only after hydration and only while it is still below the viewport;
+ * dropping the animation here and restoring it on `in` is what restarts it.
+ * Nothing is held back in print or under reduced motion.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root [data-style="raw"] .enter[data-reveal="pending"],
+  :root [data-style="raw"] [data-reveal="pending"] .enter,
+  :root [data-style="raw"] [data-reveal="pending"] .enter-char,
+  :root [data-style="raw"] [data-reveal="pending"] .enter-clip {
+    animation: none;
+    opacity: 0;
+  }
+
+  /* Focus/click inside a held block shows it immediately without shifting it under the pointer. */
+  :root [data-style="raw"] .enter[data-reveal="instant"],
+  :root [data-style="raw"] [data-reveal="instant"] .enter,
+  :root [data-style="raw"] [data-reveal="instant"] .enter-char,
+  :root [data-style="raw"] [data-reveal="instant"] .enter-clip {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root [data-style="raw"] .enter,
+  :root [data-style="raw"] .enter-char,
+  :root [data-style="raw"] .enter-clip {
+    animation: none;
+  }
+}
+
+/*
  * Projects band. Dark in both themes via --surface-contrast. Remap the
  * semantic colours here so text, muted copy and RAW outlines stay legible
  * without a fixed dark scope on the document.
@@ -413,7 +601,7 @@ html {
   --foreground: var(--surface-contrast-foreground);
   --background: var(--surface-contrast);
   --body-foreground: #d2d1cc;
-  --muted-foreground: #c4c4c4;
+  --muted-foreground: #d0cfca;
   --card: #242424;
   --card-foreground: var(--surface-contrast-foreground);
   --muted: #2c2c2c;
@@ -430,29 +618,342 @@ html {
   --border: var(--surface-contrast-foreground);
 }
 
-/* The registry chevron is Lucide. The projects trigger keeps the existing "+" mark. */
-:root [data-style="raw"] .portfolio-projects .mui-raw-accordion-chevron {
-  display: none;
+/*
+ * Projects band as a page torn out of a magazine: dark, grainy paper with a
+ * ragged edge at the top and at the bottom.
+ * - Grain: static SVG noise over the band colour.
+ * - Tear: a mask cuts both edges; the band overlaps its neighbours by the
+ *   height of the tear, so their paper shows through the notches.
+ * - Fibre: a thin pale band follows each tear, the core of the torn sheet.
+ * The three SVGs are generated once (fixed seed) and inlined, so the tear is
+ * the same on every load. Nothing here moves.
+ */
+:root [data-style="raw"] .portfolio-projects {
+  --torn-edge: 48px;
+  /* Darker than the shared contrast surface, with its own readable greys: on near-black the secondary text is almost as light as the main one. */
+  --surface-contrast: #070707;
+  --body-foreground: #ecebe6;
+  --muted-foreground: #ecebe6;
+  --card: #141414;
+  --muted: #1a1a1a;
+  --surface: #1a1a1a;
+  --border: #8f8e89;
+  --border-strong: #b5b4ae;
+  --torn-mask-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cpath d='M0,48 L0,15.9 L7.9,20.4 L11.1,20.5 L19.9,21.3 L27.8,22.3 L34,20.9 L45.8,20.1 L54.8,20 L63.8,21.8 L74.8,20.1 L86.8,19.4 L96,23.8 L107.9,26.6 L113.6,26.5 L119.1,24.7 L122.2,23.3 L130,23.2 L139.1,26.9 L150.6,24.3 L158.4,23.5 L163,26.2 L169.4,29.6 L178.7,32 L190.6,32 L198.4,32 L201.9,32 L207.1,32 L215,32 L225.7,32 L233.2,30.6 L240.9,29 L249.6,32 L260.3,32 L267.8,32 L274.2,30.3 L282.5,26.9 L294.4,26.3 L298,26.1 L307.3,21.3 L312.9,20.2 L319.2,22.6 L328.1,21.6 L339.2,20.8 L342.3,18.3 L345.9,16.2 L354,18 L359.1,14.9 L363.5,15.6 L367.3,17.6 L372.4,20.4 L381.4,25.1 L387.5,24.4 L398.9,20.8 L405.1,17.8 L414.9,17.7 L422.5,13.4 L428.1,10.4 L431.3,8.1 L437.4,7.3 L444.7,9.1 L454.5,14 L460.5,18 L467.9,17.6 L474.9,21.9 L481.7,21.1 L493.3,20 L499.1,19.3 L505.5,16.9 L513.6,14 L524.4,11.3 L532.3,9.1 L535.9,6.6 L547.6,5 L552.3,5 L562.8,5 L569.9,6.3 L579,11.9 L587.8,12 L594.8,11.4 L601.8,10.5 L613.6,9.8 L619.5,8.6 L627,7.6 L633.6,9.3 L636.8,7 L645.5,5 L649.2,5 L660.8,5 L668.3,5 L676.8,5 L680,7 L689.3,8.2 L693.3,7 L697.2,8.5 L707.8,7.1 L713.3,8.2 L723.5,6.5 L728.9,10.2 L735.5,7.2 L743.4,5 L755.3,5 L764.6,5.4 L769.4,5.7 L781,5 L787.3,8.3 L797.9,9.2 L803.5,14.7 L810.8,13.9 L821.5,17.7 L830.3,17.6 L837.3,21.1 L844.5,19.7 L854.6,17.4 L863.5,13.7 L873.2,11.1 L880.5,10.4 L888.9,9.1 L899.7,5 L911.2,5 L922,5 L928.3,7 L933.5,8.5 L938.9,11.9 L948.1,15.2 L952,16.9 L958.2,18.5 L965.3,24.3 L969.2,30 L977.8,31.2 L989.6,32 L994.1,31.9 L1002.7,30.7 L1009,31.5 L1015.6,29.2 L1018.9,32 L1027.8,30.1 L1035.8,31.1 L1044.4,30 L1049.3,31.4 L1052.9,32 L1059.9,31.7 L1063.4,27.1 L1075.2,27.4 L1078.6,22.5 L1088.1,22.6 L1091.6,20.8 L1100.6,20.5 L1106.8,18.8 L1111.3,20.1 L1119.7,16.5 L1125.5,16.4 L1134.1,16.1 L1138.7,20.2 L1150.4,25.8 L1158,25.8 L1164.6,24.2 L1174.4,24.8 L1177.7,19.4 L1184.5,17.5 L1188.7,21.1 L1200,26.9 L1200,48 Z'/%3E%3C/svg%3E");
+  --torn-mask-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cg transform='translate(1200 48) scale(-1 -1)'%3E%3Cpath d='M0,48 L0,17.1 L5.3,18 L11.8,18.1 L21.1,16.7 L25.7,15.8 L36.8,16.7 L48.5,16.3 L53.2,14.1 L61.5,11.4 L70.8,5 L77.2,5 L80.4,5 L87.2,5 L94,5 L104,5 L108.7,5 L115,5 L123.6,5 L134,5 L144,5 L151.4,5 L160.5,5 L165.7,5.1 L176.2,5 L187,5.9 L197.1,5 L204,5 L212.8,5 L222.7,5.9 L228.1,10.1 L235.8,11.7 L244.4,16.4 L249.1,20.3 L255.3,20.5 L258.4,25.6 L264.5,29.4 L275,28.9 L281.2,30.1 L291.3,30.9 L298.9,30.4 L306.8,32 L318.4,32 L323.9,32 L327.3,32 L338.3,32 L349.5,32 L361,32 L366.6,31.7 L373.7,31 L382.1,32 L386.6,32 L392.7,32 L404.5,32 L416.2,32 L426.2,32 L435.2,30 L442.9,30.2 L453.6,30.4 L458.6,30.1 L469.1,28.8 L472.1,31.4 L475.3,32 L481.7,32 L491.8,32 L496.2,32 L507.7,32 L515.3,32 L519.6,32 L527.7,32 L534.8,32 L545.5,29.9 L551.7,30.3 L555.8,30.1 L567,32 L576.9,29.6 L585.8,29.5 L594.3,30.4 L597.6,27.6 L604.4,25.9 L610.6,21.8 L620.3,23.6 L623.4,22.5 L633.1,21.2 L642.3,17.5 L653.9,14.4 L660.7,10.5 L669.8,12.1 L675.6,13.4 L679.7,13 L691,14.3 L695,13.6 L700.8,10.9 L708.2,8.8 L718.9,8.3 L724.9,6.6 L728.7,5.3 L740.6,5 L745.8,5 L752.6,6.4 L761.7,7.3 L767.5,6 L777.5,5 L782.2,8.6 L787.6,6.2 L795.7,7.3 L806.3,10.4 L814.4,10.2 L826,10 L834.5,10.5 L842.7,11.6 L849.5,9.7 L853.6,5.2 L865.5,5 L873.2,5 L880,5 L890.1,5 L896.7,6.9 L903.7,8.2 L908.4,9.1 L911.9,13.9 L922.3,17 L929.3,22.7 L940.8,21.4 L946.6,25.5 L950,32 L954.4,32 L962.4,32 L972.4,32 L976.2,30.6 L987.3,31.8 L994,29.1 L1004.2,27.3 L1012.7,27.1 L1016.1,28.9 L1025.6,30.9 L1036,32 L1042.9,30.9 L1054.4,32 L1058.3,32 L1068.6,31.2 L1080.4,32 L1083.7,32 L1091.7,32 L1102.1,32 L1112.3,32 L1117.3,30.6 L1122.5,32 L1133.3,32 L1144,28 L1152.4,30.1 L1159.8,32 L1164.8,30.7 L1168.9,26.9 L1178.8,19.6 L1184.2,15.6 L1200,11.2 L1200,48 Z'/%3E%3C/g%3E%3C/svg%3E");
+  position: relative;
+  z-index: 1;
+  margin-block: calc(var(--torn-edge) * -1);
+  padding-block: calc(7rem + var(--torn-edge));
+  background-color: var(--surface-contrast);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cpath fill='%23efece3' fill-opacity='0.9' d='M0,15.9 L7.9,20.4 L11.1,20.5 L19.9,21.3 L27.8,22.3 L34,20.9 L45.8,20.1 L54.8,20 L63.8,21.8 L74.8,20.1 L86.8,19.4 L96,23.8 L107.9,26.6 L113.6,26.5 L119.1,24.7 L122.2,23.3 L130,23.2 L139.1,26.9 L150.6,24.3 L158.4,23.5 L163,26.2 L169.4,29.6 L178.7,32 L190.6,32 L198.4,32 L201.9,32 L207.1,32 L215,32 L225.7,32 L233.2,30.6 L240.9,29 L249.6,32 L260.3,32 L267.8,32 L274.2,30.3 L282.5,26.9 L294.4,26.3 L298,26.1 L307.3,21.3 L312.9,20.2 L319.2,22.6 L328.1,21.6 L339.2,20.8 L342.3,18.3 L345.9,16.2 L354,18 L359.1,14.9 L363.5,15.6 L367.3,17.6 L372.4,20.4 L381.4,25.1 L387.5,24.4 L398.9,20.8 L405.1,17.8 L414.9,17.7 L422.5,13.4 L428.1,10.4 L431.3,8.1 L437.4,7.3 L444.7,9.1 L454.5,14 L460.5,18 L467.9,17.6 L474.9,21.9 L481.7,21.1 L493.3,20 L499.1,19.3 L505.5,16.9 L513.6,14 L524.4,11.3 L532.3,9.1 L535.9,6.6 L547.6,5 L552.3,5 L562.8,5 L569.9,6.3 L579,11.9 L587.8,12 L594.8,11.4 L601.8,10.5 L613.6,9.8 L619.5,8.6 L627,7.6 L633.6,9.3 L636.8,7 L645.5,5 L649.2,5 L660.8,5 L668.3,5 L676.8,5 L680,7 L689.3,8.2 L693.3,7 L697.2,8.5 L707.8,7.1 L713.3,8.2 L723.5,6.5 L728.9,10.2 L735.5,7.2 L743.4,5 L755.3,5 L764.6,5.4 L769.4,5.7 L781,5 L787.3,8.3 L797.9,9.2 L803.5,14.7 L810.8,13.9 L821.5,17.7 L830.3,17.6 L837.3,21.1 L844.5,19.7 L854.6,17.4 L863.5,13.7 L873.2,11.1 L880.5,10.4 L888.9,9.1 L899.7,5 L911.2,5 L922,5 L928.3,7 L933.5,8.5 L938.9,11.9 L948.1,15.2 L952,16.9 L958.2,18.5 L965.3,24.3 L969.2,30 L977.8,31.2 L989.6,32 L994.1,31.9 L1002.7,30.7 L1009,31.5 L1015.6,29.2 L1018.9,32 L1027.8,30.1 L1035.8,31.1 L1044.4,30 L1049.3,31.4 L1052.9,32 L1059.9,31.7 L1063.4,27.1 L1075.2,27.4 L1078.6,22.5 L1088.1,22.6 L1091.6,20.8 L1100.6,20.5 L1106.8,18.8 L1111.3,20.1 L1119.7,16.5 L1125.5,16.4 L1134.1,16.1 L1138.7,20.2 L1150.4,25.8 L1158,25.8 L1164.6,24.2 L1174.4,24.8 L1177.7,19.4 L1184.5,17.5 L1188.7,21.1 L1200,26.9 L1200,31 L1188.7,24 L1184.5,20.2 L1177.7,24.9 L1174.4,29.7 L1164.6,26.8 L1158,28.6 L1150.4,29.3 L1138.7,26 L1134.1,21.6 L1125.5,19.4 L1119.7,21.7 L1111.3,22.7 L1106.8,24.6 L1100.6,24.2 L1091.6,24.4 L1088.1,27 L1078.6,25.3 L1075.2,32.1 L1063.4,32.7 L1059.9,36.4 L1052.9,34.9 L1049.3,37.2 L1044.4,34.5 L1035.8,34.8 L1027.8,34.7 L1018.9,36.8 L1015.6,33.5 L1009,36.5 L1002.7,36.7 L994.1,37.3 L989.6,36 L977.8,35.2 L969.2,33.5 L965.3,27.1 L958.2,22.4 L952,19.6 L948.1,18.9 L938.9,16.4 L933.5,12.1 L928.3,11.2 L922,9.8 L911.2,7.7 L899.7,9.5 L888.9,13.8 L880.5,15.7 L873.2,14.1 L863.5,16.8 L854.6,21.7 L844.5,22.5 L837.3,24.7 L830.3,23 L821.5,23.2 L810.8,16.8 L803.5,18 L797.9,15.1 L787.3,14.2 L781,8.9 L769.4,9.2 L764.6,10.4 L755.3,8.4 L743.4,10.6 L735.5,11.8 L728.9,13.7 L723.5,9.9 L713.3,11.7 L707.8,9.7 L697.2,11.9 L693.3,10 L689.3,13.4 L680,10.5 L676.8,10.5 L668.3,8.6 L660.8,10.9 L649.2,7.7 L645.5,10.6 L636.8,12.6 L633.6,13.4 L627,11.2 L619.5,12.1 L613.6,15.4 L601.8,15.2 L594.8,17 L587.8,15.8 L579,15.3 L569.9,12.3 L562.8,9.7 L552.3,10.6 L547.6,9.9 L535.9,10.8 L532.3,12.9 L524.4,17.1 L513.6,17.4 L505.5,22.2 L499.1,23.5 L493.3,23.6 L481.7,24.3 L474.9,24.8 L467.9,23.2 L460.5,21.6 L454.5,17.3 L444.7,12.4 L437.4,12.6 L431.3,12.9 L428.1,14.9 L422.5,18.3 L414.9,21.7 L405.1,23.3 L398.9,23.9 L387.5,29.2 L381.4,29.3 L372.4,23.3 L367.3,20.2 L363.5,19.8 L359.1,18.6 L354,23.2 L345.9,20.6 L342.3,21.3 L339.2,23.8 L328.1,25.1 L319.2,26.5 L312.9,23.5 L307.3,27.3 L298,30.1 L294.4,29.6 L282.5,32 L274.2,33.3 L267.8,38 L260.3,35 L249.6,36.9 L240.9,32.2 L233.2,35.6 L225.7,37.6 L215,35 L207.1,34.6 L201.9,36.2 L198.4,35.9 L190.6,35 L178.7,36.2 L169.4,33.4 L163,30.8 L158.4,26.6 L150.6,30.1 L139.1,31.7 L130,28.5 L122.2,26.6 L119.1,27.7 L113.6,30.8 L107.9,31.8 L96,28.6 L86.8,25.3 L74.8,23.5 L63.8,24.7 L54.8,23.7 L45.8,23.2 L34,24 L27.8,26.6 L19.9,26.9 L11.1,23.3 L7.9,23.8 L0,20.3 Z'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 48' preserveAspectRatio='none'%3E%3Cg transform='translate(1200 48) scale(-1 -1)'%3E%3Cpath fill='%23efece3' fill-opacity='0.9' d='M0,17.1 L5.3,18 L11.8,18.1 L21.1,16.7 L25.7,15.8 L36.8,16.7 L48.5,16.3 L53.2,14.1 L61.5,11.4 L70.8,5 L77.2,5 L80.4,5 L87.2,5 L94,5 L104,5 L108.7,5 L115,5 L123.6,5 L134,5 L144,5 L151.4,5 L160.5,5 L165.7,5.1 L176.2,5 L187,5.9 L197.1,5 L204,5 L212.8,5 L222.7,5.9 L228.1,10.1 L235.8,11.7 L244.4,16.4 L249.1,20.3 L255.3,20.5 L258.4,25.6 L264.5,29.4 L275,28.9 L281.2,30.1 L291.3,30.9 L298.9,30.4 L306.8,32 L318.4,32 L323.9,32 L327.3,32 L338.3,32 L349.5,32 L361,32 L366.6,31.7 L373.7,31 L382.1,32 L386.6,32 L392.7,32 L404.5,32 L416.2,32 L426.2,32 L435.2,30 L442.9,30.2 L453.6,30.4 L458.6,30.1 L469.1,28.8 L472.1,31.4 L475.3,32 L481.7,32 L491.8,32 L496.2,32 L507.7,32 L515.3,32 L519.6,32 L527.7,32 L534.8,32 L545.5,29.9 L551.7,30.3 L555.8,30.1 L567,32 L576.9,29.6 L585.8,29.5 L594.3,30.4 L597.6,27.6 L604.4,25.9 L610.6,21.8 L620.3,23.6 L623.4,22.5 L633.1,21.2 L642.3,17.5 L653.9,14.4 L660.7,10.5 L669.8,12.1 L675.6,13.4 L679.7,13 L691,14.3 L695,13.6 L700.8,10.9 L708.2,8.8 L718.9,8.3 L724.9,6.6 L728.7,5.3 L740.6,5 L745.8,5 L752.6,6.4 L761.7,7.3 L767.5,6 L777.5,5 L782.2,8.6 L787.6,6.2 L795.7,7.3 L806.3,10.4 L814.4,10.2 L826,10 L834.5,10.5 L842.7,11.6 L849.5,9.7 L853.6,5.2 L865.5,5 L873.2,5 L880,5 L890.1,5 L896.7,6.9 L903.7,8.2 L908.4,9.1 L911.9,13.9 L922.3,17 L929.3,22.7 L940.8,21.4 L946.6,25.5 L950,32 L954.4,32 L962.4,32 L972.4,32 L976.2,30.6 L987.3,31.8 L994,29.1 L1004.2,27.3 L1012.7,27.1 L1016.1,28.9 L1025.6,30.9 L1036,32 L1042.9,30.9 L1054.4,32 L1058.3,32 L1068.6,31.2 L1080.4,32 L1083.7,32 L1091.7,32 L1102.1,32 L1112.3,32 L1117.3,30.6 L1122.5,32 L1133.3,32 L1144,28 L1152.4,30.1 L1159.8,32 L1164.8,30.7 L1168.9,26.9 L1178.8,19.6 L1184.2,15.6 L1200,11.2 L1200,15.9 L1184.2,20.3 L1178.8,23 L1168.9,31.7 L1164.8,33.5 L1159.8,37.2 L1152.4,32.8 L1144,32.3 L1133.3,35 L1122.5,36.6 L1117.3,34.1 L1112.3,35 L1102.1,36.7 L1091.7,35.4 L1083.7,36.9 L1080.4,36 L1068.6,34 L1058.3,37.9 L1054.4,36.9 L1042.9,36.5 L1036,36.1 L1025.6,35.7 L1016.1,32.1 L1012.7,32.6 L1004.2,31.4 L994,33.4 L987.3,37.3 L976.2,33.6 L972.4,37 L962.4,36.9 L954.4,38 L950,37.1 L946.6,31.3 L940.8,24.1 L929.3,28.3 L922.3,19.8 L911.9,19.2 L908.4,14.8 L903.7,13.1 L896.7,11.4 L890.1,10.8 L880,9.1 L873.2,9.1 L865.5,10.1 L853.6,10.7 L849.5,14.7 L842.7,16.2 L834.5,13.5 L826,12.6 L814.4,15.2 L806.3,13.3 L795.7,12.7 L787.6,11.2 L782.2,12.8 L777.5,9.9 L767.5,8.9 L761.7,12.1 L752.6,11.8 L745.8,10.2 L740.6,9.8 L728.7,11.2 L724.9,10.6 L718.9,13 L708.2,13.4 L700.8,14.6 L695,16.8 L691,17.8 L679.7,18.9 L675.6,17.5 L669.8,15.2 L660.7,14.2 L653.9,17.4 L642.3,23 L633.1,25.7 L623.4,25.2 L620.3,26.6 L610.6,27.7 L604.4,30.1 L597.6,32.6 L594.3,33.7 L585.8,35.4 L576.9,34 L567,37.8 L555.8,33.2 L551.7,34.4 L545.5,32.8 L534.8,37.6 L527.7,36.1 L519.6,36.3 L515.3,36.7 L507.7,36.1 L496.2,37.8 L491.8,35.7 L481.7,36.5 L475.3,35.6 L472.1,34.7 L469.1,33.4 L458.6,36 L453.6,34.6 L442.9,33.6 L435.2,33.2 L426.2,34.9 L416.2,37.7 L404.5,37.7 L392.7,35.2 L386.6,36.1 L382.1,34.6 L373.7,34.4 L366.6,37.3 L361,37.2 L349.5,37 L338.3,37.4 L327.3,35.4 L323.9,36.2 L318.4,36.4 L306.8,37.1 L298.9,35.6 L291.3,34.2 L281.2,34.5 L275,32.7 L264.5,34.2 L258.4,29.4 L255.3,23.5 L249.1,24.9 L244.4,20.3 L235.8,14.6 L228.1,13.9 L222.7,9.3 L212.8,7.6 L204,8 L197.1,10.5 L187,8.9 L176.2,9.4 L165.7,7.7 L160.5,9.5 L151.4,9.7 L144,9.1 L134,7.7 L123.6,8.9 L115,10.3 L108.7,8.7 L104,10.7 L94,10.8 L87.2,9.6 L80.4,10.1 L77.2,9.5 L70.8,10.3 L61.5,16 L53.2,20 L48.5,19.4 L36.8,21.5 L25.7,19.6 L21.1,22 L11.8,23.9 L5.3,20.6 L0,22.8 Z'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.42 -0.12'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(62vw 52vh at 18% 28%, rgb(255 255 255 / 0.055), transparent 70%),
+    radial-gradient(54vw 60vh at 86% 78%, rgb(255 255 255 / 0.04), transparent 70%);
+  background-position:
+    top,
+    bottom,
+    0 0,
+    0 0,
+    0 0;
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat, no-repeat;
+  background-size:
+    100% var(--torn-edge),
+    100% var(--torn-edge),
+    240px 240px,
+    100% 100%,
+    100% 100%;
+  -webkit-mask-image:
+    var(--torn-mask-top),
+    var(--torn-mask-bottom),
+    linear-gradient(#000, #000);
+  mask-image:
+    var(--torn-mask-top),
+    var(--torn-mask-bottom),
+    linear-gradient(#000, #000);
+  -webkit-mask-position:
+    top,
+    bottom,
+    center;
+  mask-position:
+    top,
+    bottom,
+    center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  /* The middle layer overlaps both edges by a pixel so no seam shows between them. */
+  -webkit-mask-size:
+    100% var(--torn-edge),
+    100% var(--torn-edge),
+    100% calc(100% - var(--torn-edge) * 2 + 2px);
+  mask-size:
+    100% var(--torn-edge),
+    100% var(--torn-edge),
+    100% calc(100% - var(--torn-edge) * 2 + 2px);
 }
 
-:root [data-style="raw"] .portfolio-projects .project-disclosure {
-  transition: transform 300ms var(--ease-emphasized);
+@media (min-width: 1024px) {
+  :root [data-style="raw"] .portfolio-projects {
+    padding-block: calc(10rem + var(--torn-edge));
+  }
 }
 
-:root [data-style="raw"] .portfolio-projects .mui-raw-accordion-trigger[aria-expanded="true"] .project-disclosure {
-  transform: rotate(45deg);
+/*
+ * Fixed backdrop: the grain and two soft patches of light stay with the
+ * viewport while the page moves over them; the torn edges travel with the
+ * band. Only with a fine pointer: touch browsers handle a fixed background
+ * badly, so there it scrolls with the band.
+ */
+@media (hover: hover) and (pointer: fine) {
+  :root [data-style="raw"] .portfolio-projects {
+    background-attachment: scroll, scroll, fixed, fixed, fixed;
+    background-size:
+      100% var(--torn-edge),
+      100% var(--torn-edge),
+      240px 240px,
+      100vw 100vh,
+      100vw 100vh;
+  }
+}
+
+/*
+ * Capture frame. It takes the intrinsic ratio of its media (set inline), so
+ * the picture or video fills it edge to edge with no bands and no crop.
+ * A portrait capture (a phone screen) is sized by height instead, and from lg
+ * up its column shrinks to the frame so the copy takes the rest of the row.
+ */
+:root [data-style="raw"] .project-layout {
+  display: grid;
+  gap: 2.5rem;
+}
+
+:root [data-style="raw"] .project-capture[data-orientation="portrait"] {
+  inline-size: min(100%, 22rem);
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  :root [data-style="raw"] .project-layout {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 4rem;
+    align-items: start;
+  }
+
+  :root [data-style="raw"] .project-layout:has(.project-capture[data-orientation="portrait"]) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  :root [data-style="raw"] .project-capture[data-orientation="portrait"] {
+    inline-size: auto;
+    block-size: min(78vh, 46rem);
+  }
+}
+
+/*
+ * Project showcase. The capture is flat on a hard RAW shadow, in the band's
+ * divider colour: the contrast foreground would be a white slab on the dark
+ * band. Changing project replays a short rise on the capture and the copy.
+ */
+:root [data-style="raw"] .project-capture {
+  box-shadow: 6px 7px 0 var(--border);
+}
+
+@keyframes project-swap {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+:root [data-style="raw"] .project-swap {
+  animation: project-swap var(--motion-slow) var(--motion-ease-out) backwards;
+}
+
+:root [data-style="raw"] .project-swap-late {
+  animation-delay: 90ms;
+}
+
+/* Project index: one line per project, the current one in the accent. */
+:root [data-style="raw"] .project-index-item {
+  display: grid;
+  flex: 1 1 0;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  padding-block: 0.75rem;
+  color: var(--muted-foreground);
+  text-align: start;
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--motion-ease-out);
+}
+
+:root [data-style="raw"] .project-index-item::before {
+  block-size: 3px;
+  content: "";
+  background: var(--border);
+  transition: background-color var(--motion-base) var(--motion-ease-out);
+}
+
+:root [data-style="raw"] .project-index-item[aria-selected="true"] {
+  color: var(--foreground);
+}
+
+:root [data-style="raw"] .project-index-item[aria-selected="true"]::before {
+  background: var(--accent);
+}
+
+:root [data-style="raw"] .project-index-item:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root [data-style="raw"] .project-index-item:hover::before {
+    background: var(--foreground);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root [data-style="raw"] .portfolio-projects .project-disclosure {
+  :root [data-style="raw"] .project-swap {
+    animation: none;
+  }
+
+  :root [data-style="raw"] .project-index-item,
+  :root [data-style="raw"] .project-index-item::before {
     transition: none;
   }
 }
 
-/* Link rows: the anchor fills the card so the whole shape is the control. */
-:root [data-style="raw"] .portfolio-link-card > .mui-raw-card-body {
-  padding: 0;
-  gap: 0;
+/*
+ * Community carousel. The stage carries RAW's ink outline and hard shadow.
+ * Photos cross-fade. The accent bar on the top edge fills while a photo is
+ * shown; the component advances when that animation ends, so pausing the bar
+ * pauses the carousel, and under reduced motion there is no bar and no
+ * autoplay.
+ */
+:root [data-style="raw"] .community-carousel-stage {
+  box-shadow: 6px 7px 0 var(--border);
+}
+
+:root [data-style="raw"] .community-carousel-slide {
+  opacity: 0;
+  transition: opacity var(--motion-slow) var(--motion-ease-in-out);
+}
+
+:root [data-style="raw"] .community-carousel-slide[data-active="true"] {
+  opacity: 1;
+}
+
+:root [data-style="raw"] .community-carousel-track {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 4px;
+  background: color-mix(in oklab, var(--nn-ink) 55%, transparent);
+}
+
+@keyframes community-carousel-fill {
+  from {
+    scale: 0 1;
+  }
+}
+
+:root [data-style="raw"] .community-carousel-progress {
+  display: block;
+  block-size: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  animation: community-carousel-fill 6s linear both;
+}
+
+:root [data-style="raw"] .community-carousel-stage[data-paused="true"] .community-carousel-progress {
+  animation-play-state: paused;
+}
+
+/* Caption over the foot of the photo, on a fixed dark scrim so it reads on any picture in both themes. */
+:root [data-style="raw"] .community-carousel-caption {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  padding: 3.5rem 1.25rem 1rem;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.78), transparent);
+  color: #f5f4ef;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Dots: a 44px target around a small mark; the current one is the accent with an ink outline. */
+:root [data-style="raw"] .community-carousel-dot {
+  display: grid;
+  inline-size: 1.75rem;
+  block-size: 2.75rem;
+  place-items: center;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+:root [data-style="raw"] .community-carousel-dot::before {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  content: "";
+  background: transparent;
+  transition:
+    background-color var(--motion-fast) var(--motion-ease-out),
+    scale var(--motion-fast) var(--motion-ease-out);
+}
+
+:root [data-style="raw"] .community-carousel-dot[aria-current="true"]::before {
+  background: var(--accent);
+  scale: 1.4;
+}
+
+:root [data-style="raw"] .community-carousel-dot:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root [data-style="raw"] .community-carousel-dot:not([aria-current="true"]):hover::before {
+    background: var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root [data-style="raw"] .community-carousel-track {
+    display: none;
+  }
+
+  :root [data-style="raw"] .community-carousel-slide,
+  :root [data-style="raw"] .community-carousel-dot::before {
+    transition: none;
+  }
+}
+
+/*
+ * Message fields. RAW's textarea keeps the browser's resize grip and default
+ * line box, which read as an unstyled control next to the inputs. It grows
+ * with its text instead (`field-sizing`, set by RAW) up to a limit, then
+ * scrolls on a thin ink scrollbar.
+ */
+:root [data-style="raw"] .mui-raw-textarea {
+  min-block-size: 9.5rem;
+  max-block-size: 20rem;
+  padding: 0.875rem 1rem;
+  line-height: 1.6;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+:root [data-style="raw"] .mui-raw-textarea::placeholder {
+  line-height: 1.6;
 }
 
 /* IBM Plex Mono is loaded at 400 and 500. Badge's 600 would be synthesized. */
@@ -481,10 +982,379 @@ html {
   color: var(--body-foreground);
 }
 
+/*
+ * Paper scraps (`PaperScrap`), and Toolbox: four of them laid on the page.
+ * The grid background belongs to the hero only.
+ * - Paper: each scrap's silhouette is its own `clip-path` (torn edges are in
+ *   px, so a taller scrap keeps the same tear). Two static SVG noise layers
+ *   give it its material: fine grain and coarse fibre stretched sideways.
+ * - Shadow: a hard `drop-shadow` on the paper's wrapper, so it follows the
+ *   torn silhouette and never touches the text. A second, 1px one draws the
+ *   paper's lit edge, which white paper needs against the table.
+ * - Tones: three scraps on the main paper and one on its opposite. Light
+ *   paper is bone, not the white of the cards. Text inherits the scrap's colour.
+ * One column, zigzag, up to 900px; from there two columns that overlap only
+ * in each scrap's own margin.
+ */
+:root [data-style="raw"] {
+  --paper-grain-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07  0 0 0 0 0.07  0 0 0 0 0.07  0 0 0 0.36 -0.12'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+  --paper-grain-chalk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.22 -0.07'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+  --paper-fibre-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04 0.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.07  0 0 0 0 0.07  0 0 0 0 0.07  0 0 0 0.2 -0.07'/%3E%3C/filter%3E%3Crect width='500' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
+  --paper-fibre-chalk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04 0.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.11 -0.04'/%3E%3C/filter%3E%3Crect width='500' height='240' filter='url(%23f)'/%3E%3C/svg%3E");
+  /* Bone paper: the one tone the paper pieces add, warmer and a step darker than the page. */
+  --paper-bone: #ece6d6;
+  --scrap-paper: var(--paper-bone);
+  --scrap-paper-contrast: var(--foreground);
+  --paper-grain: var(--paper-grain-ink), var(--paper-fibre-ink);
+  --paper-grain-contrast: var(--paper-grain-chalk), var(--paper-fibre-chalk);
+  --paper-edge: color-mix(in srgb, var(--foreground) 30%, var(--background));
+  --scrap-shadow: 4px;
+}
+
+:root.dark [data-style="raw"] {
+  --scrap-paper: var(--card);
+  --scrap-paper-contrast: var(--paper-bone);
+  --paper-grain: var(--paper-grain-chalk), var(--paper-fibre-chalk);
+  --paper-grain-contrast: var(--paper-grain-ink), var(--paper-fibre-ink);
+}
+
+@media (min-width: 900px) {
+  :root [data-style="raw"] {
+    --scrap-shadow: 7px;
+  }
+}
+
+:root [data-style="raw"] .toolbox {
+  --scrap-pad: 1.4375rem;
+  overflow-x: clip;
+}
+
+:root [data-style="raw"] .toolbox-collage {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root [data-style="raw"] .paper-scrap {
+  --scrap-rotate: 0deg;
+  /* Extra turn the scrap arrives with before it settles. */
+  --scrap-wobble: 1.6deg;
+  position: relative;
+  z-index: 1;
+  color: var(--foreground);
+  rotate: var(--scrap-rotate);
+}
+
+:root [data-style="raw"] .toolbox-scrap {
+  width: 93%;
+}
+
+:root [data-style="raw"] .toolbox-scrap:nth-child(even) {
+  justify-self: end;
+  --scrap-wobble: -1.6deg;
+}
+
+:root [data-style="raw"] .paper-scrap[data-tone="contrast"] {
+  color: var(--background);
+}
+
+:root [data-style="raw"] .paper-scrap-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: drop-shadow(-1px -1px 0 var(--paper-edge)) drop-shadow(var(--scrap-shadow) var(--scrap-shadow) 0 var(--nn-ink));
+  pointer-events: none;
+}
+
+:root [data-style="raw"] .paper-scrap-sheet {
+  position: absolute;
+  inset: 0;
+  background-color: var(--scrap-paper);
+  background-image: var(--paper-grain);
+  clip-path: var(--scrap-shape);
+}
+
+:root [data-style="raw"] .paper-scrap[data-tone="contrast"] .paper-scrap-sheet {
+  background-color: var(--scrap-paper-contrast);
+  background-image: var(--paper-grain-contrast);
+}
+
+/* The torn edges eat up to 18px top and bottom; the padding starts after them. */
+:root [data-style="raw"] .toolbox-scrap-body {
+  padding: calc(var(--scrap-pad) + 18px) var(--scrap-pad) calc(var(--scrap-pad) + 18px);
+}
+
+:root [data-style="raw"] .toolbox-scrap-number {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  opacity: 0.8;
+}
+
+:root [data-style="raw"] .toolbox-scrap-title {
+  margin-top: 0.625rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid currentColor;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+:root [data-style="raw"] .slash-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+:root [data-style="raw"] .toolbox-scrap-tools {
+  margin-top: 1rem;
+}
+
+/* A name never breaks, and its slash stays on the name's line. */
+:root [data-style="raw"] .slash-list > li {
+  display: inline;
+  white-space: nowrap;
+}
+
+:root [data-style="raw"] .slash-list > li:not(:last-child)::after {
+  content: "\00a0/ ";
+  content: "\00a0/ " / "";
+  white-space: normal;
+}
+
+:root [data-style="raw"] .toolbox-scrap[data-scrap="1"] {
+  --scrap-rotate: -0.7deg;
+}
+
+:root [data-style="raw"] .toolbox-scrap[data-scrap="2"] {
+  --scrap-rotate: 0.9deg;
+}
+
+:root [data-style="raw"] .toolbox-scrap[data-scrap="3"] {
+  --scrap-rotate: 0.5deg;
+}
+
+:root [data-style="raw"] .toolbox-scrap[data-scrap="4"] {
+  --scrap-rotate: -0.8deg;
+}
+
+@media (min-width: 900px) {
+  :root [data-style="raw"] .toolbox {
+    --scrap-pad: 1.875rem;
+    /* How much lower the right scrap of each row starts. */
+    --scrap-drop: clamp(2rem, 3.6vw, 3.25rem);
+    --scrap-overlap: clamp(0.5rem, 1.25vw, 1.125rem);
+  }
+
+  :root [data-style="raw"] .toolbox-collage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(0.75rem, 1.8vw, 1.5rem);
+  }
+
+  :root [data-style="raw"] .toolbox-scrap-title {
+    font-size: clamp(1.625rem, 2.3vw, 2rem);
+  }
+
+  :root [data-style="raw"] .toolbox-scrap-tools {
+    font-size: 1rem;
+  }
+
+  /*
+   * Row one ends level: the left scrap stretches down to just above the row's
+   * end and the right one starts lower. Row two then climbs over both by a
+   * fixed amount, whatever the content's height, so only margins overlap.
+   */
+  :root [data-style="raw"] .toolbox-scrap[data-scrap="1"] {
+    width: 96%;
+    margin-bottom: calc(var(--scrap-drop) - 0.875rem);
+    --scrap-rotate: -0.8deg;
+  }
+
+  :root [data-style="raw"] .toolbox-scrap[data-scrap="2"] {
+    width: 100%;
+    margin-top: var(--scrap-drop);
+    align-self: start;
+    --scrap-rotate: 1.8deg;
+  }
+
+  :root [data-style="raw"] .toolbox-scrap[data-scrap="3"] {
+    z-index: 2;
+    width: 98%;
+    margin-top: calc((var(--scrap-drop) - 0.875rem + var(--scrap-overlap)) * -1);
+    margin-left: 5%;
+    align-self: start;
+    --scrap-rotate: 0.6deg;
+  }
+
+  :root [data-style="raw"] .toolbox-scrap[data-scrap="4"] {
+    z-index: 2;
+    width: 92%;
+    margin-top: calc(var(--scrap-overlap) * -0.6);
+    align-self: start;
+    --scrap-rotate: -1.4deg;
+  }
+}
+
+:root [data-style="raw"] .paper-scrap[data-shape="sheet-1"] {
+  --scrap-shape: polygon(calc(0% + 2px) 6.5px, calc(1.8% + 2px) 5.8px, calc(2.8% + 1.9px) 6.9px, calc(4.8% + 1.9px) 6.5px, calc(6.7% + 1.9px) 5.1px, calc(8.8% + 1.8px) 5.9px, calc(10.1% + 1.8px) 5.4px, calc(11.3% + 1.8px) 5.6px, calc(13.2% + 1.7px) 7.4px, calc(13.9% + 1.7px) 6.8px, calc(15.3% + 1.7px) 9px, calc(16.2% + 1.7px) 8.1px, calc(17.4% + 1.7px) 8.5px, calc(19.4% + 1.6px) 7.1px, calc(21% + 1.6px) 7.6px, calc(22.1% + 1.6px) 6px, calc(23.6% + 1.5px) 6.4px, calc(25.1% + 1.5px) 7.6px, calc(26.7% + 1.5px) 8.5px, calc(28.7% + 1.4px) 8.7px, calc(30.5% + 1.4px) 10.2px, calc(31.9% + 1.4px) 9.6px, calc(34% + 1.3px) 7.8px, calc(35.3% + 1.3px) 8px, calc(37.5% + 1.3px) 8.1px, calc(39.3% + 1.2px) 9.7px, calc(40.4% + 1.2px) 7.3px, calc(41.4% + 1.2px) 5.7px, calc(43.6% + 1.1px) 5.8px, calc(45% + 1.1px) 5.9px, calc(46.6% + 1.1px) 5.7px, calc(47.8% + 1px) 5.4px, calc(49.4% + 1px) 6.5px, calc(51.4% + 1px) 9px, calc(53.7% + 0.9px) 8.8px, calc(54.5% + 0.9px) 8.6px, calc(56.7% + 0.9px) 9.3px, calc(58% + 0.8px) 7.5px, calc(59.4% + 0.8px) 7.6px, calc(61% + 0.8px) 7.2px, calc(63.1% + 0.7px) 8.5px, calc(64.5% + 0.7px) 9.3px, calc(65.5% + 0.7px) 8px, calc(67.5% + 0.7px) 9.3px, calc(69.3% + 0.6px) 10.1px, calc(70.9% + 0.6px) 10px, calc(72% + 0.6px) 11.6px, calc(73.4% + 0.5px) 11.6px, calc(74.3% + 0.5px) 11.1px, calc(76.5% + 0.5px) 12.3px, calc(78.6% + 0.4px) 12.4px, calc(80.3% + 0.4px) 13px, calc(81.1% + 0.4px) 11.2px, calc(82.5% + 0.4px) 9.6px, calc(83.3% + 0.3px) 8.7px, calc(84.8% + 0.3px) 10.1px, calc(85.6% + 0.3px) 10px, calc(86.7% + 0.3px) 10.6px, calc(88% + 0.2px) 10.4px, calc(88.9% + 0.2px) 9.9px, calc(90.8% + 0.2px) 9px, calc(92% + 0.2px) 11.6px, calc(93.3% + 0.1px) 11.2px, calc(94.5% + 0.1px) 11.9px, calc(95.3% + 0.1px) 10.3px, calc(96.9% + 0.1px) 11.4px, 99% 11.7px, 100% 11.3px, calc(100% - 3px) calc(100% - 9.3px), calc(99.3% - 2.9px) calc(100% - 9.1px), calc(98.2% - 2.9px) calc(100% - 8.9px), calc(97.4% - 2.8px) calc(100% - 9.1px), calc(96.1% - 2.7px) calc(100% - 8.4px), calc(94% - 2.5px) calc(100% - 8.4px), calc(92.5% - 2.4px) calc(100% - 7.7px), calc(91.7% - 2.3px) calc(100% - 9px), calc(89.4% - 2.2px) calc(100% - 9.7px), calc(87.3% - 2px) calc(100% - 12px), calc(85% - 1.8px) calc(100% - 13px), calc(82.8% - 1.6px) calc(100% - 11.5px), calc(80.7% - 1.5px) calc(100% - 8.8px), calc(78.7% - 1.3px) calc(100% - 9.8px), calc(77.1% - 1.2px) calc(100% - 10px), calc(75.8% - 1.1px) calc(100% - 9.5px), calc(74.3% - 0.9px) calc(100% - 9.2px), calc(72.9% - 0.8px) calc(100% - 7px), calc(70.8% - 0.7px) calc(100% - 8.5px), calc(69.4% - 0.5px) calc(100% - 8.8px), calc(68% - 0.4px) calc(100% - 8.2px), calc(66.3% - 0.3px) calc(100% - 9.6px), calc(64.2% - 0.1px) calc(100% - 9.7px), 62.5% calc(100% - 8.1px), calc(61.1% + 0.1px) calc(100% - 8.4px), calc(59.8% + 0.2px) calc(100% - 9.1px), calc(58.3% + 0.3px) calc(100% - 9.4px), calc(56.1% + 0.5px) calc(100% - 9.5px), calc(55.4% + 0.6px) calc(100% - 10.4px), calc(53.5% + 0.7px) calc(100% - 8.6px), calc(51.3% + 0.9px) calc(100% - 7.8px), calc(49.8% + 1px) calc(100% - 7.2px), calc(48.7% + 1.1px) calc(100% - 7.1px), calc(47.7% + 1.2px) calc(100% - 7.3px), calc(46.4% + 1.3px) calc(100% - 7.2px), calc(44.4% + 1.4px) calc(100% - 9.2px), calc(43.6% + 1.5px) calc(100% - 9.4px), calc(42.4% + 1.6px) calc(100% - 9px), calc(40.5% + 1.8px) calc(100% - 9.6px), calc(38.7% + 1.9px) calc(100% - 11.7px), calc(37% + 2px) calc(100% - 9.7px), calc(35.8% + 2.1px) calc(100% - 8.7px), calc(34.2% + 2.3px) calc(100% - 11.9px), calc(32.5% + 2.4px) calc(100% - 9.8px), calc(31.4% + 2.5px) calc(100% - 9px), calc(30% + 2.6px) calc(100% - 10.1px), calc(28.7% + 2.7px) calc(100% - 10.4px), calc(27.1% + 2.8px) calc(100% - 8.7px), calc(26.2% + 2.9px) calc(100% - 7.6px), calc(24.1% + 3.1px) calc(100% - 7.3px), calc(22.6% + 3.2px) calc(100% - 6.8px), calc(21.5% + 3.3px) calc(100% - 8.9px), calc(19.7% + 3.4px) calc(100% - 7.5px), calc(17.7% + 3.6px) calc(100% - 8.8px), calc(16.8% + 3.7px) calc(100% - 9.6px), calc(15.6% + 3.8px) calc(100% - 9.7px), calc(13.8% + 3.9px) calc(100% - 11px), calc(12.7% + 4px) calc(100% - 8.5px), calc(11.6% + 4.1px) calc(100% - 9.4px), calc(10.2% + 4.2px) calc(100% - 10.8px), calc(8.7% + 4.3px) calc(100% - 9.5px), calc(7.6% + 4.4px) calc(100% - 9.3px), calc(5.7% + 4.5px) calc(100% - 9.1px), calc(3.8% + 4.7px) calc(100% - 10.1px), calc(3.1% + 4.8px) calc(100% - 11.3px), calc(1.6% + 4.9px) calc(100% - 11.8px), calc(0.8% + 4.9px) calc(100% - 10.9px), calc(0% + 5px) calc(100% - 11.4px), 8.1px 89.4%, 7.4px 86.3%, 7px 80.1%, 6.9px 76.6%, 6.6px 70.4%, 6.4px 65.3%, 6.1px 58.5%, 6.9px 55.1%, 7.3px 51.6%, 6.2px 45%, 5.4px 38.9%, 5.1px 33.7%, 4.3px 29%, 5.3px 25.4%, 4.8px 21%, 4.7px 17.4%, 3.8px 13.1%);
+}
+
+:root [data-style="raw"] .paper-scrap[data-shape="sheet-2"] {
+  --scrap-shape: polygon(calc(0% + 4px) 6px, calc(0.8% + 4px) 5px, calc(2.5% + 3.9px) 4.1px, calc(4.1% + 3.8px) 3.5px, calc(6.4% + 3.7px) 4.2px, calc(7.2% + 3.7px) 4.8px, calc(8.6% + 3.7px) 4.3px, calc(10% + 3.6px) 4.8px, calc(12.2% + 3.5px) 4.9px, calc(13% + 3.5px) 5px, calc(15.2% + 3.4px) 4.3px, calc(17.3% + 3.3px) 4.4px, calc(19.2% + 3.2px) 3.8px, calc(20.5% + 3.2px) 5px, calc(21.6% + 3.1px) 5px, calc(23.1% + 3.1px) 5.4px, calc(25.2% + 3px) 6.7px, calc(26.1% + 3px) 6.2px, calc(27.1% + 2.9px) 5.8px, calc(28.4% + 2.9px) 5.5px, calc(29.9% + 2.8px) 6.5px, calc(30.6% + 2.8px) 6.2px, calc(32.4% + 2.7px) 6.8px, calc(34.4% + 2.6px) 6.4px, calc(36.1% + 2.6px) 8.1px, calc(37.3% + 2.5px) 7.8px, calc(39.4% + 2.4px) 7.9px, calc(40.9% + 2.4px) 7.6px, calc(42.7% + 2.3px) 8px, calc(44.8% + 2.2px) 8px, calc(45.6% + 2.2px) 8.4px, calc(46.5% + 2.1px) 7.5px, calc(48.5% + 2.1px) 7.9px, calc(50.6% + 2px) 7.8px, calc(52.8% + 1.9px) 7.7px, calc(54.9% + 1.8px) 7.8px, calc(56.2% + 1.8px) 8.2px, calc(57% + 1.7px) 8.7px, calc(59.3% + 1.6px) 9.2px, calc(61.3% + 1.5px) 9.3px, calc(62.2% + 1.5px) 8.3px, calc(63.6% + 1.5px) 7.6px, calc(65.8% + 1.4px) 8px, calc(66.7% + 1.3px) 7.4px, calc(67.8% + 1.3px) 8.4px, calc(69% + 1.2px) 8.8px, calc(70.7% + 1.2px) 8.4px, calc(72.7% + 1.1px) 8.3px, calc(74.6% + 1px) 7.2px, calc(76% + 1px) 8.4px, calc(77.2% + 0.9px) 8.7px, calc(78% + 0.9px) 9.1px, calc(79.2% + 0.8px) 10.1px, calc(80.7% + 0.8px) 9.2px, calc(81.9% + 0.7px) 8.6px, calc(83.7% + 0.7px) 9.2px, calc(85.2% + 0.6px) 8.1px, calc(86.5% + 0.5px) 8.6px, calc(88.5% + 0.5px) 8.9px, calc(89.9% + 0.4px) 9.3px, calc(92.1% + 0.3px) 10.4px, calc(94.4% + 0.2px) 10.7px, calc(96.6% + 0.1px) 11.4px, calc(98.2% + 0.1px) 10.9px, 99.9% 11.5px, 100% 9.8px, calc(100% - 2.1px) 9.7%, calc(100% - 2.1px) 14.3%, calc(100% - 2.9px) 20.3%, calc(100% - 4px) 27.6%, calc(100% - 4px) 33.3%, calc(100% - 3.9px) 38.7%, calc(100% - 3.7px) 42.8%, calc(100% - 3.9px) 49.7%, calc(100% - 4.5px) 53.5%, calc(100% - 4.2px) 59.2%, calc(100% - 4.9px) 66.5%, calc(100% - 4.9px) 69.8%, calc(100% - 5.2px) 73.2%, calc(100% - 5.4px) 80.8%, calc(100% - 6.5px) 85.8%, calc(100% - 6px) calc(100% - 12.7px), calc(99.8% - 6px) calc(100% - 11.6px), calc(98.8% - 5.9px) calc(100% - 12.9px), calc(97.7% - 5.9px) calc(100% - 12.3px), calc(96.8% - 5.8px) calc(100% - 12.2px), calc(95.3% - 5.7px) calc(100% - 12.3px), calc(93.1% - 5.6px) calc(100% - 12.2px), calc(91.4% - 5.5px) calc(100% - 11.8px), calc(89.6% - 5.4px) calc(100% - 11.3px), calc(87.7% - 5.3px) calc(100% - 9.3px), calc(86.5% - 5.2px) calc(100% - 10.1px), calc(85.6% - 5.1px) calc(100% - 10.1px), calc(83.8% - 5px) calc(100% - 9.9px), calc(81.9% - 4.9px) calc(100% - 9.6px), calc(80.3% - 4.8px) calc(100% - 9.3px), calc(79.3% - 4.8px) calc(100% - 8px), calc(77.7% - 4.7px) calc(100% - 8.5px), calc(76.7% - 4.6px) calc(100% - 8.3px), calc(75.3% - 4.5px) calc(100% - 8.2px), calc(73.2% - 4.4px) calc(100% - 7.5px), calc(71% - 4.3px) calc(100% - 10px), calc(69.5% - 4.2px) calc(100% - 10.6px), calc(68.3% - 4.1px) calc(100% - 8.5px), calc(67.1% - 4px) calc(100% - 10.7px), calc(65% - 3.9px) calc(100% - 11px), calc(62.8% - 3.8px) calc(100% - 9.9px), calc(61% - 3.7px) calc(100% - 10.3px), calc(59% - 3.5px) calc(100% - 8.9px), calc(58% - 3.5px) calc(100% - 8.6px), calc(57.3% - 3.4px) calc(100% - 9.3px), calc(56.5% - 3.4px) calc(100% - 8.2px), calc(55.5% - 3.3px) calc(100% - 8.5px), calc(54.4% - 3.3px) calc(100% - 10px), calc(53.3% - 3.2px) calc(100% - 9.7px), calc(51.5% - 3.1px) calc(100% - 9.8px), calc(50% - 3px) calc(100% - 9.6px), calc(49% - 2.9px) calc(100% - 10.3px), calc(47.8% - 2.9px) calc(100% - 10.4px), calc(45.9% - 2.8px) calc(100% - 11.8px), calc(44.6% - 2.7px) calc(100% - 10.6px), calc(43% - 2.6px) calc(100% - 11.4px), calc(41.9% - 2.5px) calc(100% - 10.2px), calc(39.9% - 2.4px) calc(100% - 10.2px), calc(38.3% - 2.3px) calc(100% - 9.9px), calc(36.8% - 2.2px) calc(100% - 10.3px), calc(35% - 2.1px) calc(100% - 7.8px), calc(33.1% - 2px) calc(100% - 6.9px), calc(30.9% - 1.9px) calc(100% - 4.9px), calc(28.8% - 1.7px) calc(100% - 6.4px), calc(26.7% - 1.6px) calc(100% - 6.6px), calc(25.6% - 1.5px) calc(100% - 7.3px), calc(24.5% - 1.5px) calc(100% - 7.8px), calc(23.3% - 1.4px) calc(100% - 8.1px), calc(21.3% - 1.3px) calc(100% - 7.2px), calc(20.4% - 1.2px) calc(100% - 5.9px), calc(18.5% - 1.1px) calc(100% - 4.8px), calc(16.5% - 1px) calc(100% - 3.8px), calc(14.4% - 0.9px) calc(100% - 3.3px), calc(13% - 0.8px) calc(100% - 4.1px), calc(11.5% - 0.7px) calc(100% - 3.3px), calc(10.2% - 0.6px) calc(100% - 1.9px), calc(9.4% - 0.6px) calc(100% - 1.9px), calc(7.6% - 0.5px) calc(100% - 3.9px), calc(5.6% - 0.3px) calc(100% - 2.9px), calc(3.4% - 0.2px) calc(100% - 3.3px), calc(1.8% - 0.1px) calc(100% - 5px), 0% calc(100% - 3.4px));
+}
+
+:root [data-style="raw"] .paper-scrap[data-shape="sheet-3"] {
+  --scrap-shape: polygon(calc(0% + 1px) 12.8px, calc(1.8% + 0.9px) 11.4px, calc(3.1% + 0.8px) 12.8px, calc(5.2% + 0.7px) 12.9px, calc(6.5% + 0.6px) 12.2px, calc(8.1% + 0.5px) 10.7px, calc(9.6% + 0.4px) 10.4px, calc(10.7% + 0.4px) 11.6px, calc(12.1% + 0.3px) 10.6px, calc(14% + 0.2px) 10.3px, calc(15.3% + 0.1px) 9.5px, calc(17.5% - 0.1px) 7.6px, calc(19.8% - 0.2px) 6.8px, calc(21.6% - 0.3px) 6.3px, calc(22.9% - 0.4px) 7.7px, calc(24.6% - 0.5px) 8px, calc(25.4% - 0.5px) 8.1px, calc(27.2% - 0.6px) 9.6px, calc(28.5% - 0.7px) 8.6px, calc(29.8% - 0.8px) 9.1px, calc(30.7% - 0.8px) 8.6px, calc(32.7% - 1px) 10.9px, calc(34.4% - 1.1px) 11.3px, calc(36.1% - 1.2px) 10.8px, calc(37.8% - 1.3px) 9.8px, calc(39.5% - 1.4px) 9.1px, calc(40.3% - 1.4px) 9.4px, calc(41.3% - 1.5px) 8.1px, calc(43.5% - 1.6px) 10px, calc(44.2% - 1.7px) 9.6px, calc(46.5% - 1.8px) 8.8px, calc(48.6% - 1.9px) 7.6px, calc(50.4% - 2px) 10.4px, calc(51.8% - 2.1px) 9.7px, calc(53.8% - 2.2px) 9.3px, calc(55.3% - 2.3px) 10px, calc(56.1% - 2.4px) 9.5px, calc(57.6% - 2.5px) 9.2px, calc(59.3% - 2.6px) 9.6px, calc(60.1% - 2.6px) 10.1px, calc(61.7% - 2.7px) 9.9px, calc(63.8% - 2.8px) 9.3px, calc(64.7% - 2.9px) 7.9px, calc(66.1% - 3px) 6.5px, calc(68.2% - 3.1px) 6.9px, calc(70.4% - 3.2px) 7.4px, calc(71.4% - 3.3px) 7.3px, calc(73.3% - 3.4px) 8.4px, calc(75.3% - 3.5px) 8.5px, calc(76.8% - 3.6px) 9.3px, calc(77.8% - 3.7px) 8px, calc(79.4% - 3.8px) 7.4px, calc(81.7% - 3.9px) 6.3px, calc(83.3% - 4px) 7px, calc(84.7% - 4.1px) 8.6px, calc(85.7% - 4.1px) 7.9px, calc(87.6% - 4.3px) 6.8px, calc(89% - 4.3px) 6.7px, calc(91.1% - 4.5px) 7.1px, calc(92.8% - 4.6px) 7.5px, calc(94.6% - 4.7px) 6.9px, calc(96% - 4.8px) 8px, calc(96.8% - 4.8px) 8.2px, calc(98.7% - 4.9px) 7.1px, calc(100% - 5px) 5.7px, 100% calc(100% - 9.8px), 98.5% calc(100% - 10.2px), calc(96.8% + 0.1px) calc(100% - 11.9px), calc(95.1% + 0.1px) calc(100% - 13.3px), calc(94.2% + 0.2px) calc(100% - 12.7px), calc(92.1% + 0.2px) calc(100% - 14.5px), calc(90.1% + 0.3px) calc(100% - 13.4px), calc(88.6% + 0.3px) calc(100% - 11.1px), calc(86.7% + 0.4px) calc(100% - 11.3px), calc(84.6% + 0.5px) calc(100% - 12px), calc(83.8% + 0.5px) calc(100% - 11.3px), calc(82.4% + 0.5px) calc(100% - 10.8px), calc(80.9% + 0.6px) calc(100% - 10.6px), calc(79.5% + 0.6px) calc(100% - 11.7px), calc(77.3% + 0.7px) calc(100% - 11.7px), calc(75.6% + 0.7px) calc(100% - 9.7px), calc(74.1% + 0.8px) calc(100% - 10.5px), calc(72.1% + 0.8px) calc(100% - 12px), calc(70.5% + 0.9px) calc(100% - 11px), calc(69.1% + 0.9px) calc(100% - 11.5px), calc(67.7% + 1px) calc(100% - 10.7px), calc(66.4% + 1px) calc(100% - 11.3px), calc(65.1% + 1px) calc(100% - 9.1px), calc(64.3% + 1.1px) calc(100% - 8.3px), calc(62.5% + 1.1px) calc(100% - 8.9px), calc(60.5% + 1.2px) calc(100% - 9.6px), calc(59.4% + 1.2px) calc(100% - 8.6px), calc(58.1% + 1.3px) calc(100% - 9.3px), calc(57.2% + 1.3px) calc(100% - 9.4px), calc(55.8% + 1.3px) calc(100% - 10px), calc(53.5% + 1.4px) calc(100% - 8.8px), calc(51.9% + 1.4px) calc(100% - 8.2px), calc(50.5% + 1.5px) calc(100% - 8.3px), calc(49.4% + 1.5px) calc(100% - 8.3px), calc(47.2% + 1.6px) calc(100% - 8.5px), calc(45.1% + 1.6px) calc(100% - 9px), calc(43.4% + 1.7px) calc(100% - 8.3px), calc(42.5% + 1.7px) calc(100% - 7.9px), calc(40.5% + 1.8px) calc(100% - 7.6px), calc(38.2% + 1.9px) calc(100% - 6px), calc(36.1% + 1.9px) calc(100% - 7.5px), calc(35.4% + 1.9px) calc(100% - 5.7px), calc(33.3% + 2px) calc(100% - 6.1px), calc(31.8% + 2px) calc(100% - 5px), calc(30.6% + 2.1px) calc(100% - 6.8px), calc(29.1% + 2.1px) calc(100% - 6.6px), calc(27.8% + 2.2px) calc(100% - 6.5px), calc(26.5% + 2.2px) calc(100% - 5.6px), calc(25.2% + 2.2px) calc(100% - 4.7px), calc(24.2% + 2.3px) calc(100% - 5.1px), calc(22.6% + 2.3px) calc(100% - 5.1px), calc(20.7% + 2.4px) calc(100% - 5.4px), calc(19% + 2.4px) calc(100% - 6.1px), calc(17.1% + 2.5px) calc(100% - 6.9px), calc(14.9% + 2.6px) calc(100% - 7.6px), calc(12.8% + 2.6px) calc(100% - 6.3px), calc(11.4% + 2.7px) calc(100% - 6.5px), calc(10.6% + 2.7px) calc(100% - 6.7px), calc(8.5% + 2.7px) calc(100% - 6.4px), calc(7.3% + 2.8px) calc(100% - 4.6px), calc(5.4% + 2.8px) calc(100% - 5.7px), calc(3.2% + 2.9px) calc(100% - 4.6px), calc(1% + 3px) calc(100% - 4.9px), calc(0% + 3px) calc(100% - 4.5px), 5.5px 86.7%, 3.7px 79.6%, 3.8px 72.5%, 5.1px 67.1%, 3.6px 61.9%, 3.5px 55.1%, 3.8px 47.1%, 3.8px 40.2%, 4.1px 32.4%, 3.7px 25.8%, 3.4px 20%, 3.2px 16.1%, 3.5px 9.2%);
+}
+
+:root [data-style="raw"] .paper-scrap[data-shape="sheet-4"] {
+  --scrap-shape: polygon(0% 8.9px, 0.9% 9.2px, 2% 7.3px, calc(2.9% - 0.1px) 8.1px, calc(4.3% - 0.1px) 9px, calc(5.7% - 0.1px) 9.1px, calc(7.7% - 0.2px) 7.1px, calc(8.8% - 0.2px) 7.2px, calc(10.8% - 0.2px) 5.7px, calc(12.7% - 0.3px) 2.8px, calc(13.9% - 0.3px) 3.2px, calc(15.7% - 0.3px) 3.8px, calc(16.7% - 0.3px) 3.5px, calc(18.4% - 0.4px) 1.7px, calc(20.2% - 0.4px) 3.4px, calc(21.2% - 0.4px) 1.8px, calc(23.2% - 0.5px) 4.1px, calc(24% - 0.5px) 3px, calc(26% - 0.5px) 4.4px, calc(27.7% - 0.6px) 4.7px, calc(28.5% - 0.6px) 6.5px, calc(29.3% - 0.6px) 5.5px, calc(30.9% - 0.6px) 5.6px, calc(32.7% - 0.7px) 8.2px, calc(34.5% - 0.7px) 9px, calc(36.2% - 0.7px) 8.5px, calc(37% - 0.7px) 8.3px, calc(38.7% - 0.8px) 9px, calc(40.9% - 0.8px) 8.5px, calc(43.1% - 0.9px) 10.5px, calc(44.5% - 0.9px) 11.8px, calc(46.6% - 0.9px) 10px, calc(48.3% - 1px) 11.2px, calc(49.8% - 1px) 10.9px, calc(50.6% - 1px) 11.8px, calc(52.2% - 1px) 10px, calc(54.5% - 1.1px) 8.9px, calc(56.7% - 1.1px) 11.5px, calc(57.5% - 1.1px) 11.8px, calc(59.6% - 1.2px) 10.8px, calc(60.5% - 1.2px) 11.6px, calc(62.4% - 1.2px) 10.5px, calc(64.5% - 1.3px) 9.8px, calc(66% - 1.3px) 9.5px, calc(68.2% - 1.4px) 11.8px, calc(69.7% - 1.4px) 10px, calc(71% - 1.4px) 10.9px, calc(71.9% - 1.4px) 10.7px, calc(73.2% - 1.5px) 11.2px, calc(74.3% - 1.5px) 10.7px, calc(75.3% - 1.5px) 10.7px, calc(77.4% - 1.5px) 13.1px, calc(78.1% - 1.6px) 12.2px, calc(80.3% - 1.6px) 10.3px, calc(81.9% - 1.6px) 11.9px, calc(83% - 1.7px) 11.4px, calc(85% - 1.7px) 12.1px, calc(86.6% - 1.7px) 11.6px, calc(87.9% - 1.8px) 12.1px, calc(89.6% - 1.8px) 9.5px, calc(91.8% - 1.8px) 8.9px, calc(92.6% - 1.9px) 9.9px, calc(93.7% - 1.9px) 10.7px, calc(95.5% - 1.9px) 12.6px, calc(97.3% - 1.9px) 10.8px, calc(98.5% - 2px) 12.3px, calc(99.8% - 2px) 12.2px, calc(100% - 2px) 11.4px, calc(100% - 3.6px) 10.8%, calc(100% - 3.6px) 14.2%, calc(100% - 3.8px) 20.8%, calc(100% - 3.8px) 26.2%, calc(100% - 3.8px) 30.7%, calc(100% - 3.1px) 35.1%, calc(100% - 2.7px) 38.8%, calc(100% - 2.6px) 44.9%, calc(100% - 2.5px) 52.8%, calc(100% - 2.1px) 59.4%, calc(100% - 2px) 66.5%, calc(100% - 2.1px) 69.9%, calc(100% - 1.3px) 76%, calc(100% - 1.6px) 79.6%, calc(100% - 1.7px) 85.2%, 100% calc(100% - 4.6px), 99.2% calc(100% - 4.5px), calc(97.9% + 0.1px) calc(100% - 4.3px), calc(95.6% + 0.2px) calc(100% - 4px), calc(93.7% + 0.3px) calc(100% - 5px), calc(91.9% + 0.3px) calc(100% - 5px), calc(91.2% + 0.4px) calc(100% - 6.3px), calc(89.5% + 0.4px) calc(100% - 8.1px), calc(87.6% + 0.5px) calc(100% - 8.1px), calc(86% + 0.6px) calc(100% - 8.3px), calc(84.7% + 0.6px) calc(100% - 7.6px), calc(82.6% + 0.7px) calc(100% - 9px), calc(81.9% + 0.7px) calc(100% - 9.4px), calc(81% + 0.8px) calc(100% - 9.9px), calc(78.7% + 0.9px) calc(100% - 8.2px), calc(77.7% + 0.9px) calc(100% - 8px), calc(76.6% + 0.9px) calc(100% - 8.6px), calc(74.9% + 1px) calc(100% - 7.7px), calc(73.9% + 1px) calc(100% - 7.4px), calc(72.7% + 1.1px) calc(100% - 7px), calc(71.6% + 1.1px) calc(100% - 7.7px), calc(70.5% + 1.2px) calc(100% - 7.6px), calc(68.3% + 1.3px) calc(100% - 9.2px), calc(66.2% + 1.4px) calc(100% - 9.4px), calc(64.7% + 1.4px) calc(100% - 8.9px), calc(63.2% + 1.5px) calc(100% - 8.9px), calc(61.5% + 1.5px) calc(100% - 8.8px), calc(60.2% + 1.6px) calc(100% - 9.6px), calc(58.5% + 1.7px) calc(100% - 8px), calc(57.3% + 1.7px) calc(100% - 7.6px), calc(55.2% + 1.8px) calc(100% - 9.8px), calc(53.3% + 1.9px) calc(100% - 9.5px), calc(51% + 2px) calc(100% - 8px), calc(48.8% + 2px) calc(100% - 7.7px), calc(47.5% + 2.1px) calc(100% - 8.8px), calc(45.8% + 2.2px) calc(100% - 9.3px), calc(44.5% + 2.2px) calc(100% - 9.2px), calc(42.9% + 2.3px) calc(100% - 8.8px), calc(41.5% + 2.3px) calc(100% - 9.4px), calc(39.3% + 2.4px) calc(100% - 7.6px), calc(37.6% + 2.5px) calc(100% - 7.1px), calc(36.3% + 2.5px) calc(100% - 7.3px), calc(35.5% + 2.6px) calc(100% - 7.2px), calc(33.8% + 2.6px) calc(100% - 8.9px), calc(32.6% + 2.7px) calc(100% - 9.8px), calc(30.4% + 2.8px) calc(100% - 10.7px), calc(29.4% + 2.8px) calc(100% - 11.2px), calc(27.5% + 2.9px) calc(100% - 10.8px), calc(26.7% + 2.9px) calc(100% - 10.6px), calc(24.5% + 3px) calc(100% - 12.1px), calc(23.3% + 3.1px) calc(100% - 11.1px), calc(22.1% + 3.1px) calc(100% - 10.9px), calc(20.2% + 3.2px) calc(100% - 11.4px), calc(19% + 3.2px) calc(100% - 9.9px), calc(17.9% + 3.3px) calc(100% - 10.8px), calc(16.2% + 3.4px) calc(100% - 10.6px), calc(15% + 3.4px) calc(100% - 9.6px), calc(14.1% + 3.4px) calc(100% - 9.5px), calc(13% + 3.5px) calc(100% - 9px), calc(12.3% + 3.5px) calc(100% - 9px), calc(11% + 3.6px) calc(100% - 8.9px), calc(10% + 3.6px) calc(100% - 8px), calc(9% + 3.6px) calc(100% - 9.3px), calc(7.4% + 3.7px) calc(100% - 9.9px), calc(6.4% + 3.7px) calc(100% - 10.9px), calc(4.5% + 3.8px) calc(100% - 10.9px), calc(3.4% + 3.9px) calc(100% - 10.6px), calc(2.7% + 3.9px) calc(100% - 11.8px), calc(1.4% + 3.9px) calc(100% - 11.2px), calc(0% + 4px) calc(100% - 13.8px));
+}
+
+:root [data-style="raw"] .paper-scrap[data-shape="card"] {
+  --scrap-shape: polygon(0% 5.2px, calc(2.6% - 0.1px) 6.4px, calc(5.5% - 0.2px) 6.4px, calc(7.7% - 0.2px) 6.8px, calc(9.9% - 0.3px) 6.2px, calc(11.5% - 0.3px) 6.5px, calc(12.7% - 0.4px) 6.9px, calc(13.9% - 0.4px) 5.9px, calc(16% - 0.5px) 6.6px, calc(17% - 0.5px) 6.9px, calc(19.4% - 0.6px) 9px, calc(21.9% - 0.7px) 8.6px, calc(22.9% - 0.7px) 7.3px, calc(24.9% - 0.7px) 6.9px, calc(26.1% - 0.8px) 6.3px, calc(28.4% - 0.9px) 6px, calc(31% - 0.9px) 5.9px, calc(32.7% - 1px) 7.7px, calc(35.3% - 1.1px) 6.9px, calc(38.2% - 1.1px) 8.1px, calc(40.6% - 1.2px) 7px, calc(43% - 1.3px) 8.5px, calc(44.6% - 1.3px) 7.4px, calc(46.4% - 1.4px) 6.5px, calc(48.6% - 1.5px) 6.3px, calc(51.3% - 1.5px) 5.4px, calc(53% - 1.6px) 4.4px, calc(54.2% - 1.6px) 4.8px, calc(57.1% - 1.7px) 4.6px, calc(58.1% - 1.7px) 5.5px, calc(59.1% - 1.8px) 4.3px, calc(61.5% - 1.8px) 4.5px, calc(63.2% - 1.9px) 4.5px, calc(65.9% - 2px) 4.6px, calc(68.7% - 2.1px) 4.1px, calc(71.6% - 2.1px) 6px, calc(72.9% - 2.2px) 6.4px, calc(74.3% - 2.2px) 5.7px, calc(76.2% - 2.3px) 5px, calc(78.1% - 2.3px) 5px, calc(80% - 2.4px) 5.9px, calc(81.5% - 2.4px) 6.4px, calc(83% - 2.5px) 6.6px, calc(84.4% - 2.5px) 6px, calc(86.3% - 2.6px) 5.6px, calc(89.2% - 2.7px) 7.7px, calc(90.5% - 2.7px) 7px, calc(91.6% - 2.7px) 7.7px, calc(93.7% - 2.8px) 6.4px, calc(95.8% - 2.9px) 6.1px, calc(97.7% - 2.9px) 5.1px, calc(99.3% - 3px) 6.5px, calc(100% - 3px) 6.6px, calc(100% - 3.4px) 19.5%, calc(100% - 3.3px) 28.8%, calc(100% - 3.4px) 34.4%, calc(100% - 3.2px) 47.9%, calc(100% - 3.4px) 55.2%, calc(100% - 2.3px) 63.8%, calc(100% - 2.8px) 70%, calc(100% - 2.2px) 82.5%, 100% calc(100% - 6.1px), 98.5% calc(100% - 6px), calc(96.3% + 0.1px) calc(100% - 6px), calc(94.2% + 0.2px) calc(100% - 5.6px), calc(92.6% + 0.2px) calc(100% - 5.1px), calc(90.6% + 0.3px) calc(100% - 6.3px), calc(88.8% + 0.3px) calc(100% - 7.6px), calc(87.3% + 0.4px) calc(100% - 7.1px), calc(85.3% + 0.4px) calc(100% - 6.9px), calc(83.3% + 0.5px) calc(100% - 5.9px), calc(81.9% + 0.5px) calc(100% - 5.6px), calc(79.9% + 0.6px) calc(100% - 6.3px), calc(77.4% + 0.7px) calc(100% - 6.2px), calc(75.1% + 0.7px) calc(100% - 5.8px), calc(73% + 0.8px) calc(100% - 6.7px), calc(70.8% + 0.9px) calc(100% - 6.7px), calc(69.6% + 0.9px) calc(100% - 7.5px), calc(67.2% + 1px) calc(100% - 7.8px), calc(66% + 1px) calc(100% - 8.2px), calc(65.1% + 1px) calc(100% - 8.7px), calc(62.9% + 1.1px) calc(100% - 7px), calc(60.1% + 1.2px) calc(100% - 8.3px), calc(59% + 1.2px) calc(100% - 8px), calc(56.2% + 1.3px) calc(100% - 7.9px), calc(53.3% + 1.4px) calc(100% - 8.7px), calc(50.4% + 1.5px) calc(100% - 7.4px), calc(47.9% + 1.6px) calc(100% - 7.7px), calc(45.2% + 1.6px) calc(100% - 8.1px), calc(43.3% + 1.7px) calc(100% - 6.8px), calc(41.9% + 1.7px) calc(100% - 6.4px), calc(39.7% + 1.8px) calc(100% - 7.4px), calc(38.5% + 1.8px) calc(100% - 8.2px), calc(36.2% + 1.9px) calc(100% - 6.9px), calc(33.4% + 2px) calc(100% - 6.4px), calc(32.1% + 2px) calc(100% - 7.8px), calc(30.3% + 2.1px) calc(100% - 7.9px), calc(27.4% + 2.2px) calc(100% - 9px), calc(25.8% + 2.2px) calc(100% - 8.7px), calc(24.9% + 2.3px) calc(100% - 7.3px), calc(22.4% + 2.3px) calc(100% - 6.8px), calc(20.7% + 2.4px) calc(100% - 7.3px), calc(18.8% + 2.4px) calc(100% - 6.8px), calc(16.9% + 2.5px) calc(100% - 8.1px), calc(15.2% + 2.5px) calc(100% - 8.9px), calc(13.3% + 2.6px) calc(100% - 9.6px), calc(12% + 2.6px) calc(100% - 9px), calc(9.2% + 2.7px) calc(100% - 9.1px), calc(7.5% + 2.8px) calc(100% - 10.3px), calc(5.4% + 2.8px) calc(100% - 9.3px), calc(4.2% + 2.9px) calc(100% - 7.9px), calc(2.9% + 2.9px) calc(100% - 9.7px), calc(1.1% + 3px) calc(100% - 9.3px), calc(0% + 3px) calc(100% - 9px));
+}
+
+:root [data-style="raw"] .paper-scrap[data-shape="band"] {
+  --scrap-shape: polygon(calc(0% + 1px) 7.2px, calc(0.6% + 1px) 7.2px, calc(1.8% + 1px) 7.4px, calc(2.4% + 1px) 7.5px, calc(3% + 1px) 7.5px, calc(3.6% + 1px) 6.9px, calc(4.2% + 1px) 8px, calc(5.4% + 0.9px) 7.6px, calc(6.7% + 0.9px) 7.1px, calc(7.9% + 0.9px) 7.9px, calc(9.4% + 0.9px) 9.1px, calc(10.2% + 0.9px) 7.5px, calc(11% + 0.9px) 7.5px, calc(12.3% + 0.9px) 7px, calc(13.9% + 0.9px) 8.9px, calc(15.2% + 0.8px) 8.5px, calc(16.1% + 0.8px) 8.3px, calc(17.1% + 0.8px) 8.6px, calc(18.5% + 0.8px) 9.1px, calc(19.5% + 0.8px) 8.7px, calc(20.3% + 0.8px) 9.3px, calc(21.8% + 0.8px) 7.8px, calc(22.9% + 0.8px) 8.1px, calc(23.8% + 0.8px) 9px, calc(25.1% + 0.7px) 7.2px, calc(26.2% + 0.7px) 6.2px, calc(27.5% + 0.7px) 7.6px, calc(28.1% + 0.7px) 7.1px, calc(29% + 0.7px) 7.2px, calc(30.2% + 0.7px) 7.7px, calc(31.1% + 0.7px) 7.9px, calc(32.5% + 0.7px) 7.1px, calc(33.5% + 0.7px) 6.8px, calc(34.3% + 0.7px) 6.9px, calc(35.4% + 0.6px) 8.2px, calc(36% + 0.6px) 8.5px, calc(37.3% + 0.6px) 7.5px, calc(38.8% + 0.6px) 7.6px, calc(39.9% + 0.6px) 5.8px, calc(40.9% + 0.6px) 5.4px, calc(41.9% + 0.6px) 5.1px, calc(42.8% + 0.6px) 4.8px, calc(43.9% + 0.6px) 5.2px, calc(45.4% + 0.5px) 3.9px, calc(46.3% + 0.5px) 4.5px, calc(47.1% + 0.5px) 3.9px, calc(47.8% + 0.5px) 4.6px, calc(48.8% + 0.5px) 4.1px, calc(49.8% + 0.5px) 5.1px, calc(50.5% + 0.5px) 5px, calc(51.2% + 0.5px) 5.5px, calc(52.6% + 0.5px) 5.8px, calc(53.1% + 0.5px) 5.3px, calc(54.2% + 0.5px) 5.6px, calc(55.2% + 0.4px) 7.2px, calc(56.4% + 0.4px) 6.1px, calc(57.3% + 0.4px) 6.1px, calc(58.3% + 0.4px) 4.9px, calc(59.3% + 0.4px) 6.4px, calc(60.5% + 0.4px) 6.6px, calc(61.2% + 0.4px) 6.6px, calc(62.8% + 0.4px) 7.8px, calc(64% + 0.4px) 7.1px, calc(65.2% + 0.3px) 6.6px, calc(66.6% + 0.3px) 7.5px, calc(67.7% + 0.3px) 6.4px, calc(69% + 0.3px) 7px, calc(69.9% + 0.3px) 6.7px, calc(71.2% + 0.3px) 7.3px, calc(72.6% + 0.3px) 6.7px, calc(73.2% + 0.3px) 6.1px, calc(73.9% + 0.3px) 7.6px, calc(74.8% + 0.3px) 7.1px, calc(75.6% + 0.2px) 7.2px, calc(77.2% + 0.2px) 7.3px, calc(77.7% + 0.2px) 8.1px, calc(79.3% + 0.2px) 7px, calc(80.5% + 0.2px) 6px, calc(81.9% + 0.2px) 6px, calc(83.4% + 0.2px) 5.3px, calc(84% + 0.2px) 5.4px, calc(85.2% + 0.1px) 5.3px, calc(86.5% + 0.1px) 4.8px, calc(87.6% + 0.1px) 5.1px, calc(88.8% + 0.1px) 4.9px, calc(90.2% + 0.1px) 4.1px, calc(90.9% + 0.1px) 4.4px, calc(91.6% + 0.1px) 4.7px, calc(92.2% + 0.1px) 4.7px, calc(93.7% + 0.1px) 4px, calc(94.4% + 0.1px) 3.2px, 95.7% 2.9px, 97.1% 3.3px, 97.8% 3.8px, 99.3% 3.6px, 99.8% 3.9px, 100% 3.8px, calc(100% - 4px) calc(100% - 10.4px), calc(99.6% - 4px) calc(100% - 9.8px), calc(99.1% - 3.9px) calc(100% - 11.2px), calc(98.1% - 3.9px) calc(100% - 10.4px), calc(96.9% - 3.8px) calc(100% - 11.1px), calc(95.9% - 3.7px) calc(100% - 9.8px), calc(95% - 3.6px) calc(100% - 8.9px), calc(93.4% - 3.5px) calc(100% - 8.6px), calc(92.4% - 3.5px) calc(100% - 8.2px), calc(91.5% - 3.4px) calc(100% - 7.5px), calc(90.1% - 3.3px) calc(100% - 6.4px), calc(89.4% - 3.3px) calc(100% - 7.4px), calc(88.4% - 3.2px) calc(100% - 6.5px), calc(87.8% - 3.1px) calc(100% - 6.9px), calc(86.9% - 3.1px) calc(100% - 7.6px), calc(86% - 3px) calc(100% - 8.1px), calc(85.2% - 3px) calc(100% - 8.5px), calc(83.9% - 2.9px) calc(100% - 8.6px), calc(83.3% - 2.8px) calc(100% - 8.2px), calc(82% - 2.7px) calc(100% - 8.5px), calc(80.6% - 2.6px) calc(100% - 7.2px), calc(80% - 2.6px) calc(100% - 8.4px), calc(79.4% - 2.6px) calc(100% - 7.1px), calc(78.1% - 2.5px) calc(100% - 6.8px), calc(76.6% - 2.4px) calc(100% - 7.9px), calc(76% - 2.3px) calc(100% - 7.9px), calc(75.3% - 2.3px) calc(100% - 8.7px), calc(74.1% - 2.2px) calc(100% - 8.6px), calc(72.9% - 2.1px) calc(100% - 8px), calc(71.7% - 2px) calc(100% - 8.5px), calc(71.1% - 2px) calc(100% - 7.9px), calc(69.6% - 1.9px) calc(100% - 6.5px), calc(68.2% - 1.8px) calc(100% - 7.2px), calc(66.6% - 1.7px) calc(100% - 6.5px), calc(65.8% - 1.6px) calc(100% - 5.7px), calc(64.4% - 1.5px) calc(100% - 6.9px), calc(63% - 1.4px) calc(100% - 5.8px), calc(61.8% - 1.3px) calc(100% - 6.5px), calc(61.3% - 1.3px) calc(100% - 7px), calc(60.2% - 1.2px) calc(100% - 7.2px), calc(58.9% - 1.1px) calc(100% - 7.3px), calc(58.2% - 1.1px) calc(100% - 6.9px), calc(56.9% - 1px) calc(100% - 7.2px), calc(55.8% - 0.9px) calc(100% - 8.3px), calc(54.7% - 0.8px) calc(100% - 7.6px), calc(53.7% - 0.8px) calc(100% - 8.1px), calc(52.8% - 0.7px) calc(100% - 8.7px), calc(51.8% - 0.6px) calc(100% - 8.4px), calc(50.4% - 0.5px) calc(100% - 8.3px), calc(49.7% - 0.5px) calc(100% - 8.3px), calc(48.1% - 0.4px) calc(100% - 7.7px), calc(47% - 0.3px) calc(100% - 7.9px), calc(45.8% - 0.2px) calc(100% - 9.6px), calc(44.8% - 0.1px) calc(100% - 9.1px), calc(43.8% - 0.1px) calc(100% - 9.3px), 42.6% calc(100% - 8.8px), calc(41.7% + 0.1px) calc(100% - 8.8px), calc(40.4% + 0.2px) calc(100% - 9.4px), calc(39.7% + 0.2px) calc(100% - 8.2px), calc(38.7% + 0.3px) calc(100% - 8.8px), calc(38% + 0.3px) calc(100% - 8.8px), calc(37% + 0.4px) calc(100% - 6.8px), calc(36% + 0.5px) calc(100% - 6.5px), calc(35.5% + 0.5px) calc(100% - 5.4px), calc(34.4% + 0.6px) calc(100% - 6.4px), calc(33.6% + 0.6px) calc(100% - 5.9px), calc(33% + 0.7px) calc(100% - 6.4px), calc(32.3% + 0.7px) calc(100% - 6.7px), calc(31% + 0.8px) calc(100% - 5.8px), calc(30.4% + 0.9px) calc(100% - 5.2px), calc(29.2% + 1px) calc(100% - 7.2px), calc(28% + 1px) calc(100% - 6.6px), calc(27.3% + 1.1px) calc(100% - 6.8px), calc(26.1% + 1.2px) calc(100% - 6.6px), calc(24.7% + 1.3px) calc(100% - 5px), calc(23.7% + 1.3px) calc(100% - 4.9px), calc(23% + 1.4px) calc(100% - 5.1px), calc(21.5% + 1.5px) calc(100% - 5.5px), calc(20.3% + 1.6px) calc(100% - 5.7px), calc(19.2% + 1.7px) calc(100% - 4.6px), calc(18.6% + 1.7px) calc(100% - 4.3px), calc(17% + 1.8px) calc(100% - 4.5px), calc(15.6% + 1.9px) calc(100% - 4.5px), calc(14.7% + 2px) calc(100% - 5px), calc(13.2% + 2.1px) calc(100% - 5px), calc(12.1% + 2.2px) calc(100% - 5.8px), calc(11.4% + 2.2px) calc(100% - 4.7px), calc(9.9% + 2.3px) calc(100% - 4.2px), calc(8.6% + 2.4px) calc(100% - 2.6px), calc(7.6% + 2.5px) calc(100% - 3.5px), calc(6.2% + 2.6px) calc(100% - 4px), calc(5.4% + 2.6px) calc(100% - 4.2px), calc(4.2% + 2.7px) calc(100% - 3.3px), calc(3.3% + 2.8px) calc(100% - 3.5px), calc(2.4% + 2.8px) calc(100% - 3.9px), calc(1.8% + 2.9px) calc(100% - 2.9px), calc(0.8% + 2.9px) calc(100% - 3.6px), calc(0% + 3px) calc(100% - 4.2px), 3.4px 73.5%, 3.9px 61.9%, 3.2px 50.2%, 3.5px 41.9%, 3.4px 30.8%, 3.7px 17.8%);
+}
+
+:root [data-style="raw"] .paper-scrap[data-shape="strip-1"] {
+  --scrap-shape: polygon(0% 1.6px, calc(3.1% - 0.1px) 2.1px, calc(5.1% - 0.1px) 2.7px, calc(7.2% - 0.1px) 2.7px, calc(10.3% - 0.2px) 3px, calc(12.8% - 0.3px) 3px, calc(16.3% - 0.3px) 3px, calc(17.9% - 0.4px) 2.8px, calc(20.6% - 0.4px) 3.3px, calc(22.5% - 0.5px) 3.7px, calc(25.4% - 0.5px) 2.9px, calc(28.2% - 0.6px) 3px, calc(30.6% - 0.6px) 3.9px, calc(34% - 0.7px) 3px, calc(37% - 0.7px) 3px, calc(38.2% - 0.8px) 3.1px, calc(40% - 0.8px) 3.3px, calc(43.2% - 0.9px) 3.2px, calc(45.9% - 0.9px) 3.2px, calc(47.3% - 0.9px) 2.9px, calc(49.9% - 1px) 3.6px, calc(52.7% - 1.1px) 3px, calc(54.1% - 1.1px) 3.4px, calc(57.6% - 1.2px) 2.9px, calc(58.9% - 1.2px) 2.8px, calc(61.2% - 1.2px) 3.2px, calc(64.4% - 1.3px) 3.6px, calc(68.1% - 1.4px) 3.6px, calc(69.5% - 1.4px) 3px, calc(73.2% - 1.5px) 3.5px, calc(74.9% - 1.5px) 3px, calc(76.6% - 1.5px) 3.3px, calc(79.7% - 1.6px) 2px, calc(81.3% - 1.6px) 2.6px, calc(83.7% - 1.7px) 2.4px, calc(86.1% - 1.7px) 1.9px, calc(88.3% - 1.8px) 2px, calc(91.4% - 1.8px) 2.1px, calc(94.3% - 1.9px) 2.2px, calc(97.1% - 1.9px) 2.9px, calc(98.7% - 2px) 2.2px, calc(100% - 2px) 2.8px, calc(100% - 2.5px) 15%, calc(100% - 2.6px) 24.4%, calc(100% - 2.8px) 34.5%, calc(100% - 2.6px) 42.2%, calc(100% - 2.5px) 52.6%, calc(100% - 2.3px) 63.4%, calc(100% - 1.6px) 73.1%, calc(100% - 1.4px) 83.4%, 100% calc(100% - 1.6px), calc(97% + 0.1px) calc(100% - 1.3px), calc(95.5% + 0.1px) calc(100% - 2.9px), calc(93% + 0.1px) calc(100% - 2.6px), calc(89.4% + 0.2px) calc(100% - 2.3px), calc(87.8% + 0.2px) calc(100% - 2.1px), calc(86.1% + 0.3px) calc(100% - 2.6px), calc(82.7% + 0.3px) calc(100% - 2.6px), calc(79% + 0.4px) calc(100% - 2.1px), calc(77.6% + 0.4px) calc(100% - 1.6px), calc(76.3% + 0.5px) calc(100% - 2.2px), calc(74.5% + 0.5px) calc(100% - 2.2px), calc(72.2% + 0.6px) calc(100% - 3px), calc(70.1% + 0.6px) calc(100% - 3.8px), calc(68.6% + 0.6px) calc(100% - 2.9px), calc(66.2% + 0.7px) calc(100% - 3.5px), calc(64.2% + 0.7px) calc(100% - 2.4px), calc(60.6% + 0.8px) calc(100% - 3.1px), calc(58.3% + 0.8px) calc(100% - 2.6px), calc(56.1% + 0.9px) calc(100% - 3.2px), calc(53.1% + 0.9px) calc(100% - 3.3px), calc(49.7% + 1px) calc(100% - 2.7px), calc(48.3% + 1px) calc(100% - 3.3px), calc(45.8% + 1.1px) calc(100% - 3.4px), calc(44% + 1.1px) calc(100% - 2.7px), calc(42.6% + 1.1px) calc(100% - 2.7px), calc(39.8% + 1.2px) calc(100% - 3px), calc(38.6% + 1.2px) calc(100% - 2.9px), calc(35.6% + 1.3px) calc(100% - 3px), calc(32% + 1.4px) calc(100% - 2.8px), calc(29.4% + 1.4px) calc(100% - 4.4px), calc(27.3% + 1.5px) calc(100% - 3.6px), calc(23.7% + 1.5px) calc(100% - 3.1px), calc(20.9% + 1.6px) calc(100% - 2.9px), calc(19.1% + 1.6px) calc(100% - 2.6px), calc(16% + 1.7px) calc(100% - 2.9px), calc(13.7% + 1.7px) calc(100% - 2.9px), calc(12.3% + 1.8px) calc(100% - 3.7px), calc(11.1% + 1.8px) calc(100% - 3.7px), calc(9.5% + 1.8px) calc(100% - 4px), calc(6.3% + 1.9px) calc(100% - 4.7px), calc(2.5% + 1.9px) calc(100% - 4.3px), calc(0% + 2px) calc(100% - 4.6px));
+}
+
+:root [data-style="raw"] .paper-scrap[data-shape="strip-2"] {
+  --scrap-shape: polygon(calc(0% + 2px) 4.9px, calc(2.4% + 2px) 4.6px, calc(4.7% + 1.9px) 4.3px, calc(6.7% + 1.9px) 4.9px, calc(8.8% + 1.8px) 5px, calc(12% + 1.8px) 5.2px, calc(13.4% + 1.7px) 4.4px, calc(15.9% + 1.7px) 5.1px, calc(18.8% + 1.6px) 5px, calc(20.3% + 1.6px) 5.3px, calc(21.5% + 1.6px) 5px, calc(23.8% + 1.5px) 4px, calc(27.2% + 1.5px) 3.7px, calc(30.1% + 1.4px) 4.6px, calc(32.3% + 1.4px) 4.2px, calc(35.6% + 1.3px) 4.2px, calc(37% + 1.3px) 3.9px, calc(40.1% + 1.2px) 3.6px, calc(43.9% + 1.1px) 3.6px, calc(47.5% + 1px) 3.7px, calc(50.5% + 1px) 3.7px, calc(52.3% + 1px) 3.3px, calc(55.4% + 0.9px) 3.4px, calc(56.8% + 0.9px) 2.9px, calc(60.3% + 0.8px) 4.2px, calc(62.1% + 0.8px) 4.6px, calc(65.4% + 0.7px) 3.5px, calc(69.1% + 0.6px) 3.2px, calc(71.1% + 0.6px) 3.8px, calc(73.9% + 0.5px) 3.5px, calc(77.5% + 0.5px) 3.3px, calc(80.6% + 0.4px) 3.8px, calc(81.9% + 0.4px) 3.1px, calc(85% + 0.3px) 3.7px, calc(86.4% + 0.3px) 3.7px, calc(89.1% + 0.2px) 3.6px, calc(91.7% + 0.2px) 2.8px, calc(93.2% + 0.1px) 2.9px, calc(95.6% + 0.1px) 2.3px, 99% 2.6px, 100% 2.4px, calc(100% - 3px) calc(100% - 3.1px), calc(98.1% - 2.9px) calc(100% - 2.4px), calc(96.6% - 2.9px) calc(100% - 2.7px), calc(93.9% - 2.8px) calc(100% - 2.1px), calc(90.4% - 2.7px) calc(100% - 3.7px), calc(88% - 2.6px) calc(100% - 3.3px), calc(86.2% - 2.6px) calc(100% - 3.4px), calc(82.9% - 2.5px) calc(100% - 3.3px), calc(79.6% - 2.4px) calc(100% - 3.1px), calc(77.2% - 2.3px) calc(100% - 2.9px), calc(75.3% - 2.3px) calc(100% - 2.5px), calc(73.9% - 2.2px) calc(100% - 2.7px), calc(71.7% - 2.2px) calc(100% - 3.5px), calc(69.3% - 2.1px) calc(100% - 3.8px), calc(65.6% - 2px) calc(100% - 3.2px), calc(63.9% - 1.9px) calc(100% - 3.6px), calc(60.5% - 1.8px) calc(100% - 2.9px), calc(57.3% - 1.7px) calc(100% - 3.7px), calc(55.5% - 1.7px) calc(100% - 3.5px), calc(53.5% - 1.6px) calc(100% - 2.9px), calc(50.8% - 1.5px) calc(100% - 3.2px), calc(49.6% - 1.5px) calc(100% - 3.3px), calc(46.5% - 1.4px) calc(100% - 2.8px), calc(45% - 1.3px) calc(100% - 2.7px), calc(43.6% - 1.3px) calc(100% - 2.8px), calc(42.4% - 1.3px) calc(100% - 2.6px), calc(41% - 1.2px) calc(100% - 1.7px), calc(39.2% - 1.2px) calc(100% - 1.7px), calc(36.3% - 1.1px) calc(100% - 2.5px), calc(33.2% - 1px) calc(100% - 2.4px), calc(29.9% - 0.9px) calc(100% - 1.2px), calc(27.5% - 0.8px) calc(100% - 1.6px), calc(25.3% - 0.8px) calc(100% - 1.1px), calc(22.2% - 0.7px) calc(100% - 1.8px), calc(20.1% - 0.6px) calc(100% - 1.9px), calc(18.4% - 0.6px) calc(100% - 2px), calc(14.8% - 0.4px) calc(100% - 2.6px), calc(11.8% - 0.4px) calc(100% - 2.6px), calc(9.6% - 0.3px) calc(100% - 2.2px), calc(8.2% - 0.2px) calc(100% - 1.9px), calc(4.7% - 0.1px) calc(100% - 1.1px), calc(2.1% - 0.1px) calc(100% - 1.1px), 0% calc(100% - 1.8px), 1.7px 81.2%, 2px 68.1%, 1.7px 57.2%, 1.9px 49.4%, 3px 37.2%, 3.4px 26.4%);
+}
+
+:root [data-style="raw"] .paper-scrap[data-shape="strip-3"] {
+  --scrap-shape: polygon(calc(0% + 1px) 3.4px, calc(2.2% + 1px) 3.7px, calc(3.8% + 1px) 3.4px, calc(6.1% + 0.9px) 3.7px, calc(8.3% + 0.9px) 3.2px, calc(12% + 0.9px) 3.5px, calc(14.3% + 0.9px) 2.2px, calc(17.9% + 0.8px) 2.7px, calc(19.1% + 0.8px) 2.6px, calc(22% + 0.8px) 3.3px, calc(24.4% + 0.8px) 3.4px, calc(25.7% + 0.7px) 3px, calc(27.5% + 0.7px) 3px, calc(30.9% + 0.7px) 3.8px, calc(33.2% + 0.7px) 3.4px, calc(36.1% + 0.6px) 3.6px, calc(39% + 0.6px) 3.3px, calc(40.8% + 0.6px) 3.1px, calc(42.6% + 0.6px) 2.8px, calc(45.5% + 0.5px) 2.7px, calc(47.4% + 0.5px) 3.3px, calc(48.7% + 0.5px) 3.6px, calc(52% + 0.5px) 3.4px, calc(53.7% + 0.5px) 3.3px, calc(55.3% + 0.4px) 4px, calc(58.6% + 0.4px) 3px, calc(60.4% + 0.4px) 2.6px, calc(63% + 0.4px) 3px, calc(64.9% + 0.4px) 3px, calc(66.6% + 0.3px) 2.9px, calc(70.2% + 0.3px) 3.2px, calc(72.4% + 0.3px) 2.9px, calc(75.3% + 0.2px) 2.9px, calc(78.5% + 0.2px) 2.7px, calc(81.3% + 0.2px) 2.1px, calc(84.9% + 0.2px) 1.9px, calc(87.4% + 0.1px) 2.4px, calc(90.4% + 0.1px) 2px, calc(92.8% + 0.1px) 2.4px, calc(94.1% + 0.1px) 1.8px, 96.4% 1.5px, 99.3% 1.6px, 100% 2px, calc(100% - 1.6px) 23.3%, calc(100% - 1.4px) 31.5%, calc(100% - 1.8px) 41.1%, calc(100% - 2.7px) 50.3%, calc(100% - 2.2px) 57.3%, calc(100% - 2.4px) 64.9%, calc(100% - 2.6px) 72%, calc(100% - 2.7px) 78.6%, calc(100% - 2px) calc(100% - 3.3px), calc(97.9% - 2px) calc(100% - 3.3px), calc(95.1% - 1.9px) calc(100% - 3.4px), calc(91.9% - 1.8px) calc(100% - 4.3px), calc(89.8% - 1.8px) calc(100% - 4.6px), calc(86.2% - 1.7px) calc(100% - 4.4px), calc(83.7% - 1.7px) calc(100% - 2.5px), calc(81.8% - 1.6px) calc(100% - 3.3px), calc(78.4% - 1.6px) calc(100% - 3px), calc(75.6% - 1.5px) calc(100% - 4px), calc(73.7% - 1.5px) calc(100% - 3.9px), calc(70.3% - 1.4px) calc(100% - 4.3px), calc(67% - 1.3px) calc(100% - 4px), calc(64% - 1.3px) calc(100% - 4px), calc(61.8% - 1.2px) calc(100% - 3.3px), calc(58.9% - 1.2px) calc(100% - 2.9px), calc(56.2% - 1.1px) calc(100% - 3.6px), calc(54.2% - 1.1px) calc(100% - 2.7px), calc(50.5% - 1px) calc(100% - 2.8px), calc(49.2% - 1px) calc(100% - 2.3px), calc(46.6% - 0.9px) calc(100% - 2.1px), calc(45.3% - 0.9px) calc(100% - 3px), calc(44.1% - 0.9px) calc(100% - 3.1px), calc(42% - 0.8px) calc(100% - 3.5px), calc(39.2% - 0.8px) calc(100% - 3.2px), calc(35.6% - 0.7px) calc(100% - 2.7px), calc(34.3% - 0.7px) calc(100% - 2.8px), calc(32.5% - 0.6px) calc(100% - 3px), calc(29.2% - 0.6px) calc(100% - 2.9px), calc(27.2% - 0.5px) calc(100% - 2.7px), calc(24.7% - 0.5px) calc(100% - 3.5px), calc(22% - 0.4px) calc(100% - 3px), calc(19.1% - 0.4px) calc(100% - 4px), calc(17% - 0.3px) calc(100% - 3.4px), calc(13.2% - 0.3px) calc(100% - 2.2px), calc(10% - 0.2px) calc(100% - 2.4px), calc(6.3% - 0.1px) calc(100% - 2.7px), calc(2.8% - 0.1px) calc(100% - 4.1px), 1.4% calc(100% - 3.4px), 0% calc(100% - 3.1px));
+}
+
+:root [data-style="raw"] .paper-scrap[data-shape="strip-4"] {
+  --scrap-shape: polygon(0% 2.1px, calc(3.3% - 0.1px) 1.2px, calc(6% - 0.2px) 1.7px, calc(9.1% - 0.3px) 1.2px, calc(11.1% - 0.3px) 1.3px, calc(12.9% - 0.4px) 1.7px, calc(16.2% - 0.5px) 1.4px, calc(17.7% - 0.5px) 1.2px, calc(18.9% - 0.6px) 1.8px, calc(22.4% - 0.7px) 2.3px, calc(24.1% - 0.7px) 2.2px, calc(27.2% - 0.8px) 2.2px, calc(30.2% - 0.9px) 1.9px, calc(32.5% - 1px) 2.2px, calc(34.9% - 1px) 2px, calc(36.4% - 1.1px) 1.4px, calc(38.6% - 1.2px) 1.6px, calc(41% - 1.2px) 2.2px, calc(42.8% - 1.3px) 2.3px, calc(44.3% - 1.3px) 1.7px, calc(47.2% - 1.4px) 2.3px, calc(48.7% - 1.5px) 2.6px, calc(50% - 1.5px) 2.9px, calc(52.1% - 1.6px) 3.3px, calc(54.9% - 1.6px) 2.3px, calc(56.3% - 1.7px) 3.3px, calc(58.1% - 1.7px) 2.6px, calc(60.7% - 1.8px) 1.4px, calc(64% - 1.9px) 2.2px, calc(65.6% - 2px) 1.9px, calc(68.6% - 2.1px) 2.6px, calc(71.5% - 2.1px) 2.9px, calc(74.4% - 2.2px) 2.5px, calc(77.8% - 2.3px) 2.8px, calc(81.3% - 2.4px) 3.1px, calc(85.1% - 2.6px) 2.9px, calc(88% - 2.6px) 3.1px, calc(89.9% - 2.7px) 2.9px, calc(91.7% - 2.8px) 2.8px, calc(94.9% - 2.8px) 3.1px, calc(96.2% - 2.9px) 3.6px, calc(98.2% - 2.9px) 2.9px, calc(100% - 3px) 3.4px, 100% calc(100% - 2.9px), 98% calc(100% - 3.1px), calc(94.9% + 0.1px) calc(100% - 1.9px), calc(93.5% + 0.1px) calc(100% - 2.5px), calc(91.7% + 0.2px) calc(100% - 1.8px), calc(89.6% + 0.2px) calc(100% - 2px), calc(87.3% + 0.3px) calc(100% - 1.2px), calc(83.6% + 0.3px) calc(100% - 1.8px), calc(80.3% + 0.4px) calc(100% - 1.4px), calc(76.8% + 0.5px) calc(100% - 1.2px), calc(74.9% + 0.5px) calc(100% - 1.2px), calc(72.9% + 0.5px) calc(100% - 1.6px), calc(70.5% + 0.6px) calc(100% - 2px), calc(67.7% + 0.6px) calc(100% - 2.2px), calc(64.9% + 0.7px) calc(100% - 2.5px), calc(63.6% + 0.7px) calc(100% - 2.6px), calc(60.2% + 0.8px) calc(100% - 2.1px), calc(57.7% + 0.8px) calc(100% - 2.2px), calc(54.4% + 0.9px) calc(100% - 2.3px), calc(52.8% + 0.9px) calc(100% - 2.2px), calc(50% + 1px) calc(100% - 2px), calc(48.5% + 1px) calc(100% - 1.3px), calc(46.6% + 1.1px) calc(100% - 1.9px), calc(43.1% + 1.1px) calc(100% - 1.8px), calc(41.1% + 1.2px) calc(100% - 1.9px), calc(39.8% + 1.2px) calc(100% - 2.2px), calc(38.2% + 1.2px) calc(100% - 2.3px), calc(37% + 1.3px) calc(100% - 2.3px), calc(33.4% + 1.3px) calc(100% - 2.3px), calc(31.1% + 1.4px) calc(100% - 1.9px), calc(27.4% + 1.5px) calc(100% - 2.2px), calc(23.8% + 1.5px) calc(100% - 2.1px), calc(20.2% + 1.6px) calc(100% - 2.5px), calc(18.8% + 1.6px) calc(100% - 3.3px), calc(17.3% + 1.7px) calc(100% - 3.6px), calc(14.3% + 1.7px) calc(100% - 3.5px), calc(12.2% + 1.8px) calc(100% - 3.5px), calc(9% + 1.8px) calc(100% - 3.5px), calc(7.3% + 1.9px) calc(100% - 3.7px), calc(5.6% + 1.9px) calc(100% - 4.2px), calc(1.9% + 2px) calc(100% - 3.9px), calc(0% + 2px) calc(100% - 4.5px), 2.9px 75.3%, 2.9px 66.4%, 3.1px 53.2%, 1.6px 39.7%, 1.8px 27.8%, 1.5px 18.4%);
+}
+
+/*
+ * Paper pieces outside Toolbox, on the same paper system.
+ * - About: the education note is one bone scrap.
+ * - Contact: each link is a narrow strip, and the call to book is the
+ *   contrasting scrap. The form stays off the paper.
+ * A piece's tear depth is `--scrap-tear`; its padding starts after it.
+ */
+:root [data-style="raw"] .about-education {
+  --scrap-tear: 14px;
+  --scrap-rotate: -0.6deg;
+  max-width: 38rem;
+  padding: calc(1.25rem + var(--scrap-tear)) 1.5rem;
+}
+
+:root [data-style="raw"] .contact-strips {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root [data-style="raw"] .contact-strip {
+  --scrap-tear: 7px;
+  --scrap-rotate: -0.5deg;
+  --scrap-wobble: 1.2deg;
+  width: 95%;
+}
+
+:root [data-style="raw"] .contact-strip:nth-child(even) {
+  --scrap-rotate: 0.7deg;
+  --scrap-wobble: -1.2deg;
+  justify-self: end;
+}
+
+:root [data-style="raw"] .contact-strip:nth-child(3) {
+  --scrap-rotate: 0.3deg;
+}
+
+:root [data-style="raw"] .contact-strip-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: calc(0.75rem + var(--scrap-tear)) 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+:root [data-style="raw"] .contact-strip-link:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+:root [data-style="raw"] .contact-strip-arrow {
+  transition: translate var(--motion-fast) var(--motion-ease-out);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  :root [data-style="raw"] .stack-tech-chip:hover .mui-raw-badge-conventional {
-    border-color: var(--border-strong);
-    background: color-mix(in oklab, var(--foreground) 7%, var(--card));
+  :root [data-style="raw"] .contact-strip-link:hover .contact-strip-label {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+
+  :root [data-style="raw"] .contact-strip-link:hover .contact-strip-arrow {
+    translate: 2px -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root [data-style="raw"] .contact-strip-arrow {
+    transition: none;
+  }
+}
+
+:root [data-style="raw"] .contact-band {
+  --scrap-tear: 14px;
+  --scrap-rotate: 0.4deg;
+  padding: calc(1rem + var(--scrap-tear)) 1.5rem;
+}
+
+@media (min-width: 768px) {
+  :root [data-style="raw"] .contact-band {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-inline: 2rem;
+  }
+}
+
+/*
+ * Laying a scrap down: it drops a short way and turns into its final angle.
+ * Timed by `Reveal` like every other entrance.
+ */
+@keyframes enter-scrap-place {
+  from {
+    opacity: 0;
+    translate: 0 1.125rem;
+    rotate: calc(var(--scrap-rotate) + var(--scrap-wobble));
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root [data-style="raw"] .paper-scrap.enter {
+    animation-name: enter-scrap-place;
+  }
+
+  :root [data-style="raw"] [data-reveal="pending"] .paper-scrap.enter,
+  :root [data-style="raw"] [data-reveal="instant"] .paper-scrap.enter {
+    animation-name: none;
   }
 }
 
@@ -501,4 +1371,72 @@ html {
   box-decoration-break: clone;
   color: var(--nn-accent-foreground);
   -webkit-box-decoration-break: clone;
+}
+
+/*
+ * Highlighter over staggered letters (`StaggeredText`). RAW draws the sweep;
+ * here it only waits for its fragment's last letter to land, and the mark's
+ * solid background and ink colour above arrive with the sweep instead of
+ * before it, so the stroke is seen being drawn. The finished state is the
+ * same as any other Highlight.
+ */
+@media (scripting: enabled) {
+  :root [data-style="raw"] .highlight-after-letters {
+    --highlight-delay: calc(
+      var(--enter-delay, 0ms) + var(--highlight-letters, 0) * var(--motion-stagger) + var(--motion-enter) * 0.5
+    );
+    background-color: transparent;
+    color: inherit;
+    transition:
+      color var(--motion-base) linear calc(var(--highlight-delay) + var(--mui-highlight-time) * 0.3),
+      background-color 0s linear calc(var(--highlight-delay) + var(--mui-highlight-time));
+  }
+
+  :root [data-style="raw"] .highlight-after-letters[data-state="active"] {
+    background-color: var(--accent);
+    color: var(--nn-accent-foreground);
+  }
+
+  :root [data-style="raw"] .highlight-after-letters .mui-highlight-shape {
+    transition-delay: calc(var(--highlight-delay) + var(--mui-highlight-time) * var(--mui-highlight-line-start, 0));
+  }
+}
+
+/* Inside a block `Reveal` is holding back, the sweep waits with the letters. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root [data-style="raw"] [data-reveal="pending"] .highlight-after-letters[data-state] {
+    background-color: transparent;
+    color: inherit;
+    transition: none;
+  }
+
+  :root [data-style="raw"] [data-reveal="pending"] .highlight-after-letters .mui-highlight-shape {
+    visibility: hidden;
+    transition: none;
+  }
+
+  :root [data-style="raw"] [data-reveal="pending"] .highlight-after-letters .mui-highlight-shape[data-reveal="clip"] {
+    clip-path: var(--mui-highlight-clip-from, inset(-0.5em 100% -0.5em 0));
+  }
+
+  :root [data-style="raw"] [data-reveal="pending"] .highlight-after-letters .mui-highlight-shape[data-reveal="draw"] {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root [data-style="raw"] .highlight-after-letters,
+  :root [data-style="raw"] .highlight-after-letters .mui-highlight-shape {
+    transition: none;
+  }
+}
+
+/*
+ * Keyboard focus drawn in ink (`InkTrail`): while the canvas rings an element,
+ * its outline turns transparent instead of going away. It keeps its width, a
+ * failed script leaves the native outline, and forced-colors mode still paints
+ * it. Component indicators that are not an outline (underlines, reveals) stay.
+ */
+[data-ink-focus]:focus-visible {
+  outline-color: transparent !important;
 }

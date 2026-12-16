@@ -12,7 +12,7 @@ import {
 } from "../lib/date-time-constants";
 import type { AvailabilityState } from "../lib/date-time-constants";
 import { Button } from "@/components/ui/raw/button";
-import { HandwrittenIcon } from "@/components/ui";
+import { Icon } from "@/components/ui";
 import { MeetingSlots } from "./meeting-slots";
 
 export type AvailabilityCalendarSelection = {
@@ -261,7 +261,7 @@ export function AvailabilityCalendar({
               variant="outline"
               onClick={() => changeMonth(-1)}
             >
-              <HandwrittenIcon aria-hidden="true" className="size-4 -scale-x-100" icon="rightArrow" />
+              <Icon aria-hidden="true" className="size-4 -scale-x-100" icon="rightArrow" />
             </Button>
             <Button
               aria-label={dictionary.meeting.dateTime.nextMonth}
@@ -271,7 +271,7 @@ export function AvailabilityCalendar({
               variant="outline"
               onClick={() => changeMonth(1)}
             >
-              <HandwrittenIcon aria-hidden="true" className="size-4" icon="rightArrow" />
+              <Icon aria-hidden="true" className="size-4" icon="rightArrow" />
             </Button>
           </div>
         </div>

@@ -10,6 +10,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(rootDirectory, "src"),
+      // Same substitution as `turbopack.resolveAlias` in next.config.ts.
+      "lucide-react": path.resolve(rootDirectory, "src/components/ui/lucide-shim.tsx"),
       // `server-only` throws unless it is resolved with the `react-server`
       // condition, which only Next.js sets. Tests run server modules directly,
       // so they resolve the guard to the package's own no-op entry.

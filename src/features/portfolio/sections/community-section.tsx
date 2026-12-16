@@ -1,34 +1,12 @@
 "use client";
 
-import Image from "next/image";
+import type { CSSProperties } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { Container } from "@/components/layout/container";
-import { Grid } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
-import { SectionHeading } from "@/components/ui";
-import { Card } from "@/components/ui/raw/card";
-import { Highlight } from "@/components/ui/raw/highlight";
-
-const PHOTOS = [
-  {
-    altKey: "speaking",
-    height: 1402,
-    src: "/community/speaking-at-tech-event.png",
-    width: 1122,
-  },
-  {
-    altKey: "presentation",
-    height: 917,
-    src: "/community/hackathon-presentation.jpg",
-    width: 1375,
-  },
-  {
-    altKey: "trophy",
-    height: 1067,
-    src: "/community/hackathon-trophy.jpg",
-    width: 800,
-  },
-] as const;
+import { SectionTitle } from "@/components/ui";
+import { Reveal } from "@/components/ui/reveal";
+import { CommunityCarousel } from "./community-carousel";
 
 export function CommunitySection() {
   const { dictionary } = useLanguage();
@@ -36,29 +14,31 @@ export function CommunitySection() {
 
   return (
     <Section
-      className="hairline-t hairline-b scroll-mt-[var(--scroll-header-offset)] py-24 lg:py-32"
+      className="hairline-t hairline-b scroll-mt-[var(--scroll-header-offset)] py-28 lg:py-40"
       id="community"
       spacing="none"
     >
       <Container>
-        <SectionHeading
-          description={<Highlight as="span">{community.recognition}</Highlight>}
-          title={community.title}
-        />
-        <Grid columns={3} gap="md">
-          {PHOTOS.map((photo) => (
-            <Card key={photo.src}>
-              <Image
-                alt={community.photos[photo.altKey]}
-                height={photo.height}
-                sizes="(min-width: 1024px) 22rem, (min-width: 768px) 50vw, 100vw"
-                src={photo.src}
-                style={{ height: "auto", width: "100%" }}
-                width={photo.width}
-              />
-            </Card>
-          ))}
-        </Grid>
+        {/* Title, then a rule that runs to the edge of the column; the membership line sits under them. */}
+        <Reveal as="header" className="mb-12 lg:mb-16" effect="group">
+          <div className="flex items-end gap-6">
+            <SectionTitle title={community.title} titleHighlight={community.title} />
+            <span
+              aria-hidden="true"
+              className="enter mb-3 hidden h-px min-w-12 flex-1 bg-border sm:block"
+              style={{ "--enter-delay": "420ms" } as CSSProperties}
+            />
+          </div>
+          <p
+            className="enter mt-6 text-lg leading-8 text-muted-foreground"
+            style={{ "--enter-delay": "480ms" } as CSSProperties}
+          >
+            {community.description}
+          </p>
+        </Reveal>
+        <Reveal delay={200}>
+          <CommunityCarousel />
+        </Reveal>
       </Container>
     </Section>
   );

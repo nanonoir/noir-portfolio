@@ -1,7 +1,7 @@
 "use client";
 
 import type { Dictionary } from "@/lib/i18n";
-import { HandwrittenIcon } from "@/components/ui";
+import { Icon } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 import { Card } from "@/components/ui/raw/card";
 
@@ -19,7 +19,7 @@ export function MeetingSuccess({ dictionary, onClose, whatsappUrl }: MeetingSucc
           {dictionary.meeting.title}
         </p>
         <div className="flex items-center gap-3">
-          <HandwrittenIcon className="size-6 shrink-0 text-success" icon="checkDouble" />
+          <Icon className="size-6 shrink-0 text-success" icon="checkDouble" />
           <h3 className="text-3xl font-semibold tracking-[-0.03em] text-foreground">
             {dictionary.meeting.success.title}
           </h3>

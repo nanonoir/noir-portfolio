@@ -21,10 +21,11 @@ function captureConsoleProblems(page: Page) {
 
 async function documentTheme(page: Page) {
   return page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
     const body = getComputedStyle(document.body);
     return {
       dark: document.documentElement.classList.contains("dark"),
-      background: body.backgroundColor,
+      background: root.backgroundColor,
       color: body.color,
       colorScheme: body.colorScheme,
       stored: window.localStorage.getItem("nn-theme"),
@@ -112,8 +113,8 @@ test.describe("@theme global light and dark themes", () => {
       await context.close();
     });
 
-    // Real meeting dialog, call-reason popup and contact toast. All three render in portals.
-    test(`dialog, select popup and toast take the ${theme} surfaces`, async ({ browser }) => {
+    // Real meeting dialog, nested date/time dialog and contact toast. All three render in portals.
+    test(`meeting dialog, date/time dialog and toast take the ${theme} surfaces`, async ({ browser }) => {
       const context = await browser.newContext({ colorScheme: theme });
       const page = await context.newPage();
       await page.route("**/api/leads", async (route) => {
@@ -127,20 +128,28 @@ test.describe("@theme global light and dark themes", () => {
       const dialog = page.getByRole("dialog", { name: "Schedule a call" });
       await expect(dialog).toBeVisible();
 
-      await dialog.getByLabel("Call reason").click();
-      const popup = page.locator("[data-slot=select-content]");
-      await expect(popup).toBeVisible();
-      expect(await popup.evaluate((element) => getComputedStyle(element).color)).toBe(INK[theme]);
-      expect(await popup.evaluate((element) => getComputedStyle(element).colorScheme)).toBe(theme);
-      await page.keyboard.press("Escape");
-      await expect(popup).toBeHidden();
-
-      const overlay = await page.evaluate(() => {
-        const content = document.querySelector<HTMLElement>("[data-slot=dialog-content]");
-        if (!content) throw new Error("Dialog content is missing.");
-        const contentStyle = getComputedStyle(content);
+      await dialog.getByRole("button", { name: "Choose date and time" }).click();
+      const dateTimeDialog = page.getByRole("dialog", { name: "Choose a date and time" });
+      await expect(dateTimeDialog).toBeVisible();
+      const nestedOverlay = await dateTimeDialog.evaluate((element) => {
+        const style = getComputedStyle(element);
         return {
-          insideMain: content.closest("main") !== null,
+          color: style.color,
+          colorScheme: style.colorScheme,
+          insideMain: element.closest("main") !== null,
+        };
+      });
+      expect(nestedOverlay.insideMain).toBe(false);
+      expect(nestedOverlay.color).toBe(INK[theme]);
+      expect(nestedOverlay.colorScheme).toBe(theme);
+
+      await page.keyboard.press("Escape");
+      await expect(dateTimeDialog).toBeHidden();
+
+      const overlay = await dialog.evaluate((element) => {
+        const contentStyle = getComputedStyle(element);
+        return {
+          insideMain: element.closest("main") !== null,
           dialogColor: contentStyle.color,
           dialogScheme: contentStyle.colorScheme,
         };

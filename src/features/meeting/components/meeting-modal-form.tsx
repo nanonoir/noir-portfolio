@@ -1,16 +1,14 @@
 "use client";
 
 import type { FormEvent, FormEventHandler, InputHTMLAttributes, TextareaHTMLAttributes } from "react";
-import { Controller, type UseFormRegisterReturn, type UseFormReturn } from "react-hook-form";
+import { type UseFormRegisterReturn, type UseFormReturn } from "react-hook-form";
 
 import type { Dictionary } from "@/lib/i18n";
-import { FormError, HandwrittenIcon, Label } from "@/components/ui";
+import { FormError, Icon, Label } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 import { Input } from "@/components/ui/raw/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/raw/select";
 import { Textarea } from "@/components/ui/raw/textarea";
 import { isAllowedNameInsertion } from "@/features/service-request/components/service-form-fields";
-import { meetingReasons } from "../lib/schemas";
 import type { MeetingFormValues } from "../lib/meeting-payload-mapper";
 
 type MeetingModalFormProps = {
@@ -152,12 +150,6 @@ export function MeetingModalForm({
   selectedTime,
 }: MeetingModalFormProps) {
   const errors = form.formState.errors;
-  const reasonItems = {
-    project: dictionary.meeting.reasons.project,
-    job: dictionary.meeting.reasons.job,
-    general: dictionary.meeting.reasons.general,
-  };
-
   return (
     <form className="space-y-5" id={formId} noValidate onSubmit={onSubmit}>
       <div className="space-y-2">
@@ -168,7 +160,7 @@ export function MeetingModalForm({
 
       {Object.keys(errors).length > 0 && form.formState.isSubmitted ? (
         <div className="status-danger flex items-start gap-2 rounded-2xl px-4 py-3 text-base md:text-sm" role="alert" aria-live="assertive">
-          <HandwrittenIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" icon="warning" />
+          <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" icon="warning" />
           <span>{dictionary.forms.common.requiredFieldsMessage}</span>
         </div>
       ) : null}
@@ -180,60 +172,15 @@ export function MeetingModalForm({
       ) : null}
 
       <div className="grid min-w-0 gap-5 md:grid-cols-2 md:items-start">
-        <div className="min-w-0 space-y-4">
-          {isContactOrigin ? (
-            <>
+        {isContactOrigin ? (
+          <div className="min-w-0 space-y-4">
               <MeetingTextField dictionary={dictionary} error={errors.name?.message} label={dictionary.meeting.fields.name} name="name" placeholder={dictionary.forms.common.namePlaceholder} registration={form.register("name")} required variant="name" />
               <MeetingTextField autoComplete="email" dictionary={dictionary} error={errors.email?.message} label={dictionary.meeting.fields.email} name="email" placeholder={dictionary.forms.common.emailPlaceholder} registration={form.register("email")} required type="email" />
               <MeetingTextField dictionary={dictionary} error={errors.phone?.message} label={dictionary.meeting.fields.phone} name="phone" placeholder={dictionary.forms.common.phonePlaceholder} registration={form.register("phone")} required type="tel" variant="phone" />
-              <div className="space-y-2">
-                <Label htmlFor="reason" required>{dictionary.meeting.fields.reason}</Label>
-                <Controller
-                  control={form.control}
-                  name="reason"
-                  render={({ field }) => (
-                    <Select
-                      items={reasonItems}
-                      name={field.name}
-                      value={field.value ?? null}
-                      onValueChange={(next) => {
-                        field.onChange(next ?? undefined);
-                      }}
-                      // Focus moves into the popup while it is open, so the field
-                      // counts as blurred only once the popup closes.
-                      onOpenChange={(open) => {
-                        if (!open) field.onBlur();
-                      }}
-                    >
-                      <SelectTrigger
-                        aria-describedby={errors.reason ? "reason-error" : undefined}
-                        aria-invalid={Boolean(errors.reason)}
-                        className="w-full"
-                        id="reason"
-                        ref={field.ref}
-                        onBlur={(event) => {
-                          if (event.currentTarget.getAttribute("aria-expanded") !== "true") field.onBlur();
-                        }}
-                      >
-                        <SelectValue placeholder={dictionary.meeting.fields.reason} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {meetingReasons.map((value) => (
-                          <SelectItem key={value} value={value}>{reasonItems[value]}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-                <FieldError dictionary={dictionary} id="reason-error" message={errors.reason?.message} />
-              </div>
-            </>
-          ) : null}
+          </div>
+        ) : null}
 
-          <MeetingTextAreaField dictionary={dictionary} error={errors.message?.message} label={dictionary.meeting.fields.message} name="message" placeholder={dictionary.forms.common.messagePlaceholder} registration={form.register("message")} />
-        </div>
-
-        <div className="min-w-0 space-y-3">
+        <div className={isContactOrigin ? "min-w-0 space-y-3" : "min-w-0 space-y-3 md:col-span-2"}>
           <div aria-live="polite" className="rounded-2xl border border-border bg-surface/20 px-4 py-4" role="group">
             <p className="text-sm font-semibold text-foreground">{dictionary.meeting.fields.date} / {dictionary.meeting.fields.time}</p>
             <p className="mt-1 text-base text-body-foreground md:text-sm">{selectedDate && selectedTime ? `${selectedDate} · ${selectedTime}` : dictionary.meeting.dateTime.open}</p>
@@ -247,11 +194,16 @@ export function MeetingModalForm({
               variant="outline"
               onClick={onOpenDateTime}
             >
-              <HandwrittenIcon className="size-4" icon="calendar" />
+              <Icon className="size-4" icon="calendar" />
               <span>{dictionary.meeting.dateTime.open}</span>
             </Button>
           </div>
           {errors.date?.message || errors.time?.message ? <FieldError dictionary={dictionary} id="meeting-date-time-error" message={errors.date?.message || errors.time?.message} /> : null}
+        </div>
+
+        {/* The message takes the full width of the form, under the two columns. */}
+        <div className="min-w-0 md:col-span-2">
+          <MeetingTextAreaField dictionary={dictionary} error={errors.message?.message} label={dictionary.meeting.fields.message} name="message" placeholder={dictionary.forms.common.messagePlaceholder} registration={form.register("message")} />
         </div>
       </div>
     </form>

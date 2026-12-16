@@ -4,8 +4,9 @@ import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { assets } from "@/data/content";
 import { useLanguage } from "@/components/providers/language-provider";
+import { scrollPageTo } from "@/components/providers/smooth-scroll";
 import { useTheme } from "@/components/providers/theme-provider";
-import { HandwrittenIcon, PdfModal } from "@/components/ui";
+import { Icon, PdfModal } from "@/components/ui";
 import type { DocumentConfig } from "@/components/ui/pdf-modal";
 import { Button } from "@/components/ui/raw/button";
 import {
@@ -28,7 +29,10 @@ const NAV_ITEMS = [
 ] as const;
 
 const HERO_THRESHOLD = 120;
-const FLOATING_THRESHOLD = 350;
+/** While the page is this close to its start the top header is on screen, so the floating bar stays out. */
+const TOP_ZONE = 140;
+/** Past this the bars hide while the page moves down and come back when it moves up. */
+const HIDE_THRESHOLD = 120;
 /** Past this the mobile bar stops being bare over the hero and takes its outline. */
 const SCROLLED_THRESHOLD = 8;
 
@@ -45,11 +49,8 @@ export function scrollToHash(hash: string, delay = 0) {
         return;
       }
 
-      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const headerOffset = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scroll-header-offset")) || 0;
-      const targetTop = target.getBoundingClientRect().top + window.scrollY - headerOffset;
-      window.scrollTo({ top: Math.max(0, targetTop), behavior: prefersReducedMotion ? "auto" : "smooth" });
-      window.history.pushState(null, "", hash);
+      // The address bar keeps the clean URL: section links move the page without adding their hash to it.
+      scrollPageTo(target);
     },
     delay,
   );
@@ -78,7 +79,7 @@ function SectionLinks({
         onClick={(event) => onNavigate(event, `#${item.id}`)}
       >
         {showIcon ? (
-          <HandwrittenIcon className={showAllIcons ? "size-6 shrink-0" : "size-4 shrink-0"} icon={item.icon} size={showAllIcons ? 24 : 16} />
+          <Icon className={showAllIcons ? "size-6 shrink-0" : "size-4 shrink-0"} icon={item.icon} size={showAllIcons ? 24 : 16} />
         ) : null}
         <span>{dictionary.navigation[item.key]}</span>
       </NavbarLink>
@@ -101,7 +102,7 @@ function ThemeToggle({ labelled = false }: { labelled?: boolean }) {
       type="button"
       variant="ghost"
     >
-      <HandwrittenIcon className={labelled ? "size-5" : "size-4"} icon={icon} size={labelled ? 20 : 16} />
+      <Icon className={labelled ? "size-5" : "size-4"} icon={icon} size={labelled ? 20 : 16} />
       {labelled ? <span>{label}</span> : null}
     </Button>
   );
@@ -122,7 +123,7 @@ function LanguageToggle({ labelled = false }: { labelled?: boolean }) {
       type="button"
       variant="ghost"
     >
-      <HandwrittenIcon className={labelled ? "size-5" : "size-4"} icon="language" size={labelled ? 20 : 16} />
+      <Icon className={labelled ? "size-5" : "size-4"} icon="language" size={labelled ? 20 : 16} />
       {labelled ? <span>{label}</span> : null}
     </Button>
   );
@@ -133,7 +134,7 @@ function ResumeButton({ onOpen }: { onOpen: () => void }) {
 
   return (
     <Button className="font-semibold" onClick={onOpen} size="sm" type="button" variant="outline">
-      <HandwrittenIcon className="size-4 shrink-0" icon="view" />
+      <Icon className="size-4 shrink-0" icon="view" />
       <span>{dictionary.navigation.resume}</span>
     </Button>
   );
@@ -143,6 +144,7 @@ export function PortfolioNavigation() {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const [resumeOpen, setResumeOpen] = useState(false);
   const pendingHashRef = useRef<string | null>(null);
   const resumeAfterMenuRef = useRef(false);
@@ -155,6 +157,7 @@ export function PortfolioNavigation() {
       animationFrame = null;
 
       setScrolled(window.scrollY > SCROLLED_THRESHOLD);
+      setAtTop(window.scrollY < TOP_ZONE);
 
       if (window.scrollY < HERO_THRESHOLD) {
         setActiveSection(null);
@@ -259,8 +262,9 @@ export function PortfolioNavigation() {
   return (
     <>
       {/*
-        Top header. Below lg it is the sticky bar that owns the mobile menu; from lg up it sits in the page flow
-        and the floating bar below takes over once the page scrolls.
+        Top header. Below lg it is the fixed bar that owns the mobile menu: it hides while the page moves down
+        and comes back when it moves up. From lg up it sits in the page flow and the floating bar below takes
+        over, with the same rule.
       */}
       <Navbar
         className="portfolio-header-top"
@@ -269,6 +273,7 @@ export function PortfolioNavigation() {
         onOpenChange={setMenuOpen}
         open={menuOpen}
         position="sticky"
+        visibility={{ mode: "scroll-direction", threshold: HIDE_THRESHOLD }}
       >
         <NavbarBrand
           className="max-lg:min-w-0 max-lg:flex-1 max-lg:truncate text-lg font-semibold tracking-[-0.03em] lg:text-xl"
@@ -289,7 +294,7 @@ export function PortfolioNavigation() {
         </NavbarActions>
 
         <NavbarMobileTrigger aria-label={dictionary.navigation.menuLabel}>
-          <HandwrittenIcon className="size-5" icon="menu" size={20} />
+          <Icon className="size-5" icon="menu" size={20} />
         </NavbarMobileTrigger>
 
         <NavbarMobileContent aria-label={dictionary.navigation.drawerLabel} showCloseButton={false}>
@@ -298,7 +303,7 @@ export function PortfolioNavigation() {
             className="mui-raw-navbar-mobile-close"
             render={<Button size="icon" type="button" variant="ghost" />}
           >
-            <HandwrittenIcon className="size-5" icon="close" size={20} />
+            <Icon className="size-5" icon="close" size={20} />
           </NavbarMobileClose>
 
           <nav aria-label={dictionary.navigation.mobileNavigationLabel}>
@@ -313,17 +318,22 @@ export function PortfolioNavigation() {
         </NavbarMobileContent>
       </Navbar>
 
+      {/*
+        RAW shows a `scroll-direction` bar at the start of the page and keeps it while it holds focus; there the
+        top header is on screen, so `data-at-top` keeps this one out and the two never overlap.
+      */}
       <Navbar
         className="portfolio-header-floating"
+        data-at-top={atTop}
         layout="floating"
         position="fixed"
-        visibility={{ mode: "after-threshold", threshold: FLOATING_THRESHOLD }}
+        visibility={{ mode: "scroll-direction", threshold: 0 }}
       >
         <NavbarBrand
           aria-label={dictionary.navigation.homeLabel}
           render={<a href="#top" onClick={(event) => onNavigate(event, "#top")} />}
         >
-          <HandwrittenIcon className="size-4" icon="home" />
+          <Icon className="size-4" icon="home" />
         </NavbarBrand>
 
         <NavbarContent aria-label={dictionary.navigation.stickyNavigationLabel}>

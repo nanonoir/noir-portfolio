@@ -34,8 +34,11 @@ export type Dictionary = {
   hero: {
     label: string;
     headline: string;
-    italicFragment: string;
+    /** Fragment of `headline` under the animated highlighter. */
+    highlightFragment: string;
     description: string;
+    /** Phrases of `description` set in full ink; the rest of the paragraph is muted. */
+    descriptionEmphasis: string[];
     ctaContact: string;
     ctaProjects: string;
     metric: string;
@@ -71,15 +74,26 @@ export type Dictionary = {
     previousMediaLabel: string;
     nextMediaLabel: string;
     mediaProgress: string;
+    showcaseLabel: string;
+    indexLabel: string;
+    previousProjectLabel: string;
+    nextProjectLabel: string;
+    stackLabel: string;
+    statusLabel: string;
   };
   community: {
     title: string;
-    recognition: string;
-    photos: {
-      speaking: string;
-      presentation: string;
-      trophy: string;
-    };
+    /** Secondary line under the title. */
+    description: string;
+    carouselLabel: string;
+    previousLabel: string;
+    nextLabel: string;
+    /** `{current}` and `{total}` are replaced with the photo's position. */
+    goToLabel: string;
+    slides: Record<
+      "devlightsPresentation" | "devlightsPrizes" | "devlightsJury" | "neatechStage" | "neatechTeam" | "neatechTrophy",
+      { alt: string; caption: string }
+    >;
   };
   stack: {
     label: string;
@@ -89,6 +103,8 @@ export type Dictionary = {
   contact: {
     label: string;
     title: string;
+    /** Fragment of the title under the animated highlighter. */
+    titleHighlight: string;
     description: string;
     emailLabel: string;
     emailPlaceholder: string;
@@ -294,9 +310,10 @@ export const dictionaries: Record<Language, Dictionary> = {
     hero: {
       label: "FULL STACK DEVELOPER",
       headline: "Construyendo productos digitales desde la idea hasta producción.",
-      italicFragment: "desde la idea",
+      highlightFragment: "desde la idea",
       description:
         "Combino frontend, backend, diseño de producto y criterio técnico para transformar ideas, procesos y necesidades de negocio en software real: documentado, testeado y desplegado.",
+      descriptionEmphasis: ["diseño de producto", "criterio técnico", "software real"],
       ctaContact: "Contacto",
       ctaProjects: "Ver proyectos",
       metric: "+3 años desarrollando software",
@@ -348,14 +365,45 @@ export const dictionaries: Record<Language, Dictionary> = {
       previousMediaLabel: "Ver media anterior",
       nextMediaLabel: "Ver media siguiente",
       mediaProgress: "Media {current} de {total}",
+      showcaseLabel: "Proyectos seleccionados",
+      indexLabel: "Elegir proyecto",
+      previousProjectLabel: "Ver proyecto anterior",
+      nextProjectLabel: "Ver proyecto siguiente",
+      stackLabel: "Stack",
+      statusLabel: "Estado",
     },
     community: {
-      title: "Miembro activo de la comunidad tecnológica",
-      recognition: "Premiado en dos hackathons",
-      photos: {
-        speaking: "Exponiendo con micrófono en un evento tecnológico",
-        presentation: "Presentación ante el público en un hackathon",
-        trophy: "Trofeo de un hackathon",
+      title: "Ganador en dos Hackathons",
+      description: "Miembro activo de la comunidad tecnológica",
+      carouselLabel: "Fotos de los hackathons",
+      previousLabel: "Ver foto anterior",
+      nextLabel: "Ver foto siguiente",
+      goToLabel: "Ver foto {current} de {total}",
+      slides: {
+        devlightsPresentation: {
+          alt: "Nahuel presenta el proyecto de su equipo ante el público, con micrófono, junto a sus cuatro compañeros",
+          caption: "hackIAthon de Devlights — Presentación del proyecto",
+        },
+        devlightsPrizes: {
+          alt: "Los cinco integrantes del equipo sonríen con sus premios y el cartel de reconocimiento",
+          caption: "hackIAthon de Devlights — El equipo con sus premios",
+        },
+        devlightsJury: {
+          alt: "El equipo posa junto a un miembro del jurado frente al escenario",
+          caption: "hackIAthon de Devlights — Con el jurado",
+        },
+        neatechStage: {
+          alt: "El equipo sobre el escenario de NEA Tech con el trofeo y el cheque del premio",
+          caption: "NEA Tech 2026 — Premiación en el escenario",
+        },
+        neatechTeam: {
+          alt: "El equipo premiado posa en el escenario de NEA Tech frente a la pantalla del evento",
+          caption: "NEA Tech 2026 — El equipo premiado",
+        },
+        neatechTrophy: {
+          alt: "Trofeo de NEA Tech 2026 sostenido en una mano",
+          caption: "NEA Tech 2026 — El trofeo",
+        },
       },
     },
     stack: {
@@ -366,6 +414,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     contact: {
       label: "— CONTACTO",
       title: "Construyamos algo útil.",
+      titleHighlight: "útil.",
       description: "",
       emailLabel: "Email",
       emailPlaceholder: "tu@email.com",
@@ -573,9 +622,10 @@ export const dictionaries: Record<Language, Dictionary> = {
     hero: {
       label: "FULL STACK DEVELOPER",
       headline: "Building digital products from idea to production.",
-      italicFragment: "from idea",
+      highlightFragment: "from idea",
       description:
         "I combine frontend, backend, product design, and technical judgment to turn ideas, processes, and business needs into real software: documented, tested, and deployed.",
+      descriptionEmphasis: ["product design", "technical judgment", "real software"],
       ctaContact: "Contact",
       ctaProjects: "View projects",
       metric: "+3 years building software",
@@ -626,14 +676,45 @@ export const dictionaries: Record<Language, Dictionary> = {
       previousMediaLabel: "View previous media",
       nextMediaLabel: "View next media",
       mediaProgress: "Media {current} of {total}",
+      showcaseLabel: "Selected projects",
+      indexLabel: "Choose a project",
+      previousProjectLabel: "View previous project",
+      nextProjectLabel: "View next project",
+      stackLabel: "Stack",
+      statusLabel: "Status",
     },
     community: {
-      title: "Active member of the tech community",
-      recognition: "Awarded at two hackathons",
-      photos: {
-        speaking: "Speaking with a microphone at a tech event",
-        presentation: "Presentation to an audience at a hackathon",
-        trophy: "A hackathon trophy",
+      title: "Winner of two hackathons",
+      description: "Active member of the tech community",
+      carouselLabel: "Hackathon photos",
+      previousLabel: "View previous photo",
+      nextLabel: "View next photo",
+      goToLabel: "View photo {current} of {total}",
+      slides: {
+        devlightsPresentation: {
+          alt: "Nahuel presents his team's project to the audience, holding a microphone, next to his four teammates",
+          caption: "Devlights hackIAthon — Presenting the project",
+        },
+        devlightsPrizes: {
+          alt: "The five team members smile with their prizes and the award sign",
+          caption: "Devlights hackIAthon — The team with their prizes",
+        },
+        devlightsJury: {
+          alt: "The team poses with a member of the jury in front of the stage",
+          caption: "Devlights hackIAthon — With the jury",
+        },
+        neatechStage: {
+          alt: "The team on the NEA Tech stage with the trophy and the prize cheque",
+          caption: "NEA Tech 2026 — Award ceremony on stage",
+        },
+        neatechTeam: {
+          alt: "The awarded team poses on the NEA Tech stage in front of the event screen",
+          caption: "NEA Tech 2026 — The awarded team",
+        },
+        neatechTrophy: {
+          alt: "NEA Tech 2026 trophy held in one hand",
+          caption: "NEA Tech 2026 — The trophy",
+        },
       },
     },
     stack: {
@@ -644,6 +725,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     contact: {
       label: "— CONTACT",
       title: "Let's build something useful.",
+      titleHighlight: "useful.",
       description: "",
       emailLabel: "Email",
       emailPlaceholder: "you@email.com",

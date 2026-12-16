@@ -295,7 +295,6 @@ export type Dictionary = {
     };
     stack: string;
     copyright: string;
-    copyrightPrefix: string;
   };
 };
 
@@ -630,7 +629,6 @@ export const dictionaries: Record<Language, Dictionary> = {
       },
       stack: "TypeScript · JavaScript · React · Next.js · Node.js · NestJS · PostgreSQL · LangGraph",
       copyright: "© 2026 Nahuel Nicolás Noir · Corrientes, Argentina",
-      copyrightPrefix: "©",
     },
   },
   en: {
@@ -961,7 +959,6 @@ export const dictionaries: Record<Language, Dictionary> = {
       },
       stack: "TypeScript · JavaScript · React · Next.js · Node.js · NestJS · PostgreSQL · LangGraph",
       copyright: "© 2026 Nahuel Nicolás Noir · Corrientes, Argentina",
-      copyrightPrefix: "©",
     },
   },
 };

@@ -219,11 +219,6 @@ html {
   .about-static {
     display: block !important;
   }
-
-  .contact-illustration-reveal {
-    clip-path: inset(0) !important;
-    transition: none !important;
-  }
 }
 
 /* Scoped scrollbar for modal scroll container (Task 9A.11) */

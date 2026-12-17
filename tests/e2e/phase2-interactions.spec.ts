@@ -244,6 +244,21 @@ test.describe("Phase 2 interactive behaviors", () => {
     // Move away so hover rings do not interfere with keyboard-focus checks.
     await page.mouse.move(4, 4);
 
+    // Header theme and language toggles opt into the ink focus ring; Resume stays excluded.
+    const themeToggle = page.getByRole("button", { name: "Toggle theme" }).first();
+    await themeToggle.focus();
+    await expect.poll(() => themeToggle.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(true);
+
+    await page.keyboard.press("Tab");
+    const languageToggle = page.getByRole("button", { name: "Change language to Spanish" }).first();
+    await expect(languageToggle).toBeFocused();
+    await expect.poll(() => languageToggle.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(true);
+
+    await page.keyboard.press("Tab");
+    const headerResumeButton = page.getByRole("button", { name: "Resume" }).first();
+    await expect(headerResumeButton).toBeFocused();
+    await expect.poll(() => headerResumeButton.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(false);
+
     // Contact form inputs (D4B) and social paper strips opt into the ink focus ring, while Submit stays excluded with CSS outline.
     const emailInput = page.locator("#contact-email");
     await emailInput.scrollIntoViewIfNeeded();

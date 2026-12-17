@@ -100,6 +100,7 @@ function ThemeToggle({ labelled = false }: { labelled?: boolean }) {
     <Button
       aria-label={labelled ? undefined : t("themeToggleLabel")}
       className={labelled ? "font-semibold" : undefined}
+      data-ink-ring=""
       onClick={toggleTheme}
       size={labelled ? "default" : "icon"}
       type="button"
@@ -122,6 +123,7 @@ function LanguageToggle({ labelled = false }: { labelled?: boolean }) {
     <Button
       aria-label={labelled ? undefined : t("languageToggleLabel")}
       className={labelled ? "font-semibold" : undefined}
+      data-ink-ring=""
       data-language-route={pathname?.split("/")[1]}
       onClick={toggleLanguage}
       size={labelled ? "default" : "icon"}

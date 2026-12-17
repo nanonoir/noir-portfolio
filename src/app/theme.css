@@ -1448,40 +1448,47 @@ html body {
   outline-color: transparent !important;
 }
 
-/* ---- Footer (Agendoxa-inspired editorial band) ---------------------------- */
-.footer-social-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 9999px;
-  border: 1.5px solid var(--nn-footer-accent-border);
-  color: var(--nn-footer-accent);
+/* ---- Footer (graph paper sheet, same language as the hero) ---------------- */
+.footer-paper {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center top;
+}
+
+.footer-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6rem;
+  background: linear-gradient(to bottom, var(--background), transparent);
+  pointer-events: none;
+}
+
+.footer-dashed-t {
+  border-top: 1.5px dashed color-mix(in oklab, var(--foreground) 28%, transparent);
+}
+
+.footer-link {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
   transition:
-    border-color var(--motion-fast) var(--motion-ease-out),
-    background-color var(--motion-fast) var(--motion-ease-out),
-    transform var(--motion-fast) var(--motion-ease-out);
+    color var(--motion-fast) var(--motion-ease-out),
+    text-decoration-color var(--motion-fast) var(--motion-ease-out);
 }
 
-.footer-social-link:hover {
-  border-color: var(--nn-footer-accent);
-  background-color: var(--nn-footer-accent-hover-bg);
-}
-
-.footer-accent-link {
-  color: var(--nn-footer-accent);
-  transition: opacity var(--motion-fast) var(--motion-ease-out);
-}
-
-.footer-accent-link:hover {
-  opacity: 0.82;
+.footer-link:hover {
+  text-decoration-color: var(--nn-wordmark-dot);
 }
 
 .footer-wordmark {
-  font-size: clamp(5.25rem, 23vw, 19rem);
-  line-height: 0.78;
-  letter-spacing: -0.055em;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: -0.05em;
   font-weight: 600;
   user-select: none;
 }
@@ -1491,8 +1498,7 @@ html body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .footer-social-link,
-  .footer-accent-link {
+  .footer-link {
     transition: none;
   }
 }

@@ -949,10 +949,10 @@ html body {
   pointer-events: none;
 }
 
-/* Dots: a 44px target around a small mark; the current one is the accent with an ink outline. */
+/* Dots: a 44px-tall hit target around a heavy foreground mark; current is solid ink/paper. */
 :root [data-style="raw"] .community-carousel-dot {
   display: grid;
-  inline-size: 1.75rem;
+  inline-size: 2rem;
   block-size: 2.75rem;
   place-items: center;
   border-radius: 999px;
@@ -960,20 +960,20 @@ html body {
 }
 
 :root [data-style="raw"] .community-carousel-dot::before {
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  border: 1.5px solid var(--border);
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border: 2px solid var(--foreground);
   border-radius: 999px;
   content: "";
-  background: transparent;
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
   transition:
     background-color var(--motion-fast) var(--motion-ease-out),
     scale var(--motion-fast) var(--motion-ease-out);
 }
 
 :root [data-style="raw"] .community-carousel-dot[aria-current="true"]::before {
-  background: var(--accent);
-  scale: 1.4;
+  background: var(--foreground);
+  scale: 1.35;
 }
 
 :root [data-style="raw"] .community-carousel-dot:focus-visible {
@@ -983,7 +983,7 @@ html body {
 
 @media (hover: hover) and (pointer: fine) {
   :root [data-style="raw"] .community-carousel-dot:not([aria-current="true"]):hover::before {
-    background: var(--border);
+    background: color-mix(in oklab, var(--foreground) 55%, transparent);
   }
 }
 

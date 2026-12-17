@@ -1307,18 +1307,10 @@ html body {
 
 /*
  * Paper pieces outside Toolbox, on the same paper system.
- * - About: the education note is one bone scrap.
  * - Contact: each link is a narrow strip, and the call to book is the
  *   contrasting scrap. The form stays off the paper.
  * A piece's tear depth is `--scrap-tear`; its padding starts after it.
  */
-:root [data-style="raw"] .about-education {
-  --scrap-tear: 14px;
-  --scrap-rotate: -0.6deg;
-  max-width: 38rem;
-  padding: calc(1.25rem + var(--scrap-tear)) 1.5rem;
-}
-
 :root [data-style="raw"] .contact-strips {
   display: grid;
   gap: 0.875rem;

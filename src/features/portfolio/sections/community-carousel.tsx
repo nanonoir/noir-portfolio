@@ -16,7 +16,6 @@ const SLIDES = [
   { focus: "50% 62%", key: "devlightsJury", src: "/community/devlights-team-jury.jpg" },
   { focus: "50% 55%", key: "neatechStage", src: "/community/neatech-stage.jpg" },
   { focus: "50% 42%", key: "neatechTeam", src: "/community/neatech-stage-portrait.jpg" },
-  { focus: "50% 58%", key: "neatechTrophy", src: "/community/hackathon-trophy.jpg" },
 ] as const;
 
 const SWIPE_DISTANCE = 48;

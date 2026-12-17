@@ -287,10 +287,10 @@ export function InkTrail() {
 
     const readTones = () => {
       const styles = getComputedStyle(document.documentElement);
-      tones = [
-        styles.getPropertyValue("--nn-ink").trim() || "#111111",
-        styles.getPropertyValue("--nn-surface-contrast-foreground").trim() || "#f5f4ef",
-      ];
+      const ink = styles.getPropertyValue("--nn-ink").trim() || "#111111";
+      const contrast = styles.getPropertyValue("--nn-surface-contrast-foreground").trim() || "#f5f4ef";
+      const opposite = luminance(ink) > 0.5 ? "#111111" : "#f5f4ef";
+      tones = [ink, Math.abs(luminance(ink) - luminance(contrast)) > 0.3 ? contrast : opposite];
       toneLuminance = [luminance(tones[0]), luminance(tones[1])];
       toneCache = new WeakMap();
     };

@@ -278,4 +278,38 @@ test.describe("SEO foundation and Googlebot-safe negotiation", () => {
 
     await context.close();
   });
+
+  test("switches languages in dark theme without console errors or losing the dark class", async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme: "dark", locale: "es-AR" });
+    const page = await context.newPage();
+    const problems: string[] = [];
+
+    page.on("console", (message) => {
+      if (message.type() === "error" || message.type() === "warning") {
+        problems.push(message.text());
+      }
+    });
+    page.on("pageerror", (error) => problems.push(error.message));
+
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "es-AR");
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+
+    const toEnglish = page.getByRole("button", { name: /english|inglés/i }).first();
+    await expect(toEnglish).toBeVisible();
+    await toEnglish.click();
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+
+    const toSpanish = page.getByRole("button", { name: /spanish|español/i }).first();
+    await expect(toSpanish).toBeVisible();
+    await toSpanish.click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "es-AR");
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+
+    expect(problems).toEqual([]);
+    await context.close();
+  });
 });

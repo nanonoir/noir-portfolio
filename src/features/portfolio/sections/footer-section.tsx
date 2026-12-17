@@ -88,6 +88,7 @@ export function PortfolioFooter() {
                         target={item.external ? "_blank" : undefined}
                       />
                     }
+                    role="link"
                     size="icon"
                     variant="outline"
                   >
@@ -157,7 +158,7 @@ export function PortfolioFooter() {
                 </a>
               </li>
               <li className="pt-3">
-                <Button nativeButton={false} render={<a download href={assets.resume[locale]} />}>
+                <Button nativeButton={false} render={<a download href={assets.resume[locale]} />} role="link">
                   <span>{t("contact.downloadResume")}</span>
                 </Button>
               </li>

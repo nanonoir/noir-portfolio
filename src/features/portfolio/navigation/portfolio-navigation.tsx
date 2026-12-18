@@ -76,6 +76,7 @@ function SectionLinks({
       <NavbarLink
         active={activeSection === item.id}
         className="gap-2 font-semibold"
+        data-ink-ring=""
         href={`#${item.id}`}
         key={item.id}
         onClick={(event) => onNavigate(event, `#${item.id}`)}
@@ -99,6 +100,7 @@ function ThemeToggle({ labelled = false }: { labelled?: boolean }) {
     <Button
       aria-label={labelled ? undefined : t("themeToggleLabel")}
       className={labelled ? "font-semibold" : undefined}
+      data-ink-ring=""
       onClick={toggleTheme}
       size={labelled ? "default" : "icon"}
       type="button"
@@ -121,6 +123,7 @@ function LanguageToggle({ labelled = false }: { labelled?: boolean }) {
     <Button
       aria-label={labelled ? undefined : t("languageToggleLabel")}
       className={labelled ? "font-semibold" : undefined}
+      data-ink-ring=""
       data-language-route={pathname?.split("/")[1]}
       onClick={toggleLanguage}
       size={labelled ? "default" : "icon"}
@@ -283,6 +286,7 @@ export function PortfolioNavigation({ siteName }: { siteName: string }) {
       >
         <NavbarBrand
           className="max-lg:min-w-0 max-lg:flex-1 max-lg:truncate text-lg font-semibold tracking-[-0.03em] lg:text-xl"
+          data-ink-ring=""
           render={<a href="#top" onClick={(event) => onNavigate(event, "#top")} />}
         >
           {siteName}
@@ -337,6 +341,7 @@ export function PortfolioNavigation({ siteName }: { siteName: string }) {
       >
         <NavbarBrand
           aria-label={tNav("homeLabel")}
+          data-ink-ring=""
           render={<a href="#top" onClick={(event) => onNavigate(event, "#top")} />}
         >
           <Icon className="size-4" icon="home" />

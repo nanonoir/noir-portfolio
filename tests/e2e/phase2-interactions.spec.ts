@@ -192,4 +192,134 @@ test.describe("Phase 2 interactive behaviors", () => {
       .poll(() => page.evaluate(() => document.activeElement?.hasAttribute("data-ink-focus") ?? false))
       .toBe(true);
   });
+
+  test("InkTrail scopes hover and keyboard rings to data-ink-ring targets while keeping CSS focus on excluded controls", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/en", { waitUntil: "domcontentloaded" });
+
+    const ringCanvasHasPixels = () =>
+      page.evaluate(
+        () =>
+          new Promise<boolean>((resolve) => {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  const canvas = document.querySelector<HTMLCanvasElement>("canvas.z-\\[90\\]");
+                  if (!canvas) {
+                    resolve(false);
+                    return;
+                  }
+                  const context = canvas.getContext("2d");
+                  if (!context) {
+                    resolve(false);
+                    return;
+                  }
+                  const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+                  for (let index = 3; index < data.length; index += 4) {
+                    if (data[index] > 0) {
+                      resolve(true);
+                      return;
+                    }
+                  }
+                  resolve(false);
+                });
+              });
+            });
+          }),
+      );
+
+    // Hovering an excluded RAW button lifts the pen without drawing a ring on the top canvas.
+    const heroContactButton = page.locator("#top").getByRole("button", { name: "Contact" });
+    await heroContactButton.hover();
+    expect(await ringCanvasHasPixels()).toBe(false);
+
+    // Hovering an opted-in borderless nav link draws the hand-drawn ring.
+    const aboutNavLink = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "About Me" });
+    await aboutNavLink.hover();
+    await expect.poll(ringCanvasHasPixels).toBe(true);
+
+    // Move away so hover rings do not interfere with keyboard-focus checks.
+    await page.mouse.move(4, 4);
+
+    // Header theme and language toggles opt into the ink focus ring; Resume stays excluded.
+    const themeToggle = page.getByRole("button", { name: "Toggle theme" }).first();
+    await themeToggle.focus();
+    await expect.poll(() => themeToggle.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(true);
+
+    await page.keyboard.press("Tab");
+    const languageToggle = page.getByRole("button", { name: "Change language to Spanish" }).first();
+    await expect(languageToggle).toBeFocused();
+    await expect.poll(() => languageToggle.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(true);
+
+    await page.keyboard.press("Tab");
+    const headerResumeButton = page.getByRole("button", { name: "Resume" }).first();
+    await expect(headerResumeButton).toBeFocused();
+    await expect.poll(() => headerResumeButton.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(false);
+
+    // Contact form inputs (D4B) and social paper strips opt into the ink focus ring, while Submit stays excluded with CSS outline.
+    const emailInput = page.locator("#contact-email");
+    await emailInput.scrollIntoViewIfNeeded();
+    await emailInput.click();
+    await expect.poll(() => emailInput.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(true);
+
+    await page.keyboard.press("Tab");
+    const messageTextarea = page.locator("#contact-message");
+    await expect(messageTextarea).toBeFocused();
+    await expect.poll(() => messageTextarea.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(true);
+
+    await page.keyboard.press("Tab");
+    const submitButton = page.locator("#contact").getByRole("button", { name: "Send message" });
+    await expect(submitButton).toBeFocused();
+    const submitFocusState = await submitButton.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        hasInkFocus: el.hasAttribute("data-ink-focus"),
+        outlineColor: style.outlineColor,
+        outlineStyle: style.outlineStyle,
+      };
+    });
+    expect(submitFocusState.hasInkFocus).toBe(false);
+    expect(submitFocusState.outlineStyle).not.toBe("none");
+    expect(submitFocusState.outlineColor).not.toBe("rgba(0, 0, 0, 0)");
+
+    await page.keyboard.press("Tab");
+    const firstContactStrip = page.locator("#contact .contact-strip-link").first();
+    await expect(firstContactStrip).toBeFocused();
+    await expect.poll(() => firstContactStrip.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(true);
+
+    // Project index tabs opt in; the neighboring previous-project arrow button stays excluded.
+    const firstProjectTab = page.locator("#project-tab-agendoxa");
+    await firstProjectTab.scrollIntoViewIfNeeded();
+    await firstProjectTab.focus();
+    await expect.poll(() => firstProjectTab.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(true);
+
+    await page.keyboard.press("Tab");
+    const previousProjectButton = page.locator("#projects").getByRole("button", { name: "View previous project" });
+    await expect(previousProjectButton).toBeFocused();
+    await expect.poll(() => previousProjectButton.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(false);
+
+    // Community carousel dots stay excluded.
+    const firstCarouselDot = page.locator(".community-carousel-dot").first();
+    await firstCarouselDot.scrollIntoViewIfNeeded();
+    await firstCarouselDot.focus();
+    await expect.poll(() => firstCarouselDot.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(false);
+
+    // Footer: quick-access links opt in, while social icon buttons and Download Resume stay excluded.
+    const footer = page.locator("footer");
+    await footer.scrollIntoViewIfNeeded();
+    const footerHomeLink = footer.getByRole("link", { name: "Home" });
+    await footerHomeLink.focus();
+    await expect.poll(() => footerHomeLink.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(true);
+
+    const footerLinkedIn = footer.getByRole("link", { name: "LinkedIn" });
+    await footerLinkedIn.focus();
+    await expect.poll(() => footerLinkedIn.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(false);
+
+    const footerResume = footer.getByRole("link", { name: "Download Resume →" });
+    await footerResume.focus();
+    await expect.poll(() => footerResume.evaluate((el) => el.hasAttribute("data-ink-focus"))).toBe(false);
+  });
 });

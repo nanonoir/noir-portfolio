@@ -521,6 +521,7 @@ export function ProjectsSection() {
                       aria-controls={`project-panel-${item.id}`}
                       aria-selected={isActive}
                       className="project-index-item"
+                      data-ink-ring=""
                       id={`project-tab-${item.id}`}
                       key={item.id}
                       ref={(element) => {

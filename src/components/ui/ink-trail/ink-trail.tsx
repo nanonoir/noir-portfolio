@@ -43,23 +43,24 @@ import {
  * erased out of the ink so it reads as absorbed. Points and blots live in page
  * coordinates, so ink stays on the paper when the page scrolls.
  *
- * Hovering an interactive element turns the stroke into a ring: the pen lifts,
- * the ink already over the element fades into it, and a hand-drawn ring
- * circles the element starting where the pen came in. It stays wet while the
- * pointer is on it and dries once it leaves; the stroke starts again from the
- * way out, never across the element.
+ * Hovering an interactive element lifts the pen so ink does not pool over
+ * controls and a fresh stroke starts on the way out. Elements opted in with
+ * `data-ink-ring` turn the stroke into a hand-drawn ring that circles them
+ * starting where the pen came in; it stays wet while the pointer is on it and
+ * dries once it leaves.
  *
- * Keyboard focus (`:focus-visible`) gets the same ring, text fields included,
- * on any device: the ring stays wet while the element has focus. With reduced
- * motion it appears whole instead of drawing in. One element never gets two
- * rings when it is hovered and focused at once.
+ * Keyboard focus (`:focus-visible`) gets the same ring on `data-ink-ring`
+ * elements on any device: the ring stays wet while the element has focus, and
+ * non-opted controls keep their native CSS `:focus-visible` outline. With
+ * reduced motion the ring appears whole instead of drawing in. One element
+ * never gets two rings when it is hovered and focused at once.
  *
  * Its colour is the theme ink or the contrast foreground, whichever is closer
  * to the text colour of the surface underneath. The pen and the hover rings only run with a fine
  * pointer that can hover and without reduced motion.
  */
 
-/** Elements the pen circles. Checkboxes and radios defer to their label when they have one. */
+/** Interactive elements the pen lifts over. Checkboxes and radios defer to their label when they have one. */
 const INTERACTIVE = [
   "a[href]",
   "button",
@@ -81,8 +82,15 @@ const INTERACTIVE = [
 
 type RingReason = "hover" | "focus";
 
+/** Opt-in attribute for elements that receive the hand-drawn hover/focus ring. */
+const RING_ATTRIBUTE = "data-ink-ring";
+
 /** Marks an element whose keyboard focus the canvas draws; `theme.css` hides its outline colour. */
 const FOCUS_ATTRIBUTE = "data-ink-focus";
+
+function allowsInkRing(element: Element | null): element is Element {
+  return element !== null && element.hasAttribute(RING_ATTRIBUTE);
+}
 
 interface Ring {
   element: Element;
@@ -429,6 +437,10 @@ export function InkTrail() {
 
     /** `from`: page point the pen comes from, where the ring starts. */
     const engage = (element: Element, reason: RingReason, from?: { x: number; y: number }) => {
+      if (!allowsInkRing(element)) {
+        return;
+      }
+
       const existing = rings.find((ring) => ring.element === element);
 
       if (existing) {
@@ -493,10 +505,14 @@ export function InkTrail() {
       hovered = element;
 
       if (element) {
-        absorb(element);
-        // The stroke that comes out on the other side is a new one.
+        // The stroke that comes out on the other side is a new one, even when
+        // the element lifts the pen without drawing a ring.
         nextId += 1;
-        engage(element, "hover", { x: brushX, y: brushY });
+
+        if (allowsInkRing(element)) {
+          absorb(element);
+          engage(element, "hover", { x: brushX, y: brushY });
+        }
       }
     };
 
@@ -679,7 +695,7 @@ export function InkTrail() {
     const handleFocusIn = (event: FocusEvent) => {
       const element = event.target;
 
-      if (element instanceof Element && element !== document.body && element.matches(":focus-visible")) {
+      if (element instanceof Element && element !== document.body && allowsInkRing(element) && element.matches(":focus-visible")) {
         engage(element, "focus");
       }
     };
@@ -721,7 +737,12 @@ export function InkTrail() {
     document.documentElement.addEventListener("pointerleave", handleLeave);
 
     // Focus that landed before this effect ran (autofocus, a restored page).
-    if (document.activeElement && document.activeElement !== document.body && document.activeElement.matches(":focus-visible")) {
+    if (
+      document.activeElement &&
+      document.activeElement !== document.body &&
+      allowsInkRing(document.activeElement) &&
+      document.activeElement.matches(":focus-visible")
+    ) {
       engage(document.activeElement, "focus");
     }
     finePointer.addEventListener("change", handlePreferenceChange);

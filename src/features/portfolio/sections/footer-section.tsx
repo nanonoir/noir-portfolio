@@ -108,6 +108,7 @@ export function PortfolioFooter() {
                 <li key={item.key}>
                   <a
                     className={FOOTER_LINK_CLASS}
+                    data-ink-ring=""
                     href={item.href}
                     onClick={(event) => handleSectionLink(event, item.href)}
                   >
@@ -127,6 +128,7 @@ export function PortfolioFooter() {
                 <li key={project.id}>
                   <a
                     className={FOOTER_LINK_CLASS}
+                    data-ink-ring=""
                     href="#projects"
                     onClick={(event) => handleProjectLink(event, project.id)}
                   >
@@ -143,13 +145,14 @@ export function PortfolioFooter() {
             </h2>
             <ul aria-labelledby="footer-contact-heading" className="mt-6 space-y-3">
               <li>
-                <a className={FOOTER_LINK_CLASS} href={contactLinks.email}>
+                <a className={FOOTER_LINK_CLASS} data-ink-ring="" href={contactLinks.email}>
                   {t("contact.email")}
                 </a>
               </li>
               <li>
                 <a
                   className={FOOTER_LINK_CLASS}
+                  data-ink-ring=""
                   href={contactLinks.whatsApp}
                   rel="noreferrer"
                   target="_blank"

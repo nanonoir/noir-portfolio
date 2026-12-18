@@ -76,6 +76,7 @@ export function ContactSection() {
               <Input
                 aria-describedby={emailError ? "contact-email-error" : undefined}
                 aria-invalid={Boolean(emailError)}
+                data-ink-ring=""
                 id="contact-email"
                 placeholder={tContact("emailPlaceholder")}
                 type="email"
@@ -90,6 +91,7 @@ export function ContactSection() {
               <Textarea
                 aria-describedby={messageError ? "contact-message-error" : undefined}
                 aria-invalid={Boolean(messageError)}
+                data-ink-ring=""
                 id="contact-message"
                 placeholder={tContact("messagePlaceholder")}
                 {...register("message")}
@@ -123,6 +125,7 @@ export function ContactSection() {
                   <a
                     className="contact-strip-link"
                     data-action="link"
+                    data-ink-ring=""
                     href={href}
                     rel="noreferrer"
                     target={href.startsWith("http") ? "_blank" : undefined}

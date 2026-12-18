@@ -19,6 +19,10 @@
   --nn-border: #d4d3ce;
   --nn-accent: #facc15;
   --nn-accent-foreground: #111111;
+  --nn-footer-accent: #855800;
+  --nn-footer-accent-border: rgb(133 88 0 / 55%);
+  --nn-footer-accent-hover-bg: rgb(133 88 0 / 10%);
+  --nn-wordmark-dot: #facc15;
 
   /* Secondary (adjustable for accessibility) */
   --nn-body-foreground: #333333;
@@ -47,6 +51,9 @@
   --nn-muted: #303030;
   --nn-muted-foreground: #d0cfca;
   --nn-border: #484848;
+  --nn-footer-accent: #facc15;
+  --nn-footer-accent-border: rgb(250 204 21 / 50%);
+  --nn-footer-accent-hover-bg: rgb(250 204 21 / 12%);
 
   --nn-body-foreground: #d2d1cc;
   --nn-popover: #292929;
@@ -1439,4 +1446,53 @@ html body {
  */
 [data-ink-focus]:focus-visible {
   outline-color: transparent !important;
+}
+
+/* ---- Footer (Agendoxa-inspired editorial band) ---------------------------- */
+.footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--nn-footer-accent-border);
+  color: var(--nn-footer-accent);
+  transition:
+    border-color var(--motion-fast) var(--motion-ease-out),
+    background-color var(--motion-fast) var(--motion-ease-out),
+    transform var(--motion-fast) var(--motion-ease-out);
+}
+
+.footer-social-link:hover {
+  border-color: var(--nn-footer-accent);
+  background-color: var(--nn-footer-accent-hover-bg);
+}
+
+.footer-accent-link {
+  color: var(--nn-footer-accent);
+  transition: opacity var(--motion-fast) var(--motion-ease-out);
+}
+
+.footer-accent-link:hover {
+  opacity: 0.82;
+}
+
+.footer-wordmark {
+  font-size: clamp(5.25rem, 23vw, 19rem);
+  line-height: 0.78;
+  letter-spacing: -0.055em;
+  font-weight: 600;
+  user-select: none;
+}
+
+.footer-wordmark-dot {
+  color: var(--nn-wordmark-dot);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-social-link,
+  .footer-accent-link {
+    transition: none;
+  }
 }

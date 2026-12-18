@@ -275,8 +275,26 @@ export type Dictionary = {
   footer: {
     name: string;
     role: string;
+    tagline: string;
+    socialLabel: string;
+    navigationHeading: string;
+    navigation: {
+      home: string;
+      projects: string;
+      about: string;
+      hackathons: string;
+      stack: string;
+      contact: string;
+    };
+    projectsHeading: string;
+    contactHeading: string;
+    contact: {
+      email: string;
+      whatsApp: string;
+      downloadResume: string;
+    };
     stack: string;
-    copyrightPrefix: string;
+    copyright: string;
   };
 };
 
@@ -591,8 +609,26 @@ export const dictionaries: Record<Language, Dictionary> = {
     footer: {
       name: "Nahuel Nicolás Noir",
       role: "Full Stack Developer | AI Engineer",
+      tagline: "Construyo aplicaciones web, plataformas SaaS y agentes de IA, desde la idea hasta producción.",
+      socialLabel: "Redes y contacto directo",
+      navigationHeading: "Navegación",
+      navigation: {
+        home: "Inicio",
+        projects: "Proyectos",
+        about: "Sobre mí",
+        hackathons: "Hackathons",
+        stack: "Stack",
+        contact: "Contacto",
+      },
+      projectsHeading: "Proyectos",
+      contactHeading: "Contacto",
+      contact: {
+        email: "Email",
+        whatsApp: "WhatsApp",
+        downloadResume: "Descargar CV →",
+      },
       stack: "TypeScript · JavaScript · React · Next.js · Node.js · NestJS · PostgreSQL · LangGraph",
-      copyrightPrefix: "©",
+      copyright: "© 2026 Nahuel Nicolás Noir · Corrientes, Argentina",
     },
   },
   en: {
@@ -901,10 +937,28 @@ export const dictionaries: Record<Language, Dictionary> = {
       resumeOpenLabel: "Open in new tab",
     },
     footer: {
-      name: "Nahuel Nicolas Noir",
-      role: "Full-Stack Developer",
-      stack: "React · Next.js · TypeScript · Node.js",
-      copyrightPrefix: "©",
+      name: "Nahuel Nicolás Noir",
+      role: "Full Stack Developer | AI Engineer",
+      tagline: "I build web applications, SaaS platforms and AI agents, from idea to production.",
+      socialLabel: "Social and direct contact",
+      navigationHeading: "Navigation",
+      navigation: {
+        home: "Home",
+        projects: "Projects",
+        about: "About",
+        hackathons: "Hackathons",
+        stack: "Stack",
+        contact: "Contact",
+      },
+      projectsHeading: "Projects",
+      contactHeading: "Contact",
+      contact: {
+        email: "Email",
+        whatsApp: "WhatsApp",
+        downloadResume: "Download Resume →",
+      },
+      stack: "TypeScript · JavaScript · React · Next.js · Node.js · NestJS · PostgreSQL · LangGraph",
+      copyright: "© 2026 Nahuel Nicolás Noir · Corrientes, Argentina",
     },
   },
 };

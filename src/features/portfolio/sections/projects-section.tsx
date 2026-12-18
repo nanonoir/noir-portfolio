@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
-import { projects, type Project, type ProjectMedia } from "@/data/content";
+import { projects, type Project, type ProjectId, type ProjectMedia } from "@/data/content";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { Cluster } from "@/components/layout/cluster";
@@ -293,6 +293,28 @@ export function ProjectsSection() {
   const [paused, setPaused] = useState(false);
   const [mediaFailed, setMediaFailed] = useState(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  useEffect(() => {
+    const handleProjectSelect = (event: Event) => {
+      const detail = (event as CustomEvent<{ id?: ProjectId }>).detail;
+      if (!detail?.id) {
+        return;
+      }
+
+      const targetIndex = projects.findIndex((item) => item.id === detail.id);
+      if (targetIndex < 0) {
+        return;
+      }
+
+      setIndex(targetIndex);
+      setMediaIndex(0);
+      setPaused(false);
+      setMediaFailed(false);
+    };
+
+    window.addEventListener("portfolio:select-project", handleProjectSelect);
+    return () => window.removeEventListener("portfolio:select-project", handleProjectSelect);
+  }, []);
 
   function goTo(next: number) {
     const nextIndex = (next + projects.length) % projects.length;

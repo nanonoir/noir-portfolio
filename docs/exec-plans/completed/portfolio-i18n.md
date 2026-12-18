@@ -160,17 +160,17 @@ Al estar cada etapa en su propia rama local encadenada y con commits atómicos:
 
 ## 8. Checklist final de SEO (pre-merge a `develop`)
 
-- [ ] `curl -sI http://localhost:3000/` (sin `Accept-Language`) → `200`, `<html lang="es-AR">`, copy definitivo en español.
-- [ ] `curl -sI -H "Accept-Language: en-US,en;q=0.9" http://localhost:3000/` (sin cookie) → `307` a `/en`, `Vary: Accept-Language, Cookie`, `Cache-Control: private, no-store`, `Set-Cookie: NEXT_LOCALE=en; ... HttpOnly`.
-- [ ] `curl -sI -H "Accept-Language: en-US,en;q=0.9" -H "Cookie: NEXT_LOCALE=es" http://localhost:3000/` → `200` en español sin redirect.
-- [ ] `curl -sI http://localhost:3000/es` → `301` a `/` conservando query string.
-- [ ] `curl -sI http://localhost:3000/en` → `200`, `<html lang="en">`, copy definitivo en inglés.
-- [ ] `curl -sI http://localhost:3000/fr` y `/en/unknown` → `404` real.
-- [ ] `<head>` de `/` y `/en`: canonical propio, `hreflang="es"`, `hreflang="en"` y `hreflang="x-default"` absolutos y recíprocos, sin header HTTP `Link` duplicado de `next-intl`.
-- [ ] `/sitemap.xml`: lista `/` y `/en` sin `xhtml:link`, sin `/es`, `/api` ni `/meetings`.
-- [ ] `/og/es.png` y `/og/en.png`: responden `200` `image/png` (`1200×630`) con el nuevo rol y nombre con tilde.
-- [ ] JSON-LD en `/` y `/en`: `inLanguage` correcto, `jobTitle: "Full Stack Developer & AI Engineer"`, `name: "Nahuel Nicolás Noir"`, `knowsAbout` actualizado.
-- [ ] `/llms.txt` y `/en/llms.txt`: responden `200` `text/plain` coherentes con el registro.
+- [x] `curl -sI http://localhost:3000/` (sin `Accept-Language`) → `200`, `<html lang="es-AR">`, copy definitivo en español.
+- [x] `curl -sI -H "Accept-Language: en-US,en;q=0.9" http://localhost:3000/` (sin cookie) → `307` a `/en`, `Vary: Accept-Language, Cookie`, `Cache-Control: private, no-store`, `Set-Cookie: NEXT_LOCALE=en; ... HttpOnly`.
+- [x] `curl -sI -H "Accept-Language: en-US,en;q=0.9" -H "Cookie: NEXT_LOCALE=es" http://localhost:3000/` → `200` en español sin redirect.
+- [x] `curl -sI http://localhost:3000/es` → `301` a `/` conservando query string.
+- [x] `curl -sI http://localhost:3000/en` → `200`, `<html lang="en">`, copy definitivo en inglés.
+- [x] `curl -sI http://localhost:3000/fr` y `/en/unknown` → `404` real.
+- [x] `<head>` de `/` y `/en`: canonical propio, `hreflang="es"`, `hreflang="en"` y `hreflang="x-default"` absolutos y recíprocos, sin header HTTP `Link` duplicado de `next-intl`.
+- [x] `/sitemap.xml`: lista `/` y `/en` sin `xhtml:link`, sin `/es`, `/api` ni `/meetings`.
+- [x] `/og/es.png` y `/og/en.png`: responden `200` `image/png` (`1200×630`) con el nuevo rol y nombre con tilde.
+- [x] JSON-LD en `/` y `/en`: `inLanguage` correcto, `jobTitle: "Full Stack Developer & AI Engineer"`, `name: "Nahuel Nicolás Noir"`, `knowsAbout` actualizado.
+- [x] `/llms.txt` y `/en/llms.txt`: responden `200` `text/plain` coherentes con el registro.
 - [x] `pnpm build`: cero warnings de `metadataBase`.
 
 ## 9. Seguimiento post-implementación y excepciones de tamaño (`size-exception`)
@@ -185,3 +185,34 @@ Tras la revisión visual e interactiva sobre las 8 ramas iniciales se agregaron 
 | `feat/copy-es` | `+233/-412` (645) | `0` | Excede 600 por 45 líneas debido a la eliminación de 352 líneas del copy/proyectos anteriores en `src/data/content.ts`. |
 | `feat/i18n-foundation` | `+1825/-1367` (3192) | `+458/-0` (`pnpm-lock.yaml`) | Extracción atómica del archivo monolítico `src/lib/i18n.ts` (`-960` líneas) a 26 catálogos JSON por feature con `next-intl` y tests invariantes; partirlo rompería compilación o duplicaría la capa de traducción. |
 | `feat/i18n-routing-seo` | `+658/-154` (812) | `0` | Unidad indivisible de routing `[locale]`, negociación Googlebot-safe en `src/proxy.ts`, OG por idioma, `/llms.txt`, JSON-LD, sitemap y matriz de tests unitarios. |
+
+## Implementation Outcome
+
+### Implemented
+
+Merged into `develop` at `a76e615` across PRs #36–#45:
+
+- **Copy & Projects**: Verbatim Spanish and English portfolio copy, project order `01 Agendoxa → 02 EntrenAR → 03 GymPoint → 04 Butaca`, `CV` / `Resume` in 3 locations, removed `< 24h` response claim, updated stack categories, and updated ES/EN resume PDFs.
+- **Footer & Interactions**: 4-column accessible footer with `portfolio:select-project` event, hand-drawn RAW paper aesthetic, `role="link"` on action links, and opt-in `data-ink-ring` scope for `InkTrail` hover/focus rings.
+- **Media Optimization**: 29 WebP/MP4 assets (`1600×900` desktop + `800×450` mobile), blurred Butaca actor posters, Hero WebP (`speaking-at-tech-event{,-mobile}.webp`), and viewport-gated video with poster.
+- **i18n & Routing/SEO**: `next-intl@4.17.3` with 26 feature JSON catalogs (`messages/{es,en}/*.json`), scoped `NextIntlClientProvider`, unified `src/app/[locale]/` root layout (`/meetings/*` and `/api/*` outside `[locale]`), Googlebot-safe `Accept-Language` negotiation (`src/lib/locale-routing.ts` + `src/proxy.ts`), `HEAD ?lang_switch=<locale>` cookie handshake (`NEXT_LOCALE` `HttpOnly`), reciprocal `hreflang`/canonical, dynamic `/og/es.png` & `/og/en.png`, localized JSON-LD, clean `sitemap.xml`, and `/llms.txt` + `/en/llms.txt`.
+
+### Deviations from Design
+
+1. **Footer aesthetic**: Evolved from the flat Agendoxa style (circular yellow-bordered icons + giant wordmark) to a hand-drawn RAW graph-paper aesthetic with RAW buttons (`role="link"`) and a compact `noir.` wordmark.
+2. **ThemeScript hydration guard**: Added a client-only remount guard (`hasHydrated`) in `ThemeScript` to suppress the React 19 dev `<script>` warning during `[locale]` soft navigation while preserving synchronous pre-hydration execution.
+3. **Additional stages (PRs #44–#45)**: Added `feat/ink-ring-scope` (opt-in `data-ink-ring`) and `fix/ui-polish` (dark-theme bone paper for `Projects`, high-contrast hackathon carousel dots, trophy slide removal, compact About education note, Agendoxa copy without 300-users claim, `15px` RAW button font fix, header link reorder, updated resume PDFs) beyond the original 8 branches.
+4. **Size exceptions**: Owner-approved `size-exception` records on 2026-12-18 for PRs #37, #40, and #41.
+5. **Next.js 16.5.1 `Vary` overwrite**: Rewritten App Router root (`/` → `/es`) overwrites `Vary`; mitigated via `Cache-Control: private, no-store` in `src/proxy.ts`.
+
+### Validation
+
+- **ESLint**: PASS (0 errors, 0 warnings).
+- **Typecheck (`pnpm typecheck`)**: PASS.
+- **Vitest (`tests/unit`, `tests/service`, `tests/api`)**: PASS (including `tests/unit/i18n/*`, `locale-routing.test.ts`, `ink-engine.test.ts`).
+- **Production build (`pnpm run build`)**: PASS (0 warnings, including 0 `metadataBase` warnings).
+- **Playwright E2E (`playwright.verify.config.ts`)**: PASS (`accessibility`, `phase2-interactions`, `seo-foundation`, `theme`, `frontend-foundation`, including 12/12 `axe-core` light+dark ES/EN/mobile/dialogs), plus `next dev` verification confirming 0 console errors/warnings on dark-mode ES↔EN switching and `1x` DPR screenshot verification of `View diploma` and header order.
+
+### Follow-up
+
+- Unused `--nn-footer-accent*` CSS tokens in `src/app/theme.css` and Next.js 16.5.1 `Vary` mitigation are recorded in `docs/exec-plans/tech-debt-tracker.md`.

@@ -135,7 +135,7 @@ test.describe("SEO foundation", () => {
 
   test("preserves semantic and private-route protections", async ({ request }) => {
     for (const [path, headline, liveLabel] of [
-      ["/", "Construyendo productos digitales desde la idea hasta producción.", "Ver sitio"],
+      ["/", "Construyendo productos con IA desde la idea hasta producción.", "Ver sitio"],
       ["/en", "Building digital products from idea to production.", "View live"],
     ] as const) {
       const response = await request.get(path);

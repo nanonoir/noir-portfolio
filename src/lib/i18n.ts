@@ -68,6 +68,7 @@ export type Dictionary = {
     caseStudy: string;
     github: string;
     live: string;
+    inProduction: string;
     inDevelopment: string;
     videoPlaceholder: string;
     playLabel: string;
@@ -282,10 +283,10 @@ export type Dictionary = {
 export const dictionaries: Record<Language, Dictionary> = {
   es: {
     meta: {
-      siteName: "Nahuel Nicolas Noir",
-      role: "Full-Stack Developer",
+      siteName: "Nahuel Nicolás Noir",
+      role: "Full Stack Developer & AI Engineer",
       description:
-        "Portfolio de Nahuel Noir, Full-Stack Developer. Productos digitales, frontend, backend y automatizaciones construidos desde la idea hasta producción.",
+        "Portfolio de Nahuel Nicolás Noir, Full Stack Developer y AI Engineer. Aplicaciones web, plataformas SaaS y agentes de IA, construidos desde la idea hasta producción.",
     },
     navigation: {
       about: "Sobre mí",
@@ -293,7 +294,7 @@ export const dictionaries: Record<Language, Dictionary> = {
       community: "Comunidad",
       stack: "Stack",
       contact: "Contacto",
-      resume: "Resumen",
+      resume: "CV",
       changeToEnglish: "Change to English",
       changeToSpanish: "Cambiar a Español",
       lightTheme: "Tema Claro",
@@ -309,34 +310,34 @@ export const dictionaries: Record<Language, Dictionary> = {
       drawerLabel: "Menú de navegación",
     },
     hero: {
-      label: "FULL STACK DEVELOPER",
-      headline: "Construyendo productos digitales desde la idea hasta producción.",
+      label: "FULL STACK DEVELOPER | AI ENGINEER",
+      headline: "Construyendo productos con IA desde la idea hasta producción.",
       highlightFragment: "desde la idea",
       description:
-        "Combino frontend, backend, diseño de producto y criterio técnico para transformar ideas, procesos y necesidades de negocio en software real: documentado, testeado y desplegado.",
-      descriptionEmphasis: ["diseño de producto", "criterio técnico", "software real"],
+        "Combino desarrollo full stack, agentes de IA y criterio de producto para convertir procesos y necesidades de negocio en software real: medible, testeado y en producción.",
+      descriptionEmphasis: ["agentes de IA", "criterio de producto", "software real"],
       ctaContact: "Contacto",
       ctaProjects: "Ver proyectos",
       metric: "+3 años desarrollando software",
       metricPrefix: "+3",
-      illustrationPhrase: "Creando soluciones digitales...",
-      portraitAlt: "Nahuel Noir exponiendo con un micrófono frente a su notebook",
+      illustrationPhrase: "Presentando en la hackIAthon de Devlights",
+      portraitAlt: "Nahuel Noir presentando en la hackIAthon de Devlights",
     },
     about: {
       label: "— PERFIL",
       title: "Sobre mí",
       introHeading:
-        "Soy Nahuel Noir, Full-Stack Developer enfocado en construir productos digitales desde la idea hasta producción.",
+        "Soy Nahuel Noir, Full Stack Developer y AI Engineer: construyo aplicaciones web, plataformas SaaS y agentes de IA desde la idea hasta producción.",
       paragraphs: [
-        "Ayudo a transformar ideas, necesidades de negocio y procesos internos en software real: interfaces claras, flujos funcionales, lógica backend confiable y soluciones listas para desplegar.",
-        "Mi trabajo empieza por entender el problema, definir qué necesita construirse y convertirlo en un producto útil, mantenible y preparado para crecer.",
-        "Me importa crear experiencias limpias, arquitectura sólida y ejecución práctica. Ya sea una landing page, una plataforma e-commerce, una herramienta interna o una automatización, mi objetivo es construir software que se vea bien, funcione correctamente y resuelva una necesidad real.",
+        "Trabajo de punta a punta: entiendo el problema, diseño la arquitectura, desarrollo frontend y backend, integro IA donde aporta valor y me aseguro de que todo funcione en producción.",
+        "Desarrollé agentes de IA con LangGraph que redujeron más de un 34% la carga de trabajo diaria de negocios, optimicé aplicaciones hasta acelerar su carga inicial un 94% y mantengo sistemas con 99,9% de disponibilidad, monitoreados en tiempo real con Grafana y Sentry.",
+        "Trabajo con SDD y TDD, coordino equipos y uso agentes de IA en mi flujo diario para entregar más rápido sin resignar calidad.",
       ],
       educationHeading: "Educación — Técnico en Desarrollo de Software",
-      educationInstitution: "Instituto Económico Nacional (I.E.N.)",
+      educationInstitution: "Instituto Educativo Económico Nacional (I.E.N.)",
       educationDetail: "2023–2025 · Finalizado · GPA 8.50 / 10",
       diplomaCta: "Ver título",
-      resumeCta: "Resumen",
+      resumeCta: "CV",
       capabilitiesLabel: "CAPACIDADES END-TO-END",
       capabilities: [
         "Requisitos",
@@ -346,8 +347,8 @@ export const dictionaries: Record<Language, Dictionary> = {
         "APIs",
         "Bases de datos",
         "Deploy",
-        "Automatización",
-        "AI Workflows",
+        "Agentes de IA",
+        "RAG",
       ],
       characterLabel: "Ilustración de Nahuel trabajando en su laptop",
       characterReactionLabel: "Sorprender a Nahuel",
@@ -356,10 +357,11 @@ export const dictionaries: Record<Language, Dictionary> = {
       label: "— PROYECTOS",
       title: "Trabajos seleccionados",
       description:
-        "Productos reales construidos con foco en experiencia, arquitectura y funcionalidad end-to-end.",
+        "Productos en producción con IA, arquitectura escalable y resultados medibles.",
       caseStudy: "Ver caso",
       github: "GitHub",
       live: "Ver sitio",
+      inProduction: "En producción",
       inDevelopment: "Actualmente en desarrollo...",
       videoPlaceholder: "Video placeholder del proyecto",
       playLabel: "Reproducir media",
@@ -376,7 +378,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     },
     community: {
       title: "Ganador en dos Hackathons",
-      description: "Miembro activo de la comunidad tecnológica",
+      description: "Tercer puesto en NEA Tech 2026 y en la hackIAthon de Devlights",
       carouselLabel: "Fotos de los hackathons",
       previousLabel: "Ver foto anterior",
       nextLabel: "Ver foto siguiente",
@@ -411,7 +413,7 @@ export const dictionaries: Record<Language, Dictionary> = {
     stack: {
       label: "— STACK",
       title: "Toolbox",
-      description: "Herramientas que uso para diseñar, construir, optimizar y desplegar productos digitales.",
+      description: "Herramientas con las que diseño, construyo, despliego y opero productos con IA.",
     },
     contact: {
       label: "— CONTACTO",
@@ -485,7 +487,7 @@ export const dictionaries: Record<Language, Dictionary> = {
         slotUnavailable: "Ese horario ya no está disponible. Elegí otro horario para solicitar la reunión.",
       },
       contact: {
-        title: "¿Te interesa mi perfil o alguno de mis servicios?",
+        title: "¿Buscás un Full Stack Developer o AI Engineer para tu equipo o proyecto?",
         subtitle: "Agendemos una llamada breve para conversar próximos pasos.",
         cta: "Agendar llamada",
       },
@@ -581,15 +583,15 @@ export const dictionaries: Record<Language, Dictionary> = {
     modals: {
       closeLabel: "Cerrar modal",
       diplomaTitle: "Título",
-      resumeTitle: "Resumen",
+      resumeTitle: "CV",
       directAccessLabel: "Abrir o descargar documento",
       resumeDownloadLabel: "Descargar",
       resumeOpenLabel: "Abrir en nueva pestaña",
     },
     footer: {
-      name: "Nahuel Nicolas Noir",
-      role: "Full-Stack Developer",
-      stack: "React · Next.js · TypeScript · Node.js",
+      name: "Nahuel Nicolás Noir",
+      role: "Full Stack Developer | AI Engineer",
+      stack: "TypeScript · JavaScript · React · Next.js · Node.js · NestJS · PostgreSQL · LangGraph",
       copyrightPrefix: "©",
     },
   },
@@ -672,6 +674,7 @@ export const dictionaries: Record<Language, Dictionary> = {
       caseStudy: "Case study",
       github: "GitHub",
       live: "View live",
+      inProduction: "In production",
       inDevelopment: "Currently in development...",
       videoPlaceholder: "Project video placeholder",
       playLabel: "Play media",

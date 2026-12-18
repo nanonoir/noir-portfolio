@@ -60,8 +60,8 @@ for (const theme of ["light", "dark"] as const) {
     test("resume dialog has no serious or critical violations", async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto("/");
-      await page.getByRole("button", { name: "Resumen" }).first().click();
-      await expect(page.getByRole("dialog", { name: "Resumen" })).toBeVisible();
+      await page.getByRole("button", { name: "CV" }).first().click();
+      await expect(page.getByRole("dialog", { name: "CV" })).toBeVisible();
       await expectNoBlockingViolations(page);
     });
 

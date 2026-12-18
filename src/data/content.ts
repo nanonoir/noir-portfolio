@@ -5,6 +5,10 @@ export type AssetKind = "image" | "video" | "pdf" | "icon";
 export type ProjectMedia = {
   type: "video" | "image";
   src: string;
+  /** Optional mobile WebP source for responsive images. */
+  mobileSrc?: string;
+  /** Optional static poster image shown before video playback starts. */
+  poster?: string;
   /** Intrinsic size in pixels: the capture frame takes this ratio, so the media fills it with no bands and no crop. */
   width: number;
   height: number;
@@ -18,19 +22,23 @@ export type ProjectLink = {
   labelKey: "github" | "caseStudy" | "live";
 };
 
+export type ProjectId = "agendoxa" | "entrenar" | "gympoint" | "butaca";
+
+export type ProjectStatus = "inProduction" | "inDevelopment";
+
 export type Project = {
-  id: "entrenar" | "gympoint-app" | "gympoint-landing";
+  id: ProjectId;
   name: string;
-  tag: string;
+  tag: LocalizedString;
   description: LocalizedString;
-  inDevelopment?: boolean;
+  status?: ProjectStatus;
   tech: string[];
   links: ProjectLink[];
   media: ProjectMedia[];
 };
 
 export type StackCategory = {
-  id: "frontend-ui" | "backend-data" | "devops-tools" | "workflow-ai";
+  id: "frontend-ui" | "backend-data" | "devops-quality" | "ai-engineering";
   title: LocalizedString;
   tools: Array<{
     name: string;
@@ -83,408 +91,219 @@ export const assets = {
 
 export const projects: Project[] = [
   {
+    id: "agendoxa",
+    name: "Agendoxa",
+    tag: {
+      es: "Agente de IA · CRM de turnos",
+      en: "AI agent · Booking CRM",
+    },
+    description: {
+      es: "Plataforma multi-tenant de turnos donde un agente de IA atiende y agenda por WhatsApp, y un CRM mantiene sincronizada la operación de cada negocio. Ya atiende a más de 300 usuarios con respuestas en menos de 3 segundos, sobre una arquitectura hexagonal que redujo un 49% el costo estimado de infraestructura.",
+      en: "A multi-tenant booking platform where an AI agent handles customers and schedules appointments over WhatsApp, while a CRM keeps each business's operations in sync. It already serves 300+ users with responses in under 3 seconds, on a hexagonal architecture that cut estimated infrastructure costs by 49%.",
+    },
+    tech: ["Next.js", "NestJS", "PostgreSQL", "pg-boss", "LangGraph"],
+    status: "inProduction",
+    links: [{ kind: "live", href: "https://agendoxa.onflowlabs.com/", labelKey: "live" }],
+    media: [
+      {
+        type: "image",
+        src: "/projectAgendoxa/agendoxa-hero.png",
+        width: 1568,
+        height: 772,
+        aspect: "desktop",
+        alt: {
+          es: "Hero principal de Agendoxa con el agente Doxa",
+          en: "Agendoxa main hero showcasing the Doxa AI agent",
+        },
+      },
+      {
+        type: "image",
+        src: "/projectAgendoxa/agendoxa-crm-landing.png",
+        width: 1568,
+        height: 726,
+        aspect: "desktop",
+        alt: {
+          es: "Vista del CRM de agenda, clientes y servicios de Agendoxa",
+          en: "Agendoxa CRM view for schedule, clients, and services",
+        },
+      },
+      {
+        type: "image",
+        src: "/projectAgendoxa/agendoxa-chat-doxa.png",
+        width: 1568,
+        height: 726,
+        aspect: "desktop",
+        alt: {
+          es: "Conversación de ejemplo con el agente de IA de Agendoxa por WhatsApp",
+          en: "Sample WhatsApp conversation with the Agendoxa AI agent",
+        },
+      },
+    ],
+  },
+  {
     id: "entrenar",
     name: "EntrenAR",
-    tag: "Sports Nutrition Store & CRM",
-    description: {
-      es: "Plataforma de e-commerce especializada en nutrición deportiva, complementada con un CRM de gestión para administrar productos, pedidos, clientes y ventas. Desarrollada con foco en rendimiento, experiencia de usuario y escalabilidad.",
-      en: "E-commerce platform focused on sports nutrition, complemented by a management CRM to handle products, orders, customers, and sales. Built with a focus on performance, user experience, and scalability.",
+    tag: {
+      es: "E-commerce",
+      en: "E-commerce",
     },
-    tech: ["Next.js", "TypeScript", "TailwindCSS"],
-    inDevelopment: true,
-    links: [{ kind: "github", href: "https://github.com/nanonoir/entrenAR", labelKey: "github" }],
+    description: {
+      es: "Tienda online con más de 600 productos, pagos con Mercado Pago y tarjetas de crédito, inicio de sesión con Google y cálculo de envíos según la ubicación del cliente. Optimicé la carga inicial hasta un 94%.",
+      en: "An online store with 600+ products, Mercado Pago and credit card payments, Google sign-in and shipping costs calculated from the customer's location. I sped up its initial load by up to 94%.",
+    },
+    tech: ["Next.js", "TypeScript", "Tailwind CSS", "NestJS", "Prisma", "PostgreSQL"],
+    status: "inProduction",
+    links: [
+      { kind: "live", href: "https://entrenar.shop/", labelKey: "live" },
+      { kind: "github", href: "https://github.com/nanonoir/entrenAR", labelKey: "github" },
+    ],
     media: [
       {
         type: "image",
         src: "/projectEntrenAR/EntrenAR.webp",
-
         width: 1406,
-
         height: 836,
         aspect: "desktop",
         alt: {
-          es: "Vista principal del proyecto EntrenAR",
-          en: "Main view of the EntrenAR project",
+          es: "Vista principal de la tienda online EntrenAR",
+          en: "Main view of the EntrenAR online store",
         },
       },
     ],
   },
   {
-    id: "gympoint-app",
-    name: "GymPoint Fitness App",
-    tag: "Mobile · Fitness",
-    description: {
-      es: "GymPoint Mobile es una aplicación fitness colaborativa en React Native. Lideré el desarrollo frontend y participé activamente en el desarrollo backend para descubrir gimnasios, gestionar rutinas y seguir el progreso.",
-      en: "GymPoint Mobile is a collaborative React Native fitness app. I led frontend development and actively contributed to backend development for gym discovery, routine management, and progress tracking.",
+    id: "gympoint",
+    name: "GymPoint",
+    tag: {
+      es: "App mobile",
+      en: "Mobile app",
     },
-    tech: ["React Native", "Node.js", "Express", "PostgreSQL", "Docker", "JWT"],
-    links: [{ kind: "github", href: "https://github.com/gonzaloogv/GymPoint", labelKey: "github" }],
-    media: [
-      {
-        type: "video",
-        src: "/projectGymPoint/gympointApp.mp4",
-
-        width: 1920,
-
-        height: 1080,
-        aspect: "desktop",
-        alt: {
-          es: "Video de Gympoint Fitness App",
-          en: "Gympoint Fitness App video",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/Inicio.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Pantalla de inicio de Gympoint Fitness App",
-          en: "Gympoint Fitness App home screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/Login.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Pantalla de inicio de sesión de Gympoint Fitness App",
-          en: "Gympoint Fitness App login screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/Registro.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Pantalla de registro de Gympoint Fitness App",
-          en: "Gympoint Fitness App registration screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/Registro 2.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Segunda pantalla de registro de Gympoint Fitness App",
-          en: "Gympoint Fitness App second registration screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/Gym.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Pantalla de gimnasio de Gympoint Fitness App",
-          en: "Gympoint Fitness App gym screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/Mapa.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Pantalla de mapa de Gympoint Fitness App",
-          en: "Gympoint Fitness App map screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/Ejercicio.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Pantalla de ejercicio de Gympoint Fitness App",
-          en: "Gympoint Fitness App exercise screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/Rutinas.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Pantalla de rutinas de Gympoint Fitness App",
-          en: "Gympoint Fitness App routines screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/CrearRutinaDark.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Pantalla para crear rutina de Gympoint Fitness App",
-          en: "Gympoint Fitness App create routine screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/CrearRutina2Dark.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Segunda pantalla para crear rutina de Gympoint Fitness App",
-          en: "Gympoint Fitness App second create routine screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/CrearRutina3Dark.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Tercera pantalla para crear rutina de Gympoint Fitness App",
-          en: "Gympoint Fitness App third create routine screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/Progreso.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Pantalla de progreso de Gympoint Fitness App",
-          en: "Gympoint Fitness App progress screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/ProgresoEjercicio.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Pantalla de progreso por ejercicio de Gympoint Fitness App",
-          en: "Gympoint Fitness App exercise progress screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/Perfil.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Pantalla de perfil de Gympoint Fitness App",
-          en: "Gympoint Fitness App profile screen",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectGymPoint/Perfil2.avif",
-
-        width: 828,
-
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Segunda pantalla de perfil de Gympoint Fitness App",
-          en: "Gympoint Fitness App second profile screen",
-        },
-      },
-    ],
-  },
-  {
-    id: "gympoint-landing",
-    name: "Gympoint Landing Page",
-    tag: "Landing · SaaS",
     description: {
-      es: "Landing page en React que presenta las funcionalidades de la app con contenido visual y ofrece canales de contacto y registro para gimnasios conectados a una API propia.",
-      en: "React landing page that presents the app's features with visual content and offers contact and registration channels for gyms connected to a custom API.",
+      es: "App mobile para gimnasios, hoy retirada de App Store y Play Store. Se mantiene su landing.",
+      en: "A mobile app for gyms, now retired from the App Store and Google Play. Its landing page is still live.",
     },
-    tech: ["React", "TypeScript", "TailwindCSS"],
+    tech: ["React Native", "Node.js", "Express", "MySQL", "Docker"],
     links: [
-      { kind: "github", href: "https://github.com/nanonoir/gympoint-landing", labelKey: "github" },
       { kind: "live", href: "https://gympoint-landing.vercel.app/", labelKey: "live" },
+      { kind: "github", href: "https://github.com/gonzaloogv/GymPoint", labelKey: "github" },
     ],
     media: [
       {
         type: "video",
         src: "/projectLandingGym/gympointLanding.mp4",
-
         width: 1440,
-
         height: 900,
         aspect: "desktop-wide",
         alt: {
-          es: "Video de Gympoint Landing Page",
-          en: "Gympoint Landing Page video",
+          es: "Video de la landing de GymPoint",
+          en: "GymPoint landing page video",
         },
       },
       {
         type: "image",
         src: "/projectLandingGym/Home.avif",
-
         width: 1918,
-
         height: 951,
         aspect: "desktop-wide",
         alt: {
-          es: "Hero de Gympoint Landing Page",
-          en: "Gympoint Landing Page hero",
+          es: "Hero de la landing de GymPoint",
+          en: "GymPoint landing page hero",
         },
       },
       {
-        type: "image",
-        src: "/projectLandingGym/FeaturesSection.avif",
-
-        width: 1917,
-
-        height: 947,
-        aspect: "desktop-wide",
-        alt: {
-          es: "Sección de funcionalidades de Gympoint Landing Page",
-          en: "Gympoint Landing Page features section",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectLandingGym/AboutSection.avif",
-
+        type: "video",
+        src: "/projectGymPoint/gympointApp.mp4",
         width: 1920,
-
-        height: 951,
-        aspect: "desktop-wide",
+        height: 1080,
+        aspect: "desktop",
         alt: {
-          es: "Sección sobre la app de Gympoint Landing Page",
-          en: "Gympoint Landing Page about section",
+          es: "Video de la aplicación mobile GymPoint",
+          en: "GymPoint mobile app video",
         },
       },
       {
         type: "image",
-        src: "/projectLandingGym/GymRegisterSection.avif",
-
+        src: "/projectGymPoint/Inicio.avif",
+        width: 828,
+        height: 1792,
+        aspect: "mobile",
+        alt: {
+          es: "Pantalla de inicio de la app GymPoint",
+          en: "GymPoint mobile app home screen",
+        },
+      },
+      {
+        type: "image",
+        src: "/projectGymPoint/Mapa.avif",
+        width: 828,
+        height: 1792,
+        aspect: "mobile",
+        alt: {
+          es: "Mapa de gimnasios en la app GymPoint",
+          en: "Gym discovery map in the GymPoint app",
+        },
+      },
+      {
+        type: "image",
+        src: "/projectGymPoint/Rutinas.avif",
+        width: 828,
+        height: 1792,
+        aspect: "mobile",
+        alt: {
+          es: "Pantalla de rutinas en la app GymPoint",
+          en: "Routines screen in the GymPoint app",
+        },
+      },
+    ],
+  },
+  {
+    id: "butaca",
+    name: "Butaca",
+    tag: {
+      es: "IA · Recomendaciones con RAG",
+      en: "AI · RAG recommendations",
+    },
+    description: {
+      es: "Plataforma para descubrir películas con recomendaciones basadas en RAG sobre un catálogo de más de 1,4 millones de títulos. La desarrollamos en un equipo de 3 personas, con un 89% de cobertura de tests.",
+      en: "A movie discovery platform with RAG-based recommendations over a catalog of 1.4M+ titles. Built by a 3-person team, with 89% test coverage.",
+    },
+    tech: ["Next.js", "TypeScript", "Drizzle", "Vercel AI SDK", "RAG", "pgvector", "Supabase"],
+    links: [
+      { kind: "live", href: "https://butaca.lat", labelKey: "live" },
+      { kind: "github", href: "https://github.com/nanonoir/butaca", labelKey: "github" },
+    ],
+    media: [
+      {
+        type: "video",
+        src: "/projectButaca/butaca-video.mp4",
         width: 1920,
-
-        height: 948,
-        aspect: "desktop-wide",
+        height: 1080,
+        aspect: "desktop",
         alt: {
-          es: "Sección de registro de gimnasios de Gympoint Landing Page",
-          en: "Gympoint Landing Page gym registration section",
+          es: "Video demo de Butaca y su asistente de recomendaciones",
+          en: "Demo video of Butaca and its recommendation assistant",
         },
       },
       {
         type: "image",
-        src: "/projectLandingGym/SocialMediaSection.avif",
-
-        width: 1920,
-
-        height: 948,
-        aspect: "desktop-wide",
+        src: "/projectButaca/butiAsistente1.png",
+        width: 1900,
+        height: 940,
+        aspect: "desktop",
         alt: {
-          es: "Sección de redes sociales de Gympoint Landing Page",
-          en: "Gympoint Landing Page social media section",
+          es: "Asistente conversacional Buti en Butaca",
+          en: "Buti conversational movie assistant in Butaca",
         },
       },
       {
         type: "image",
-        src: "/projectLandingGym/ReviewsSection.avif",
-
-        width: 1920,
-
-        height: 946,
-        aspect: "desktop-wide",
+        src: "/projectButaca/aboutButaca.png",
+        width: 1900,
+        height: 940,
+        aspect: "desktop",
         alt: {
-          es: "Sección de reseñas de Gympoint Landing Page",
-          en: "Gympoint Landing Page reviews section",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectLandingGym/FormStep1.avif",
-
-        width: 1920,
-
-        height: 950,
-        aspect: "desktop-wide",
-        alt: {
-          es: "Primer paso del formulario de Gympoint Landing Page",
-          en: "Gympoint Landing Page form step one",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectLandingGym/FormStep2.avif",
-
-        width: 1920,
-
-        height: 951,
-        aspect: "desktop-wide",
-        alt: {
-          es: "Segundo paso del formulario de Gympoint Landing Page",
-          en: "Gympoint Landing Page form step two",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectLandingGym/FormStep3.avif",
-
-        width: 1919,
-
-        height: 951,
-        aspect: "desktop-wide",
-        alt: {
-          es: "Tercer paso del formulario de Gympoint Landing Page",
-          en: "Gympoint Landing Page form step three",
-        },
-      },
-      {
-        type: "image",
-        src: "/projectLandingGym/FullContact.avif",
-
-        width: 1920,
-
-        height: 952,
-        aspect: "desktop-wide",
-        alt: {
-          es: "Sección completa de contacto de Gympoint Landing Page",
-          en: "Gympoint Landing Page full contact section",
+          es: "Sección Acerca de Butaca",
+          en: "About Butaca section",
         },
       },
     ],
@@ -500,12 +319,8 @@ export const stackCategories: StackCategory[] = [
       { name: "Next.js" },
       { name: "TypeScript" },
       { name: "JavaScript" },
-      { name: "TailwindCSS" },
+      { name: "Tailwind CSS" },
       { name: "React Native" },
-      { name: "Vue.js" },
-      { name: "Astro" },
-      { name: "HTML" },
-      { name: "CSS" },
     ],
   },
   {
@@ -513,47 +328,46 @@ export const stackCategories: StackCategory[] = [
     title: { es: "Backend & Data", en: "Backend & Data" },
     tools: [
       { name: "Node.js" },
-      { name: "Express" },
       { name: "NestJS" },
+      { name: "Express" },
+      { name: "Python" },
+      { name: "FastAPI" },
       { name: "PostgreSQL" },
-      { name: "MySQL" },
-      { name: "MongoDB" },
+      { name: "pgvector" },
       { name: "Prisma" },
-      { name: "Sequelize" },
+      { name: "Drizzle" },
       { name: "REST APIs" },
-      { name: "JWT" },
     ],
   },
   {
-    id: "devops-tools",
-    title: { es: "DevOps & Tools", en: "DevOps & Tools" },
+    id: "devops-quality",
+    title: { es: "DevOps & Quality", en: "DevOps & Quality" },
     tools: [
-      { name: "Git" },
-      { name: "GitHub" },
       { name: "Docker" },
-      { name: "Vercel" },
-      { name: "Railway" },
-      { name: "VPS" },
+      { name: "AWS" },
       { name: "Nginx" },
-      { name: "Linux" },
-      { name: "Postman" },
+      { name: "GitHub Actions" },
       { name: "CI/CD" },
+      { name: "Grafana" },
+      { name: "Sentry" },
+      { name: "Vitest" },
+      { name: "Playwright" },
+      { name: "TDD" },
     ],
   },
   {
-    id: "workflow-ai",
-    title: { es: "Workflow & AI", en: "Workflow & AI" },
+    id: "ai-engineering",
+    title: { es: "AI Engineering", en: "AI Engineering" },
     tools: [
-      { name: "OpenCode" },
-      { name: "Claude Code" },
-      { name: "n8n" },
+      { name: "LangGraph" },
+      { name: "LangChain" },
+      { name: "RAG" },
+      { name: "OpenAI SDK" },
+      { name: "Vercel AI SDK" },
+      { name: "Claude" },
+      { name: "Gemini" },
+      { name: "Groq" },
       { name: "MCP" },
-      { name: "Notion" },
-      { name: "Jira" },
-      { name: "Trello" },
-      { name: "Slack" },
-      { name: "Webhooks" },
     ],
   },
 ];
-

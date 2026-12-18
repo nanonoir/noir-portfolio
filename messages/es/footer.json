@@ -1,0 +1,24 @@
+{
+  "name": "Nahuel Nicolás Noir",
+  "role": "Full Stack Developer | AI Engineer",
+  "tagline": "Construyo aplicaciones web, plataformas SaaS y agentes de IA, desde la idea hasta producción.",
+  "socialLabel": "Redes y contacto directo",
+  "navigationHeading": "Navegación",
+  "navigation": {
+    "home": "Inicio",
+    "projects": "Proyectos",
+    "about": "Sobre mí",
+    "hackathons": "Hackathons",
+    "stack": "Stack",
+    "contact": "Contacto"
+  },
+  "projectsHeading": "Proyectos",
+  "contactHeading": "Contacto",
+  "contact": {
+    "email": "Email",
+    "whatsApp": "WhatsApp",
+    "downloadResume": "Descargar CV →"
+  },
+  "stack": "TypeScript · JavaScript · React · Next.js · Node.js · NestJS · PostgreSQL · LangGraph",
+  "copyright": "© 2026 Nahuel Nicolás Noir · Corrientes, Argentina"
+}

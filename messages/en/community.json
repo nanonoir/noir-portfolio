@@ -1,0 +1,34 @@
+{
+  "title": "Winner of two hackathons",
+  "description": "Active member of the tech community",
+  "carouselLabel": "Hackathon photos",
+  "previousLabel": "View previous photo",
+  "nextLabel": "View next photo",
+  "goToLabel": "View photo {current} of {total}",
+  "slides": {
+    "devlightsPresentation": {
+      "alt": "Nahuel presents his team's project to the audience, holding a microphone, next to his four teammates",
+      "caption": "Devlights hackIAthon — Presenting the project"
+    },
+    "devlightsPrizes": {
+      "alt": "The five team members smile with their prizes and the award sign",
+      "caption": "Devlights hackIAthon — The team with their prizes"
+    },
+    "devlightsJury": {
+      "alt": "The team poses with a member of the jury in front of the stage",
+      "caption": "Devlights hackIAthon — With the jury"
+    },
+    "neatechStage": {
+      "alt": "The team on the NEA Tech stage with the trophy and the prize cheque",
+      "caption": "NEA Tech 2026 — Award ceremony on stage"
+    },
+    "neatechTeam": {
+      "alt": "The awarded team poses on the NEA Tech stage in front of the event screen",
+      "caption": "NEA Tech 2026 — The awarded team"
+    },
+    "neatechTrophy": {
+      "alt": "NEA Tech 2026 trophy held in one hand",
+      "caption": "NEA Tech 2026 — The trophy"
+    }
+  }
+}

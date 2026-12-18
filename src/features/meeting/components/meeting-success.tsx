@@ -1,12 +1,12 @@
 "use client";
 
-import type { Dictionary } from "@/lib/i18n";
+import type { MeetingDictionary } from "@/lib/i18n";
 import { Icon } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 import { Card } from "@/components/ui/raw/card";
 
 type MeetingSuccessProps = {
-  dictionary: Dictionary;
+  dictionary: MeetingDictionary;
   onClose: () => void;
   whatsappUrl?: string;
 };

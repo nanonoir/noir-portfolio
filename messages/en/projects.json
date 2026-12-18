@@ -1,0 +1,66 @@
+{
+  "label": "— WORK",
+  "title": "Selected work",
+  "description": "Real products built with focus on experience, architecture and end-to-end functionality.",
+  "caseStudy": "Case study",
+  "github": "GitHub",
+  "live": "View live",
+  "inProduction": "In production",
+  "inDevelopment": "Currently in development...",
+  "videoPlaceholder": "Project video placeholder",
+  "playLabel": "Play media",
+  "pauseLabel": "Pause media",
+  "previousMediaLabel": "View previous media",
+  "nextMediaLabel": "View next media",
+  "mediaProgress": "Media {current} of {total}",
+  "showcaseLabel": "Selected projects",
+  "indexLabel": "Choose a project",
+  "previousProjectLabel": "View previous project",
+  "nextProjectLabel": "View next project",
+  "stackLabel": "Stack",
+  "statusLabel": "Status",
+  "items": {
+    "agendoxa": {
+      "tag": "AI agent · Booking CRM",
+      "description": "A multi-tenant booking platform where an AI agent handles customers and schedules appointments over WhatsApp, while a CRM keeps each business's operations in sync. It already serves 300+ users with responses in under 3 seconds, on a hexagonal architecture that cut estimated infrastructure costs by 49%.",
+      "mediaAlt": {
+        "hero": "Agendoxa main hero showcasing the Doxa AI agent",
+        "crm": "Agendoxa CRM view for schedule, clients, and services",
+        "chat": "Sample WhatsApp conversation with the Agendoxa AI agent"
+      }
+    },
+    "entrenar": {
+      "tag": "E-commerce",
+      "description": "An online store with 600+ products, Mercado Pago and credit card payments, Google sign-in and shipping costs calculated from the customer's location. I sped up its initial load by up to 94%.",
+      "mediaAlt": {
+        "hero": "Main hero of the EntrenAR online store",
+        "categories": "Supplement and product categories in EntrenAR",
+        "product": "Product detail page with variants and cart in EntrenAR"
+      }
+    },
+    "gympoint": {
+      "tag": "Mobile app",
+      "description": "A mobile app for gyms, now retired from the App Store and Google Play. Its landing page is still live.",
+      "mediaAlt": {
+        "landingVideo": "GymPoint landing page video",
+        "landingHome": "GymPoint landing page hero",
+        "landingFeatures": "Features section on the GymPoint landing page",
+        "appVideo": "GymPoint mobile app video",
+        "appHome": "GymPoint mobile app home screen",
+        "appMap": "Gym discovery map in the GymPoint app"
+      }
+    },
+    "butaca": {
+      "tag": "AI · RAG recommendations",
+      "description": "A movie discovery platform with RAG-based recommendations over a catalog of 1.4M+ titles. Built by a 3-person team, with 89% test coverage.",
+      "mediaAlt": {
+        "demo": "Demo video of Butaca and its recommendation assistant",
+        "discover": "Butaca Discover view with reaction controls and Buti suggestion",
+        "assistantRecs": "Conversational recommendations from the Buti assistant in Butaca",
+        "library": "Movie library and status filters in Butaca",
+        "assistant": "Start screen of the Buti conversational assistant in Butaca",
+        "about": "About Butaca section"
+      }
+    }
+  }
+}

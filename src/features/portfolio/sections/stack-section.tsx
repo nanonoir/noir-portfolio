@@ -1,23 +1,17 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useLanguage } from "@/components/providers/language-provider";
+import { useTranslations } from "next-intl";
 import { Container } from "@/components/layout/container";
 import { Section } from "@/components/layout/section";
 import { PaperScrap, type PaperShape, SectionHeading } from "@/components/ui";
 import { Reveal } from "@/components/ui/reveal";
 import { stackCategories, type StackCategory } from "@/data/content";
 
-// Milliseconds between one scrap being laid down and the next.
 const SCRAP_STAGGER = 90;
 
-// The one scrap on contrasting paper; the other three share the main surface.
 const CONTRAST_CATEGORY: StackCategory["id"] = "backend-data";
 
-/**
- * One scrap of the collage. Its size, angle and place come from `data-scrap`
- * in theme.css.
- */
 function ToolboxScrap({ category, index, title }: { category: StackCategory; index: number; title: string }) {
   return (
     <PaperScrap
@@ -42,17 +36,21 @@ function ToolboxScrap({ category, index, title }: { category: StackCategory; ind
 }
 
 export function StackSection() {
-  const { dictionary, language } = useLanguage();
-  const stack = dictionary.stack;
+  const t = useTranslations("stack");
 
   return (
     <Section className="toolbox hairline-b scroll-mt-[var(--scroll-header-offset)] py-28 lg:py-40" id="stack" spacing="none">
       <Container>
-        <SectionHeading description={stack.description} label={stack.label} title={stack.title} />
+        <SectionHeading description={t("description")} label={t("label")} title={t("title")} />
         <Reveal effect="group">
           <ul className="toolbox-collage">
             {stackCategories.map((category, index) => (
-              <ToolboxScrap category={category} index={index} key={category.id} title={category.title[language]} />
+              <ToolboxScrap
+                category={category}
+                index={index}
+                key={category.id}
+                title={t(`categories.${category.id}`)}
+              />
             ))}
           </ul>
         </Reveal>

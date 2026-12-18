@@ -1,11 +1,12 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import { useLanguage } from "@/components/providers/language-provider";
+import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/layout/container";
 import { Icon, type IconName } from "@/components/ui";
 import { assets, contactLinks, projects, type ProjectId } from "@/data/content";
 import { scrollToHash } from "@/features/portfolio/navigation/portfolio-navigation";
+import type { Locale } from "@/i18n/locales";
 
 const FOOTER_NAV_LINKS = [
   { key: "home", href: "#top" },
@@ -32,8 +33,8 @@ const FOOTER_LINK_CLASS =
   "inline-block text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
 
 export function PortfolioFooter() {
-  const { dictionary, language } = useLanguage();
-  const footer = dictionary.footer;
+  const t = useTranslations("footer");
+  const locale = useLocale() as Locale;
 
   function handleSectionLink(event: MouseEvent<HTMLAnchorElement>, href: string) {
     event.preventDefault();
@@ -51,12 +52,12 @@ export function PortfolioFooter() {
       <Container className="pt-16 pb-10 lg:pt-20 lg:pb-12" size="wide">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-5">
-            <p className="text-lg font-semibold tracking-[-0.02em] text-foreground">{footer.name}</p>
+            <p className="text-lg font-semibold tracking-[-0.02em] text-foreground">{t("name")}</p>
             <p className="mono mt-1.5 text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
-              {footer.role}
+              {t("role")}
             </p>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">{footer.tagline}</p>
-            <ul aria-label={footer.socialLabel} className="mt-6 flex flex-wrap items-center gap-3">
+            <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">{t("tagline")}</p>
+            <ul aria-label={t("socialLabel")} className="mt-6 flex flex-wrap items-center gap-3">
               {FOOTER_SOCIAL_LINKS.map((item) => (
                 <li key={item.label}>
                   <a
@@ -75,7 +76,7 @@ export function PortfolioFooter() {
 
           <nav aria-labelledby="footer-nav-heading" className="lg:col-span-2">
             <h2 className="text-sm font-semibold tracking-[-0.01em] text-foreground" id="footer-nav-heading">
-              {footer.navigationHeading}
+              {t("navigationHeading")}
             </h2>
             <ul className="mt-4 space-y-3">
               {FOOTER_NAV_LINKS.map((item) => (
@@ -85,7 +86,7 @@ export function PortfolioFooter() {
                     href={item.href}
                     onClick={(event) => handleSectionLink(event, item.href)}
                   >
-                    {footer.navigation[item.key]}
+                    {t(`navigation.${item.key}`)}
                   </a>
                 </li>
               ))}
@@ -94,7 +95,7 @@ export function PortfolioFooter() {
 
           <nav aria-labelledby="footer-projects-heading" className="lg:col-span-2">
             <h2 className="text-sm font-semibold tracking-[-0.01em] text-foreground" id="footer-projects-heading">
-              {footer.projectsHeading}
+              {t("projectsHeading")}
             </h2>
             <ul className="mt-4 space-y-3">
               {projects.map((project) => (
@@ -113,12 +114,12 @@ export function PortfolioFooter() {
 
           <div className="lg:col-span-3">
             <h2 className="text-sm font-semibold tracking-[-0.01em] text-foreground" id="footer-contact-heading">
-              {footer.contactHeading}
+              {t("contactHeading")}
             </h2>
             <ul aria-labelledby="footer-contact-heading" className="mt-4 space-y-3">
               <li>
                 <a className={FOOTER_LINK_CLASS} href={contactLinks.email}>
-                  {footer.contact.email}
+                  {t("contact.email")}
                 </a>
               </li>
               <li>
@@ -128,16 +129,16 @@ export function PortfolioFooter() {
                   rel="noreferrer"
                   target="_blank"
                 >
-                  {footer.contact.whatsApp}
+                  {t("contact.whatsApp")}
                 </a>
               </li>
               <li className="pt-1">
                 <a
                   className="footer-accent-link inline-flex items-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
                   download
-                  href={assets.resume[language]}
+                  href={assets.resume[locale]}
                 >
-                  {footer.contact.downloadResume}
+                  {t("contact.downloadResume")}
                 </a>
               </li>
             </ul>
@@ -147,7 +148,7 @@ export function PortfolioFooter() {
 
       <Container size="wide">
         <div className="hairline-t py-5">
-          <p className="mono text-xs leading-6 tracking-[0.04em] text-muted-foreground">{footer.stack}</p>
+          <p className="mono text-xs leading-6 tracking-[0.04em] text-muted-foreground">{t("stack")}</p>
         </div>
       </Container>
 
@@ -159,7 +160,7 @@ export function PortfolioFooter() {
 
       <div className="hairline-t">
         <Container className="py-6" size="wide">
-          <p className="text-xs text-muted-foreground">{footer.copyright}</p>
+          <p className="text-xs text-muted-foreground">{t("copyright")}</p>
         </Container>
       </div>
     </footer>

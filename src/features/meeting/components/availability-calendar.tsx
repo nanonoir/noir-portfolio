@@ -2,7 +2,7 @@
 
 import type { KeyboardEvent } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Dictionary, Language } from "@/lib/i18n";
+import type { Language, MeetingDictionary } from "@/lib/i18n";
 import {
   addCalendarDays,
   getDateWeekday,
@@ -24,7 +24,7 @@ export type AvailabilityCalendarSelection = {
 };
 
 type AvailabilityCalendarProps = {
-  dictionary: Dictionary;
+  dictionary: MeetingDictionary;
   language: Language;
   onAvailabilityStatusChange?: (status: AvailabilityState["status"]) => void;
   onSelectTime: (selection: AvailabilityCalendarSelection) => void;

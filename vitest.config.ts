@@ -23,6 +23,11 @@ export default defineConfig({
     env: getTestEnvironment(rootDirectory),
     globals: false,
     pool: "forks",
+    server: {
+      deps: {
+        inline: ["next-intl"],
+      },
+    },
     setupFiles: ["tests/setup.ts"],
     allowOnly: false,
     exclude: [...configDefaults.exclude, "tests/e2e/**/*.spec.ts"],

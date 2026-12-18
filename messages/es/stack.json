@@ -1,0 +1,11 @@
+{
+  "label": "— STACK",
+  "title": "Toolbox",
+  "description": "Herramientas con las que diseño, construyo, despliego y opero productos con IA.",
+  "categories": {
+    "frontend-ui": "Frontend & UI",
+    "backend-data": "Backend & Data",
+    "devops-quality": "DevOps & Quality",
+    "ai-engineering": "AI Engineering"
+  }
+}

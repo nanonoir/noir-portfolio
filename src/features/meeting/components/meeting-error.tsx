@@ -1,13 +1,13 @@
 "use client";
 
-import type { Dictionary } from "@/lib/i18n";
+import type { MeetingDictionary } from "@/lib/i18n";
 import { Button } from "@/components/ui/raw/button";
 import { Card } from "@/components/ui/raw/card";
 import { createWhatsAppUrl } from "@/features/service-request/lib/whatsapp-link";
 
 type MeetingErrorProps = {
   code?: string;
-  dictionary: Dictionary;
+  dictionary: MeetingDictionary;
   message?: string;
   onBackToForm: () => void;
   onRetry: () => void;

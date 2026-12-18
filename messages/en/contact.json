@@ -1,0 +1,14 @@
+{
+  "label": "— CONTACT",
+  "title": "Let's build something useful.",
+  "titleHighlight": "useful.",
+  "description": "",
+  "emailLabel": "Email",
+  "emailPlaceholder": "you@email.com",
+  "messageLabel": "Message",
+  "messagePlaceholder": "Tell me briefly about your project…",
+  "submit": "Send message",
+  "errorMessage": "Your message could not be sent. Try again or contact me on WhatsApp.",
+  "successMessage": "I received your message. I will get back to you soon.",
+  "linksLabel": "Contact channels"
+}

@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
+import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { PortfolioDocument } from "@/components/portfolio-document";
+import type { Locale } from "@/i18n/locales";
+import { routing } from "@/i18n/routing";
 import { generatePortfolioMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return [{ locale: "en" }];
+  return routing.locales.map((locale) => ({ locale }));
 }
 
 type LocaleLayoutProps = Readonly<{
@@ -14,18 +18,21 @@ type LocaleLayoutProps = Readonly<{
   params: Promise<{ locale: string }>;
 }>;
 
-async function getLocale(params: LocaleLayoutProps["params"]): Promise<"en"> {
+async function resolveLocale(params: LocaleLayoutProps["params"]): Promise<Locale> {
   const { locale } = await params;
-  if (locale !== "en") notFound();
-  return "en";
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+  return locale;
 }
 
 export async function generateMetadata({ params }: LocaleLayoutProps): Promise<Metadata> {
-  return generatePortfolioMetadata(await getLocale(params));
+  return generatePortfolioMetadata(await resolveLocale(params));
 }
 
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
-  const locale = await getLocale(params);
+  const locale = await resolveLocale(params);
+  setRequestLocale(locale);
 
   return <PortfolioDocument language={locale}>{children}</PortfolioDocument>;
 }

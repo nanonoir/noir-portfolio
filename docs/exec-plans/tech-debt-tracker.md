@@ -20,8 +20,8 @@ meeting `origin: "service"` path are protected, and shared modules were not relo
 | Payload branches `origin: "service"` and `origin: "custom"` (`custom_software`) | `src/features/meeting/lib/meeting-payload-mapper.ts` | Protected meeting logic. Nothing in the UI passes those origins anymore. |
 | `MeetingModalOrigin` includes `"service"` and `"custom"`; props `service` and `previousValues` | `src/features/meeting/hooks/meeting-modal-hooks.ts`, `src/features/meeting/components/meeting-modal.tsx` | Same path. The contact dialog is the only caller. |
 | `meetingFromServiceSchema` | `src/features/meeting/lib/schemas.ts` | Used when the modal origin is not contact. The contact schema is the one the UI submits. |
-| `meeting.descriptionFromService`, `meeting.whatsapp.service` | `src/lib/i18n.ts` | Still read by the meeting modal and its WhatsApp text when the origin is not contact. |
-| `forms.errors.brandRequired`, `forms.errors.url` | `src/lib/i18n.ts` | Still the messages emitted by the service form schemas below. Other `forms.errors` keys are used by the contact and meeting forms. |
+| `meeting.descriptionFromService`, `meeting.whatsapp.service` | `messages/{es,en}/meeting.json` | Still read by the meeting modal and its WhatsApp text when the origin is not contact. |
+| `forms.errors.brandRequired`, `forms.errors.url` | `messages/{es,en}/forms.json` | Still the messages emitted by the service form schemas below. Other `forms.errors` keys are used by the contact and meeting forms. |
 
 ## Shared `service-request` modules
 
@@ -42,8 +42,8 @@ Kept in place. Meeting is the remaining consumer. No file was moved.
 
 | Item | Path | Note |
 | --- | --- | --- |
-| Hero portrait is a 1.9 MB PNG (1122×1402) | public/community/speaking-at-tech-event.png, src/data/content.ts | Shared with the community section. Needs a resized WebP/AVIF; sharp is not installed. |
-| Hero portrait source is oversized for mobile | src/features/portfolio/sections/hero.tsx | Since Phase 2 the portrait also renders below lg. `next/image` serves it resized, but the 1.9 MB source above is still what gets optimised. |
+| Hero portrait is a 1.9 MB PNG (1122×1402) | `public/community/speaking-at-tech-event.png` | **Resolved** in PR #39 (`feat/images`): replaced by `public/community/speaking-at-tech-event.webp` and `-mobile.webp`. |
+| Hero portrait source is oversized for mobile | `src/features/portfolio/sections/hero.tsx` | **Resolved** in PR #39 (`feat/images`): serves dedicated mobile WebP source. |
 | Duplicated @property --mui-interaction-* rules | src/app/globals.css (end of the registry block) | Appended by shadcn add raw-silhouette#v0.1.0. Harmless; registry-managed, so not edited. Report upstream. |
 | pnpm test:integration never run for this migration | — | The Firestore emulator needs Java on the validating machine. |
 
@@ -52,5 +52,12 @@ Kept in place. Meeting is the remaining consumer. No file was moved.
 | Item | Path | Note |
 | --- | --- | --- |
 | `assets.icons` & `assets.iconFallback` | `src/data/content.ts` | Handwritten SVG icon map left unconsumed after migrating to Phosphor Bold `Icon` in `feat/p2-icons`. |
-| `meeting.fields.reason`, `meeting.reasons.*`, and `reason` UI schema/default | `src/lib/i18n.ts`, `src/features/meeting/` | UI select removed in `a90b9af`; API still receives `"general"`. |
+| `meeting.fields.reason`, `meeting.reasons.*`, and `reason` UI schema/default | `messages/{es,en}/meeting.json`, `src/features/meeting/` | UI select removed in `a90b9af`; API still receives `"general"`. |
 | `public/profile.jpg` | `public/profile.jpg` | Remains on disk with no remaining page consumer after `InteractiveCharacter` replaced the mobile About card (decision C2). |
+
+## Portfolio i18n & UI Polish leftover (2026-12-18)
+
+| Item | Path | Note |
+| --- | --- | --- |
+| Unused `--nn-footer-accent`, `--nn-footer-accent-border`, `--nn-footer-accent-hover-bg` tokens | `src/app/theme.css` | Leftover after footer redesign in PR #43 (`feat/lang-switcher`) moved to the hand-drawn RAW paper aesthetic. |
+| Next.js 16.5.1 `Vary` header overwrite on rewritten App Router root (`/` → `/es`) | `src/proxy.ts` | Mitigated via `Cache-Control: private, no-store` in `src/proxy.ts`; revisit if Next.js fixes `Vary` preservation on rewrites. |

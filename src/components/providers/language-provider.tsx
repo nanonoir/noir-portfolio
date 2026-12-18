@@ -11,8 +11,9 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { DEFAULT_LOCALE, HTML_LANG, isLocale, type Locale } from "@/i18n/locales";
+import { HOME_ROUTE, localizedPath } from "@/i18n/routes";
 import { LANGUAGE_CHANGE_EVENT } from "@/lib/i18n";
-import { LANGUAGE_COOKIE } from "@/lib/locale-routing";
+import { SWITCH_QUERY_PARAM } from "@/lib/locale-routing";
 
 type LanguageContextValue = {
   language: Locale;
@@ -36,6 +37,18 @@ function languageFromPathname(pathname: string | null): Locale | null {
   return isLocale(routeLanguage) ? routeLanguage : null;
 }
 
+async function persistLocalePreference(pathname: string, locale: Locale): Promise<void> {
+  try {
+    await fetch(`${pathname}?${SWITCH_QUERY_PARAM}=${locale}`, {
+      method: "HEAD",
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+  } catch {
+    // Non-fatal: navigation proceeds even if the preference ping fails offline.
+  }
+}
+
 export function LanguageProvider({
   children,
   initialLanguage = DEFAULT_LOCALE,
@@ -52,6 +65,7 @@ export function LanguageProvider({
   const pendingLanguageRef = useRef<Locale | null>(null);
   const pendingPathnameRef = useRef<string | null>(null);
   const pendingSearchRef = useRef("");
+  const pendingPreferenceRef = useRef<Promise<void> | null>(null);
   const navigationStartedRef = useRef(false);
   const transitionFrameRef = useRef<number | null>(null);
   const transitionWatchdogRef = useRef<number | null>(null);
@@ -73,7 +87,13 @@ export function LanguageProvider({
 
       clearTransitionWatchdog();
       navigationStartedRef.current = true;
-      router.push(`${nextPathname}${pendingSearchRef.current}${window.location.hash}`, { scroll: false });
+      const destination = `${nextPathname}${pendingSearchRef.current}${window.location.hash}`;
+      const preferencePromise = pendingPreferenceRef.current;
+      pendingPreferenceRef.current = null;
+
+      void (preferencePromise ?? Promise.resolve()).finally(() => {
+        router.push(destination, { scroll: false });
+      });
       return;
     }
 
@@ -82,6 +102,7 @@ export function LanguageProvider({
       pendingLanguageRef.current = null;
       pendingPathnameRef.current = null;
       pendingSearchRef.current = "";
+      pendingPreferenceRef.current = null;
       navigationStartedRef.current = false;
       transitionPhaseRef.current = "idle";
       setTransitionPhase("idle");
@@ -126,6 +147,7 @@ export function LanguageProvider({
         pendingLanguageRef.current = null;
         pendingPathnameRef.current = null;
         pendingSearchRef.current = "";
+        pendingPreferenceRef.current = null;
         navigationStartedRef.current = false;
         transitionPhaseRef.current = "idle";
         // eslint-disable-next-line react-hooks/set-state-in-effect -- Complete the route transition immediately when reduced motion is enabled.
@@ -152,15 +174,21 @@ export function LanguageProvider({
         return;
       }
 
-      document.cookie = `${LANGUAGE_COOKIE}=${nextLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
+      const targetPathname = localizedPath(HOME_ROUTE, nextLanguage);
+      const search = window.location.search;
+      const hash = window.location.hash;
+
       pendingLanguageRef.current = nextLanguage;
-      pendingPathnameRef.current = nextLanguage === "es" ? "/" : "/en";
-      pendingSearchRef.current = window.location.search;
+      pendingPathnameRef.current = targetPathname;
+      pendingSearchRef.current = search;
       navigationStartedRef.current = false;
+      pendingPreferenceRef.current = persistLocalePreference(targetPathname, nextLanguage);
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        router.push(`${pendingPathnameRef.current}${pendingSearchRef.current}${window.location.hash}`, {
-          scroll: false,
+        const preferencePromise = pendingPreferenceRef.current;
+        pendingPreferenceRef.current = null;
+        void (preferencePromise ?? Promise.resolve()).finally(() => {
+          router.push(`${targetPathname}${search}${hash}`, { scroll: false });
         });
         return;
       }

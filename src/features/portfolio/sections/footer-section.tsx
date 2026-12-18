@@ -4,6 +4,8 @@ import type { MouseEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Container } from "@/components/layout/container";
 import { Icon, type IconName } from "@/components/ui";
+import { Button } from "@/components/ui/raw/button";
+import { Highlight } from "@/components/ui/raw/highlight";
 import { assets, contactLinks, projects, type ProjectId } from "@/data/content";
 import { scrollToHash } from "@/features/portfolio/navigation/portfolio-navigation";
 import type { Locale } from "@/i18n/locales";
@@ -30,7 +32,21 @@ const FOOTER_SOCIAL_LINKS: ReadonlyArray<{
 ];
 
 const FOOTER_LINK_CLASS =
-  "inline-block text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+  "footer-link inline-block text-[0.95rem] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
+
+const FOOTER_HEADING_CLASS = "mono text-xs font-medium tracking-[0.16em] text-foreground uppercase";
+
+function HighlightedTagline({ text, fragment }: { text: string; fragment: string }) {
+  const start = text.indexOf(fragment);
+  if (!fragment || start === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, start)}
+      <Highlight as="span">{fragment}</Highlight>
+      {text.slice(start + fragment.length)}
+    </>
+  );
+}
 
 export function PortfolioFooter() {
   const t = useTranslations("footer");
@@ -48,37 +64,46 @@ export function PortfolioFooter() {
   }
 
   return (
-    <footer className="hairline-t overflow-x-clip bg-background text-foreground">
-      <Container className="pt-16 pb-10 lg:pt-20 lg:pb-12" size="wide">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+    <footer className="footer-paper relative overflow-x-clip text-foreground">
+      <Container className="relative pt-20 pb-12 lg:pt-28 lg:pb-14" size="wide">
+        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-5">
-            <p className="text-lg font-semibold tracking-[-0.02em] text-foreground">{t("name")}</p>
-            <p className="mono mt-1.5 text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
+            <p className="text-xl font-semibold tracking-[-0.03em] text-foreground">{t("name")}</p>
+            <p className="mono mt-3 text-xs font-medium tracking-[0.16em] text-muted-foreground uppercase">
               {t("role")}
             </p>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">{t("tagline")}</p>
-            <ul aria-label={t("socialLabel")} className="mt-6 flex flex-wrap items-center gap-3">
+            <p className="mt-6 max-w-sm text-lg leading-8 text-muted-foreground">
+              <HighlightedTagline fragment={t("taglineHighlight")} text={t("tagline")} />
+            </p>
+            <ul aria-label={t("socialLabel")} className="mt-8 flex flex-wrap items-center gap-3">
               {FOOTER_SOCIAL_LINKS.map((item) => (
                 <li key={item.label}>
-                  <a
+                  <Button
                     aria-label={item.label}
-                    className="footer-social-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-                    href={item.href}
-                    rel={item.external ? "noreferrer" : undefined}
-                    target={item.external ? "_blank" : undefined}
+                    nativeButton={false}
+                    render={
+                      <a
+                        href={item.href}
+                        rel={item.external ? "noreferrer" : undefined}
+                        target={item.external ? "_blank" : undefined}
+                      />
+                    }
+                    role="link"
+                    size="icon"
+                    variant="outline"
                   >
                     <Icon className="size-4" icon={item.icon} size={18} />
-                  </a>
+                  </Button>
                 </li>
               ))}
             </ul>
           </div>
 
           <nav aria-labelledby="footer-nav-heading" className="lg:col-span-2">
-            <h2 className="text-sm font-semibold tracking-[-0.01em] text-foreground" id="footer-nav-heading">
+            <h2 className={FOOTER_HEADING_CLASS} id="footer-nav-heading">
               {t("navigationHeading")}
             </h2>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-6 space-y-3">
               {FOOTER_NAV_LINKS.map((item) => (
                 <li key={item.key}>
                   <a
@@ -94,10 +119,10 @@ export function PortfolioFooter() {
           </nav>
 
           <nav aria-labelledby="footer-projects-heading" className="lg:col-span-2">
-            <h2 className="text-sm font-semibold tracking-[-0.01em] text-foreground" id="footer-projects-heading">
+            <h2 className={FOOTER_HEADING_CLASS} id="footer-projects-heading">
               {t("projectsHeading")}
             </h2>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-6 space-y-3">
               {projects.map((project) => (
                 <li key={project.id}>
                   <a
@@ -113,10 +138,10 @@ export function PortfolioFooter() {
           </nav>
 
           <div className="lg:col-span-3">
-            <h2 className="text-sm font-semibold tracking-[-0.01em] text-foreground" id="footer-contact-heading">
+            <h2 className={FOOTER_HEADING_CLASS} id="footer-contact-heading">
               {t("contactHeading")}
             </h2>
-            <ul aria-labelledby="footer-contact-heading" className="mt-4 space-y-3">
+            <ul aria-labelledby="footer-contact-heading" className="mt-6 space-y-3">
               <li>
                 <a className={FOOTER_LINK_CLASS} href={contactLinks.email}>
                   {t("contact.email")}
@@ -132,37 +157,27 @@ export function PortfolioFooter() {
                   {t("contact.whatsApp")}
                 </a>
               </li>
-              <li className="pt-1">
-                <a
-                  className="footer-accent-link inline-flex items-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
-                  download
-                  href={assets.resume[locale]}
-                >
-                  {t("contact.downloadResume")}
-                </a>
+              <li className="pt-3">
+                <Button nativeButton={false} render={<a download href={assets.resume[locale]} />} role="link">
+                  <span>{t("contact.downloadResume")}</span>
+                </Button>
               </li>
             </ul>
           </div>
         </div>
       </Container>
 
-      <Container size="wide">
-        <div className="hairline-t py-5">
-          <p className="mono text-xs leading-6 tracking-[0.04em] text-muted-foreground">{t("stack")}</p>
+      <Container className="relative" size="wide">
+        <div className="footer-dashed-t flex flex-col gap-4 py-8 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-2">
+            <p className="mono text-xs leading-6 tracking-[0.06em] text-muted-foreground">{t("stack")}</p>
+            <p className="mono text-xs tracking-[0.06em] text-muted-foreground">{t("copyright")}</p>
+          </div>
+          <p aria-hidden="true" className="footer-wordmark text-foreground">
+            noir<span className="footer-wordmark-dot">.</span>
+          </p>
         </div>
       </Container>
-
-      <div aria-hidden="true" className="overflow-hidden px-4 pt-2 sm:px-6 lg:px-8">
-        <p className="footer-wordmark mx-auto -mb-[0.08em] max-w-7xl text-center text-foreground">
-          noir<span className="footer-wordmark-dot">.</span>
-        </p>
-      </div>
-
-      <div className="hairline-t">
-        <Container className="py-6" size="wide">
-          <p className="text-xs text-muted-foreground">{t("copyright")}</p>
-        </Container>
-      </div>
     </footer>
   );
 }

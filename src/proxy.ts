@@ -64,8 +64,9 @@ export function proxy(request: NextRequest) {
   const { pathname } = url;
 
   if (pathname === "/es" || pathname === "/es/") {
-    url.pathname = "/";
-    return NextResponse.redirect(url, 301);
+    const destination = new URL("/", request.url);
+    destination.search = url.search;
+    return NextResponse.redirect(destination, 301);
   }
 
   if (pathname === "/en/") {
@@ -124,6 +125,7 @@ export function proxy(request: NextRequest) {
 
     const response = intlMiddleware(request);
     appendVary(response, "Accept-Language, Cookie");
+    response.headers.set("Cache-Control", "private, no-store");
     if (isDocumentRequest && !isLocale(cookieLocale)) {
       setLocalePreferenceCookie(response, "es", secure);
     }

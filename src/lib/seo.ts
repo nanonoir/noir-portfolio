@@ -16,14 +16,14 @@ export function generatePortfolioMetadata(locale: Locale): Metadata {
     authors: [{ name: meta.siteName }],
     creator: meta.siteName,
     alternates: {
-      canonical: canonicalUrl,
+      canonical: canonicalUrl.toString(),
       languages: alternateUrls(HOME_ROUTE),
     },
     openGraph: {
       type: "website",
       title,
       description: meta.description,
-      url: canonicalUrl,
+      url: canonicalUrl.toString(),
       siteName: meta.siteName,
       locale: OG_LOCALE[locale],
       alternateLocale: OG_ALTERNATE_LOCALE[locale],

@@ -1,0 +1,39 @@
+{
+  "common": {
+    "namePlaceholder": "Enter your full name",
+    "emailPlaceholder": "Enter your main email",
+    "phonePlaceholder": "Enter your WhatsApp or phone",
+    "messagePlaceholder": "Tell me briefly what you need…",
+    "requiredFieldsMessage": "Complete the required fields to send your request.",
+    "submit": "Send request",
+    "submitting": "Sending request…"
+  },
+  "errors": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "name": "Enter a valid name.",
+    "phone": "Enter a valid phone number.",
+    "url": "Enter a valid URL.",
+    "messageMax": "The message cannot exceed 500 characters.",
+    "messageMin": "The message must be at least 10 characters.",
+    "brandRequired": "Enter the brand or company name.",
+    "submission": "The request could not be sent. Try again or contact me on WhatsApp.",
+    "dateRequired": "Select a date.",
+    "timeRequired": "Select a time.",
+    "phoneRequired": "Enter a WhatsApp number or contact phone.",
+    "reasonRequired": "Select a reason.",
+    "slotUnavailable": "That time is no longer available.",
+    "timezoneRequired": "A valid time zone could not be identified."
+  },
+  "success": {
+    "fallbacks": {
+      "name": "Name not provided",
+      "email": "Email not provided",
+      "phone": "Phone not provided",
+      "message": "No additional message",
+      "date": "Date not selected",
+      "time": "Time not selected",
+      "optional": "Not provided"
+    }
+  }
+}

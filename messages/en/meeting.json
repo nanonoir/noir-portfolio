@@ -1,0 +1,69 @@
+{
+  "title": "Schedule a call",
+  "descriptionFromService": "Choose an available day and time to request a meeting about your project.",
+  "descriptionFromContact": "Complete your details and choose an available time to request a brief meeting.",
+  "disclaimer": "The meeting will be pending confirmation. If the time is still available, I'll send you the invite with the Google Meet link.",
+  "fields": {
+    "name": "Name",
+    "email": "Email",
+    "phone": "WhatsApp / Phone",
+    "reason": "Call reason",
+    "message": "Additional message",
+    "date": "Date",
+    "time": "Available time"
+  },
+  "dateTime": {
+    "title": "Choose a date and time",
+    "open": "Choose date and time",
+    "selected": "Selected time",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "calendarLabel": "Availability calendar",
+    "timezoneLabel": "Local time",
+    "confirm": "Confirm time",
+    "cancel": "Cancel"
+  },
+  "reasons": {
+    "project": "Project / service",
+    "job": "Job opportunity",
+    "general": "General inquiry"
+  },
+  "actions": {
+    "confirm": "Confirm request",
+    "loading": "Requesting meeting...",
+    "back": "Back",
+    "backToForm": "Back to form",
+    "close": "Close",
+    "retry": "Retry",
+    "whatsapp": "Continue on WhatsApp →"
+  },
+  "availability": {
+    "loading": "Searching available times...",
+    "empty": "No available times for this day. Choose another date.",
+    "error": "Could not load available times. Try again or contact me on WhatsApp."
+  },
+  "success": {
+    "title": "Meeting request sent successfully",
+    "message": "I received your request. In the next few hours I'll confirm availability and send you the invite with the Google Meet link, or I'll propose another time."
+  },
+  "error": {
+    "title": "Error requesting meeting",
+    "message": "Could not request the meeting. Try again or contact me on WhatsApp.",
+    "slotUnavailable": "That time is no longer available. Choose another time to request the meeting."
+  },
+  "contact": {
+    "title": "Looking for a Full Stack Developer or AI Engineer for your team or project?",
+    "subtitle": "Let's schedule a brief call to discuss next steps.",
+    "cta": "Schedule a call"
+  },
+  "whatsapp": {
+    "intro": "Hi Nahuel, I want to request a meeting.",
+    "service": "Service",
+    "name": "Name",
+    "email": "Email",
+    "phone": "WhatsApp",
+    "reason": "Reason",
+    "schedule": "Requested time",
+    "message": "Message"
+  }
+}

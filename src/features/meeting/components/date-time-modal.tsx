@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Dictionary, Language } from "@/lib/i18n";
+import type { Language, MeetingDictionary } from "@/lib/i18n";
 import { Modal } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 import { AvailabilityCalendar, type AvailabilityCalendarSelection } from "./availability-calendar";
@@ -12,7 +12,7 @@ import {
 
 type DateTimeModalProps = {
   closeLabel: string;
-  dictionary: Dictionary;
+  dictionary: MeetingDictionary;
   initialDate: string;
   initialTime: string;
   isOpen: boolean;

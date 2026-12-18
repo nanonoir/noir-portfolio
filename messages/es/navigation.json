@@ -1,0 +1,21 @@
+{
+  "about": "Sobre mí",
+  "projects": "Proyectos",
+  "community": "Comunidad",
+  "stack": "Stack",
+  "contact": "Contacto",
+  "resume": "CV",
+  "changeToEnglish": "Change to English",
+  "changeToSpanish": "Cambiar a Español",
+  "lightTheme": "Tema Claro",
+  "darkTheme": "Tema Oscuro",
+  "homeLabel": "Ir al inicio",
+  "menuLabel": "Abrir menú",
+  "closeMenuLabel": "Cerrar menú",
+  "themeToggleLabel": "Cambiar tema",
+  "languageToggleLabel": "Cambiar idioma a inglés",
+  "primaryNavigationLabel": "Navegación principal",
+  "stickyNavigationLabel": "Navegación fija",
+  "mobileNavigationLabel": "Navegación móvil",
+  "drawerLabel": "Menú de navegación"
+}

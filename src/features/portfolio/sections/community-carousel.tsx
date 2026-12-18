@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { useLanguage } from "@/components/providers/language-provider";
+import { useTranslations } from "next-intl";
 import { Icon } from "@/components/ui";
 import { Button } from "@/components/ui/raw/button";
 
@@ -16,7 +16,6 @@ const SLIDES = [
   { focus: "50% 62%", key: "devlightsJury", src: "/community/devlights-team-jury.jpg" },
   { focus: "50% 55%", key: "neatechStage", src: "/community/neatech-stage.jpg" },
   { focus: "50% 42%", key: "neatechTeam", src: "/community/neatech-stage-portrait.jpg" },
-  { focus: "50% 58%", key: "neatechTrophy", src: "/community/hackathon-trophy.jpg" },
 ] as const;
 
 const SWIPE_DISTANCE = 48;
@@ -29,8 +28,7 @@ const SWIPE_DISTANCE = 48;
  * photos only change by hand.
  */
 export function CommunityCarousel() {
-  const { dictionary } = useLanguage();
-  const community = dictionary.community;
+  const t = useTranslations("community");
   const stageRef = useRef<HTMLDivElement>(null);
   const pointerStart = useRef<number | null>(null);
   const [index, setIndex] = useState(0);
@@ -85,7 +83,7 @@ export function CommunityCarousel() {
 
   return (
     <div
-      aria-label={community.carouselLabel}
+      aria-label={t("carouselLabel")}
       aria-roledescription="carousel"
       className="community-carousel mx-auto w-full max-w-4xl"
       role="group"
@@ -114,7 +112,7 @@ export function CommunityCarousel() {
       >
         {SLIDES.map((slide, slideIndex) => (
           <Image
-            alt={slideIndex === index ? community.slides[slide.key].alt : ""}
+            alt={slideIndex === index ? t(`slides.${slide.key}.alt`) : ""}
             aria-hidden={slideIndex === index ? undefined : true}
             className="community-carousel-slide object-cover"
             data-active={slideIndex === index}
@@ -132,11 +130,11 @@ export function CommunityCarousel() {
         </span>
 
         <p aria-live={paused ? "polite" : "off"} className="community-carousel-caption">
-          {community.slides[current.key].caption}
+          {t(`slides.${current.key}.caption`)}
         </p>
 
         <Button
-          aria-label={community.previousLabel}
+          aria-label={t("previousLabel")}
           className="absolute top-1/2 left-3 -translate-y-1/2 sm:left-4"
           size="icon"
           type="button"
@@ -146,7 +144,7 @@ export function CommunityCarousel() {
           <Icon className="size-4 -scale-x-100" icon="rightArrow" />
         </Button>
         <Button
-          aria-label={community.nextLabel}
+          aria-label={t("nextLabel")}
           className="absolute top-1/2 right-3 -translate-y-1/2 sm:right-4"
           size="icon"
           type="button"
@@ -161,9 +159,7 @@ export function CommunityCarousel() {
         {SLIDES.map((slide, slideIndex) => (
           <button
             aria-current={slideIndex === index ? "true" : undefined}
-            aria-label={community.goToLabel
-              .replace("{current}", String(slideIndex + 1))
-              .replace("{total}", String(SLIDES.length))}
+            aria-label={t("goToLabel", { current: slideIndex + 1, total: SLIDES.length })}
             className="community-carousel-dot"
             key={slide.key}
             type="button"

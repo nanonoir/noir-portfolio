@@ -10,20 +10,14 @@ import {
   useState,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  DEFAULT_LANGUAGE,
-  LANGUAGE_CHANGE_EVENT,
-  type Dictionary,
-  type Language,
-  getDictionary,
-  isLanguage,
-} from "@/lib/i18n";
-import { LANGUAGE_COOKIE } from "@/lib/locale-routing";
+import { DEFAULT_LOCALE, HTML_LANG, isLocale, type Locale } from "@/i18n/locales";
+import { HOME_ROUTE, localizedPath } from "@/i18n/routes";
+import { LANGUAGE_CHANGE_EVENT } from "@/lib/i18n";
+import { SWITCH_QUERY_PARAM } from "@/lib/locale-routing";
 
 type LanguageContextValue = {
-  language: Language;
-  dictionary: Dictionary;
-  setLanguage: (language: Language) => void;
+  language: Locale;
+  setLanguage: (language: Locale) => void;
   toggleLanguage: () => void;
 };
 
@@ -34,25 +28,44 @@ type LanguageTransitionPhase = "idle" | "covering" | "revealing";
 const LANGUAGE_TRANSITION_DURATION_MS = 400;
 const LANGUAGE_TRANSITION_WATCHDOG_MS = LANGUAGE_TRANSITION_DURATION_MS + 75;
 
-function languageFromPathname(pathname: string | null): Language | null {
+function languageFromPathname(pathname: string | null): Locale | null {
   if (pathname === "/") {
     return "es";
   }
 
   const routeLanguage = pathname?.split("/")[1] ?? null;
-  return isLanguage(routeLanguage) ? routeLanguage : null;
+  return isLocale(routeLanguage) ? routeLanguage : null;
 }
 
-export function LanguageProvider({ children, initialLanguage = DEFAULT_LANGUAGE }: { children: React.ReactNode; initialLanguage?: Language }) {
+async function persistLocalePreference(pathname: string, locale: Locale): Promise<void> {
+  try {
+    await fetch(`${pathname}?${SWITCH_QUERY_PARAM}=${locale}`, {
+      method: "HEAD",
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+  } catch {
+    // Non-fatal: navigation proceeds even if the preference ping fails offline.
+  }
+}
+
+export function LanguageProvider({
+  children,
+  initialLanguage = DEFAULT_LOCALE,
+}: {
+  children: React.ReactNode;
+  initialLanguage?: Locale;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const routeLanguage = languageFromPathname(pathname);
-  const [language, setLanguageState] = useState<Language>(initialLanguage);
+  const [language, setLanguageState] = useState<Locale>(initialLanguage);
   const [transitionPhase, setTransitionPhase] = useState<LanguageTransitionPhase>("idle");
   const transitionPhaseRef = useRef<LanguageTransitionPhase>("idle");
-  const pendingLanguageRef = useRef<Language | null>(null);
+  const pendingLanguageRef = useRef<Locale | null>(null);
   const pendingPathnameRef = useRef<string | null>(null);
   const pendingSearchRef = useRef("");
+  const pendingPreferenceRef = useRef<Promise<void> | null>(null);
   const navigationStartedRef = useRef(false);
   const transitionFrameRef = useRef<number | null>(null);
   const transitionWatchdogRef = useRef<number | null>(null);
@@ -74,7 +87,13 @@ export function LanguageProvider({ children, initialLanguage = DEFAULT_LANGUAGE 
 
       clearTransitionWatchdog();
       navigationStartedRef.current = true;
-      router.push(`${nextPathname}${pendingSearchRef.current}${window.location.hash}`, { scroll: false });
+      const destination = `${nextPathname}${pendingSearchRef.current}${window.location.hash}`;
+      const preferencePromise = pendingPreferenceRef.current;
+      pendingPreferenceRef.current = null;
+
+      void (preferencePromise ?? Promise.resolve()).finally(() => {
+        router.push(destination, { scroll: false });
+      });
       return;
     }
 
@@ -83,6 +102,7 @@ export function LanguageProvider({ children, initialLanguage = DEFAULT_LANGUAGE 
       pendingLanguageRef.current = null;
       pendingPathnameRef.current = null;
       pendingSearchRef.current = "";
+      pendingPreferenceRef.current = null;
       navigationStartedRef.current = false;
       transitionPhaseRef.current = "idle";
       setTransitionPhase("idle");
@@ -102,19 +122,22 @@ export function LanguageProvider({ children, initialLanguage = DEFAULT_LANGUAGE 
     return clearTransitionWatchdog;
   }, [advanceTransition, clearTransitionWatchdog, transitionPhase]);
 
-  useEffect(() => () => {
-    clearTransitionWatchdog();
-    if (transitionFrameRef.current !== null) {
-      window.cancelAnimationFrame(transitionFrameRef.current);
-    }
-  }, [clearTransitionWatchdog]);
+  useEffect(
+    () => () => {
+      clearTransitionWatchdog();
+      if (transitionFrameRef.current !== null) {
+        window.cancelAnimationFrame(transitionFrameRef.current);
+      }
+    },
+    [clearTransitionWatchdog],
+  );
 
   useEffect(() => {
     if (!routeLanguage) {
       return;
     }
 
-    document.documentElement.lang = routeLanguage;
+    document.documentElement.lang = HTML_LANG[routeLanguage];
 
     if (pendingLanguageRef.current === routeLanguage && pendingPathnameRef.current === pathname) {
       setLanguageState(routeLanguage);
@@ -124,6 +147,7 @@ export function LanguageProvider({ children, initialLanguage = DEFAULT_LANGUAGE 
         pendingLanguageRef.current = null;
         pendingPathnameRef.current = null;
         pendingSearchRef.current = "";
+        pendingPreferenceRef.current = null;
         navigationStartedRef.current = false;
         transitionPhaseRef.current = "idle";
         // eslint-disable-next-line react-hooks/set-state-in-effect -- Complete the route transition immediately when reduced motion is enabled.
@@ -144,25 +168,36 @@ export function LanguageProvider({ children, initialLanguage = DEFAULT_LANGUAGE 
     }
   }, [pathname, routeLanguage]);
 
-  const setLanguage = useCallback((nextLanguage: Language) => {
-    if (nextLanguage === routeLanguage || transitionPhaseRef.current !== "idle" || !pathname) {
-      return;
-    }
+  const setLanguage = useCallback(
+    (nextLanguage: Locale) => {
+      if (nextLanguage === routeLanguage || transitionPhaseRef.current !== "idle" || !pathname) {
+        return;
+      }
 
-    document.cookie = `${LANGUAGE_COOKIE}=${nextLanguage}; Path=/; Max-Age=31536000; SameSite=Lax`;
-    pendingLanguageRef.current = nextLanguage;
-    pendingPathnameRef.current = nextLanguage === "es" ? "/" : "/en";
-    pendingSearchRef.current = window.location.search;
-    navigationStartedRef.current = false;
+      const targetPathname = localizedPath(HOME_ROUTE, nextLanguage);
+      const search = window.location.search;
+      const hash = window.location.hash;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      router.push(`${pendingPathnameRef.current}${pendingSearchRef.current}${window.location.hash}`, { scroll: false });
-      return;
-    }
+      pendingLanguageRef.current = nextLanguage;
+      pendingPathnameRef.current = targetPathname;
+      pendingSearchRef.current = search;
+      navigationStartedRef.current = false;
+      pendingPreferenceRef.current = persistLocalePreference(targetPathname, nextLanguage);
 
-    transitionPhaseRef.current = "covering";
-    setTransitionPhase("covering");
-  }, [pathname, routeLanguage, router]);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const preferencePromise = pendingPreferenceRef.current;
+        pendingPreferenceRef.current = null;
+        void (preferencePromise ?? Promise.resolve()).finally(() => {
+          router.push(`${targetPathname}${search}${hash}`, { scroll: false });
+        });
+        return;
+      }
+
+      transitionPhaseRef.current = "covering";
+      setTransitionPhase("covering");
+    },
+    [pathname, routeLanguage, router],
+  );
 
   function handleTransitionEnd(event: React.TransitionEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || event.propertyName !== "clip-path") {
@@ -176,11 +211,9 @@ export function LanguageProvider({ children, initialLanguage = DEFAULT_LANGUAGE 
     setLanguage(language === "es" ? "en" : "es");
   }, [language, setLanguage]);
 
-  const dictionary = useMemo(() => getDictionary(language), [language]);
-
   const value = useMemo(
-    () => ({ language, dictionary, setLanguage, toggleLanguage }),
-    [dictionary, language, setLanguage, toggleLanguage],
+    () => ({ language, setLanguage, toggleLanguage }),
+    [language, setLanguage, toggleLanguage],
   );
 
   return (

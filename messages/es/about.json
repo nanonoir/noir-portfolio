@@ -1,0 +1,29 @@
+{
+  "label": "— PERFIL",
+  "title": "Sobre mí",
+  "introHeading": "Soy Nahuel Noir, Full Stack Developer y AI Engineer: construyo aplicaciones web, plataformas SaaS y agentes de IA desde la idea hasta producción.",
+  "paragraphs": [
+    "Trabajo de punta a punta: entiendo el problema, diseño la arquitectura, desarrollo frontend y backend, integro IA donde aporta valor y me aseguro de que todo funcione en producción.",
+    "Desarrollé agentes de IA con LangGraph que redujeron más de un 34% la carga de trabajo diaria de negocios, optimicé aplicaciones hasta acelerar su carga inicial un 94% y mantengo sistemas con 99,9% de disponibilidad, monitoreados en tiempo real con Grafana y Sentry.",
+    "Trabajo con SDD y TDD, coordino equipos y uso agentes de IA en mi flujo diario para entregar más rápido sin resignar calidad."
+  ],
+  "educationHeading": "Educación — Técnico en Desarrollo de Software",
+  "educationInstitution": "Instituto Educativo Económico Nacional (I.E.N.)",
+  "educationDetail": "2023–2025 · Finalizado · GPA 8.50 / 10",
+  "diplomaCta": "Ver título",
+  "resumeCta": "CV",
+  "capabilitiesLabel": "CAPACIDADES END-TO-END",
+  "capabilities": [
+    "Requisitos",
+    "UI/UX",
+    "Frontend",
+    "Backend",
+    "APIs",
+    "Bases de datos",
+    "Deploy",
+    "Agentes de IA",
+    "RAG"
+  ],
+  "characterLabel": "Ilustración de Nahuel trabajando en su laptop",
+  "characterReactionLabel": "Sorprender a Nahuel"
+}

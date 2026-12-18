@@ -1,0 +1,11 @@
+{
+  "label": "— STACK",
+  "title": "Toolbox",
+  "description": "The tools I use to design, build, deploy and run AI products.",
+  "categories": {
+    "frontend-ui": "Frontend & UI",
+    "backend-data": "Backend & Data",
+    "devops-quality": "DevOps & Quality",
+    "ai-engineering": "AI Engineering"
+  }
+}

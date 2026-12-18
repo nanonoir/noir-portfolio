@@ -13,7 +13,7 @@ test.describe("@smoke @mocked-backend public lead forms", () => {
     await contact.getByRole("button", { name: "Send message" }).click();
 
     await expect(page.getByRole("status")).toContainText("I received your message. I will get back to you soon.");
-    await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /text=Hola/);
+    await expect(page.locator("#contact").getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", /text=Hola/);
   });
 });
 

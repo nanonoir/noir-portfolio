@@ -1,0 +1,69 @@
+{
+  "title": "Agendar llamada",
+  "descriptionFromService": "Elegí un día y horario disponible para solicitar una reunión sobre tu proyecto.",
+  "descriptionFromContact": "Completá tus datos y elegí un horario disponible para solicitar una reunión breve.",
+  "disclaimer": "La reunión quedará pendiente de confirmación. Si el horario sigue disponible, te voy a enviar la convocatoria con el enlace de Google Meet.",
+  "fields": {
+    "name": "Nombre",
+    "email": "Email",
+    "phone": "WhatsApp / Teléfono",
+    "reason": "Motivo de la llamada",
+    "message": "Mensaje adicional",
+    "date": "Fecha",
+    "time": "Horario disponible"
+  },
+  "dateTime": {
+    "title": "Elegí fecha y horario",
+    "open": "Elegir fecha y horario",
+    "selected": "Horario seleccionado",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "calendarLabel": "Calendario de disponibilidad",
+    "timezoneLabel": "Horario local",
+    "confirm": "Confirmar horario",
+    "cancel": "Cancelar"
+  },
+  "reasons": {
+    "project": "Proyecto / servicio",
+    "job": "Oportunidad laboral",
+    "general": "Consulta general"
+  },
+  "actions": {
+    "confirm": "Confirmar solicitud",
+    "loading": "Solicitando reunión...",
+    "back": "Volver",
+    "backToForm": "Volver al formulario",
+    "close": "Cerrar",
+    "retry": "Reintentar",
+    "whatsapp": "Continuar por WhatsApp →"
+  },
+  "availability": {
+    "loading": "Buscando horarios disponibles...",
+    "empty": "No hay horarios disponibles para este día. Elegí otra fecha.",
+    "error": "No se pudieron cargar los horarios disponibles. Intentá nuevamente o contactame por WhatsApp."
+  },
+  "success": {
+    "title": "Reunión solicitada con éxito",
+    "message": "Recibí tu solicitud. En las próximas horas voy a confirmar la disponibilidad y enviarte la convocatoria con el enlace de Google Meet, o te voy a proponer otro horario."
+  },
+  "error": {
+    "title": "Error al solicitar reunión",
+    "message": "No se pudo solicitar la reunión. Intentá nuevamente o contactame por WhatsApp.",
+    "slotUnavailable": "Ese horario ya no está disponible. Elegí otro horario para solicitar la reunión."
+  },
+  "contact": {
+    "title": "¿Buscás un Full Stack Developer o AI Engineer para tu equipo o proyecto?",
+    "subtitle": "Agendemos una llamada breve para conversar próximos pasos.",
+    "cta": "Agendar llamada"
+  },
+  "whatsapp": {
+    "intro": "Hola Nahuel, quiero solicitar una reunión.",
+    "service": "Servicio",
+    "name": "Nombre",
+    "email": "Correo",
+    "phone": "WhatsApp",
+    "reason": "Motivo",
+    "schedule": "Horario solicitado",
+    "message": "Mensaje"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "common": {
+    "namePlaceholder": "Coloca tu nombre completo",
+    "emailPlaceholder": "Coloca tu mail principal",
+    "phonePlaceholder": "Coloca tu WhatsApp o teléfono",
+    "messagePlaceholder": "Contame brevemente qué necesitás…",
+    "requiredFieldsMessage": "Completá los campos obligatorios para enviar tu solicitud.",
+    "submit": "Enviar solicitud",
+    "submitting": "Enviando solicitud…"
+  },
+  "errors": {
+    "required": "Este campo es obligatorio.",
+    "email": "Ingresá un correo válido.",
+    "name": "Ingresá un nombre válido.",
+    "phone": "Ingresá un teléfono válido.",
+    "url": "Ingresá una URL válida.",
+    "messageMax": "El mensaje no puede superar los 500 caracteres.",
+    "messageMin": "El mensaje debe tener al menos 10 caracteres.",
+    "brandRequired": "Indicá el nombre de la marca o empresa.",
+    "submission": "No se pudo enviar la solicitud. Intentá nuevamente o contactame por WhatsApp.",
+    "dateRequired": "Seleccioná una fecha.",
+    "timeRequired": "Seleccioná un horario.",
+    "phoneRequired": "Ingresá un WhatsApp o teléfono de contacto.",
+    "reasonRequired": "Seleccioná un motivo.",
+    "slotUnavailable": "Ese horario ya no está disponible.",
+    "timezoneRequired": "No se pudo identificar una zona horaria válida."
+  },
+  "success": {
+    "fallbacks": {
+      "name": "Nombre no indicado",
+      "email": "Correo no indicado",
+      "phone": "Teléfono no indicado",
+      "message": "Sin mensaje adicional",
+      "date": "Fecha no seleccionada",
+      "time": "Horario no seleccionado",
+      "optional": "No indicado"
+    }
+  }
+}

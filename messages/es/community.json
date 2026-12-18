@@ -1,0 +1,30 @@
+{
+  "title": "Ganador en dos Hackathons",
+  "description": "Tercer puesto en NEA Tech 2026 y en la hackIAthon de Devlights",
+  "carouselLabel": "Fotos de los hackathons",
+  "previousLabel": "Ver foto anterior",
+  "nextLabel": "Ver foto siguiente",
+  "goToLabel": "Ver foto {current} de {total}",
+  "slides": {
+    "devlightsPresentation": {
+      "alt": "Nahuel presenta el proyecto de su equipo ante el público, con micrófono, junto a sus cuatro compañeros",
+      "caption": "hackIAthon de Devlights — Presentación del proyecto"
+    },
+    "devlightsPrizes": {
+      "alt": "Los cinco integrantes del equipo sonríen con sus premios y el cartel de reconocimiento",
+      "caption": "hackIAthon de Devlights — El equipo con sus premios"
+    },
+    "devlightsJury": {
+      "alt": "El equipo posa junto a un miembro del jurado frente al escenario",
+      "caption": "hackIAthon de Devlights — Con el jurado"
+    },
+    "neatechStage": {
+      "alt": "El equipo sobre el escenario de NEA Tech con el trofeo y el cheque del premio",
+      "caption": "NEA Tech 2026 — Premiación en el escenario"
+    },
+    "neatechTeam": {
+      "alt": "El equipo premiado posa en el escenario de NEA Tech frente a la pantalla del evento",
+      "caption": "NEA Tech 2026 — El equipo premiado"
+    }
+  }
+}

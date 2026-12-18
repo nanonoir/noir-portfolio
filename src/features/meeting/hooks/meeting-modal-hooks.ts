@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { type Resolver, useForm, useWatch } from "react-hook-form";
 
-import type { Dictionary, Language } from "@/lib/i18n";
+import type { Language, MeetingDictionary } from "@/lib/i18n";
 import { buildMeetingPayload, type MeetingFormValues } from "../lib/meeting-payload-mapper";
 import {
   meetingFromContactSchema,
@@ -17,7 +17,7 @@ import { createWhatsAppUrl, type ServiceRequestValues } from "@/features/service
 export type MeetingModalOrigin = "contact" | "service" | "custom";
 
 export type MeetingModalLifecycleInput = {
-  dictionary: Dictionary;
+  dictionary: MeetingDictionary;
   language: Language;
   onClose: () => void;
   onComplete?: () => void;

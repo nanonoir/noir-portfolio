@@ -1,8 +1,10 @@
 "use client";
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { assets } from "@/data/content";
+import type { Locale } from "@/i18n/locales";
 import { useLanguage } from "@/components/providers/language-provider";
 import { scrollPageTo } from "@/components/providers/smooth-scroll";
 import { useTheme } from "@/components/providers/theme-provider";
@@ -21,8 +23,8 @@ import {
 } from "@/components/ui/raw/navbar";
 
 const NAV_ITEMS = [
-  { id: "about", key: "about", icon: "about" },
   { id: "projects", key: "projects", icon: "project" },
+  { id: "about", key: "about", icon: "about" },
   { id: "community", key: "community", icon: "handshake" },
   { id: "stack", key: "stack", icon: "toolbox" },
   { id: "contact", key: "contact", icon: "card" },
@@ -65,7 +67,7 @@ function SectionLinks({
   onNavigate: (event: MouseEvent<HTMLAnchorElement>, hash: string) => void;
   showAllIcons: boolean;
 }) {
-  const { dictionary } = useLanguage();
+  const t = useTranslations("navigation");
 
   return NAV_ITEMS.map((item) => {
     const showIcon = showAllIcons;
@@ -74,6 +76,7 @@ function SectionLinks({
       <NavbarLink
         active={activeSection === item.id}
         className="gap-2 font-semibold"
+        data-ink-ring=""
         href={`#${item.id}`}
         key={item.id}
         onClick={(event) => onNavigate(event, `#${item.id}`)}
@@ -81,22 +84,23 @@ function SectionLinks({
         {showIcon ? (
           <Icon className={showAllIcons ? "size-6 shrink-0" : "size-4 shrink-0"} icon={item.icon} size={showAllIcons ? 24 : 16} />
         ) : null}
-        <span>{dictionary.navigation[item.key]}</span>
+        <span>{t(item.key)}</span>
       </NavbarLink>
     );
   });
 }
 
 function ThemeToggle({ labelled = false }: { labelled?: boolean }) {
-  const { dictionary } = useLanguage();
+  const t = useTranslations("navigation");
   const { theme, toggleTheme } = useTheme();
   const icon = theme === "dark" ? "sun" : "moon";
-  const label = theme === "dark" ? dictionary.navigation.lightTheme : dictionary.navigation.darkTheme;
+  const label = theme === "dark" ? t("lightTheme") : t("darkTheme");
 
   return (
     <Button
-      aria-label={labelled ? undefined : dictionary.navigation.themeToggleLabel}
+      aria-label={labelled ? undefined : t("themeToggleLabel")}
       className={labelled ? "font-semibold" : undefined}
+      data-ink-ring=""
       onClick={toggleTheme}
       size={labelled ? "default" : "icon"}
       type="button"
@@ -109,14 +113,17 @@ function ThemeToggle({ labelled = false }: { labelled?: boolean }) {
 }
 
 function LanguageToggle({ labelled = false }: { labelled?: boolean }) {
-  const { dictionary, language, toggleLanguage } = useLanguage();
+  const t = useTranslations("navigation");
+  const locale = useLocale() as Locale;
+  const { toggleLanguage } = useLanguage();
   const pathname = usePathname();
-  const label = language === "es" ? dictionary.navigation.changeToEnglish : dictionary.navigation.changeToSpanish;
+  const label = locale === "es" ? t("changeToEnglish") : t("changeToSpanish");
 
   return (
     <Button
-      aria-label={labelled ? undefined : dictionary.navigation.languageToggleLabel}
+      aria-label={labelled ? undefined : t("languageToggleLabel")}
       className={labelled ? "font-semibold" : undefined}
+      data-ink-ring=""
       data-language-route={pathname?.split("/")[1]}
       onClick={toggleLanguage}
       size={labelled ? "default" : "icon"}
@@ -130,17 +137,17 @@ function LanguageToggle({ labelled = false }: { labelled?: boolean }) {
 }
 
 function ResumeButton({ onOpen }: { onOpen: () => void }) {
-  const { dictionary } = useLanguage();
+  const t = useTranslations("navigation");
 
   return (
     <Button className="font-semibold" onClick={onOpen} size="sm" type="button" variant="outline">
       <Icon className="size-4 shrink-0" icon="view" />
-      <span>{dictionary.navigation.resume}</span>
+      <span>{t("resume")}</span>
     </Button>
   );
 }
 
-export function PortfolioNavigation() {
+export function PortfolioNavigation({ siteName }: { siteName: string }) {
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -148,7 +155,9 @@ export function PortfolioNavigation() {
   const [resumeOpen, setResumeOpen] = useState(false);
   const pendingHashRef = useRef<string | null>(null);
   const resumeAfterMenuRef = useRef(false);
-  const { dictionary, language } = useLanguage();
+  const tNav = useTranslations("navigation");
+  const tModals = useTranslations("modals");
+  const locale = useLocale() as Locale;
 
   useEffect(() => {
     let animationFrame: number | null = null;
@@ -277,12 +286,13 @@ export function PortfolioNavigation() {
       >
         <NavbarBrand
           className="max-lg:min-w-0 max-lg:flex-1 max-lg:truncate text-lg font-semibold tracking-[-0.03em] lg:text-xl"
+          data-ink-ring=""
           render={<a href="#top" onClick={(event) => onNavigate(event, "#top")} />}
         >
-          {dictionary.meta.siteName}
+          {siteName}
         </NavbarBrand>
 
-        <NavbarContent aria-label={dictionary.navigation.primaryNavigationLabel}>
+        <NavbarContent aria-label={tNav("primaryNavigationLabel")}>
           <SectionLinks activeSection={activeSection} onNavigate={onNavigate} showAllIcons={false} />
         </NavbarContent>
 
@@ -293,20 +303,20 @@ export function PortfolioNavigation() {
           <ResumeButton onOpen={() => openResume(false)} />
         </NavbarActions>
 
-        <NavbarMobileTrigger aria-label={dictionary.navigation.menuLabel}>
+        <NavbarMobileTrigger aria-label={tNav("menuLabel")}>
           <Icon className="size-5" icon="menu" size={20} />
         </NavbarMobileTrigger>
 
-        <NavbarMobileContent aria-label={dictionary.navigation.drawerLabel} showCloseButton={false}>
+        <NavbarMobileContent aria-label={tNav("drawerLabel")} showCloseButton={false}>
           <NavbarMobileClose
-            aria-label={dictionary.navigation.closeMenuLabel}
+            aria-label={tNav("closeMenuLabel")}
             className="mui-raw-navbar-mobile-close"
             render={<Button size="icon" type="button" variant="ghost" />}
           >
             <Icon className="size-5" icon="close" size={20} />
           </NavbarMobileClose>
 
-          <nav aria-label={dictionary.navigation.mobileNavigationLabel}>
+          <nav aria-label={tNav("mobileNavigationLabel")}>
             <SectionLinks activeSection={activeSection} onNavigate={onNavigate} showAllIcons />
           </nav>
 
@@ -330,13 +340,14 @@ export function PortfolioNavigation() {
         visibility={{ mode: "scroll-direction", threshold: 0 }}
       >
         <NavbarBrand
-          aria-label={dictionary.navigation.homeLabel}
+          aria-label={tNav("homeLabel")}
+          data-ink-ring=""
           render={<a href="#top" onClick={(event) => onNavigate(event, "#top")} />}
         >
           <Icon className="size-4" icon="home" />
         </NavbarBrand>
 
-        <NavbarContent aria-label={dictionary.navigation.stickyNavigationLabel}>
+        <NavbarContent aria-label={tNav("stickyNavigationLabel")}>
           <SectionLinks activeSection={activeSection} onNavigate={onNavigate} showAllIcons={false} />
         </NavbarContent>
 
@@ -349,14 +360,14 @@ export function PortfolioNavigation() {
       </Navbar>
 
       <PdfModal
-        closeLabel={dictionary.modals.closeLabel}
+        closeLabel={tModals("closeLabel")}
         config={{
-          title: dictionary.modals.resumeTitle,
+          title: tModals("resumeTitle"),
           hideTitle: true,
-          previewSrc: language === "es" ? assets.documentPreviews.resumeEs : assets.documentPreviews.resumeEn,
-          downloadHref: assets.resume[language],
-          downloadLabel: dictionary.modals.resumeDownloadLabel,
-          openLabel: dictionary.modals.resumeOpenLabel,
+          previewSrc: locale === "es" ? assets.documentPreviews.resumeEs : assets.documentPreviews.resumeEn,
+          downloadHref: assets.resume[locale],
+          downloadLabel: tModals("resumeDownloadLabel"),
+          openLabel: tModals("resumeOpenLabel"),
         } satisfies DocumentConfig}
         isOpen={resumeOpen}
         onClose={() => setResumeOpen(false)}

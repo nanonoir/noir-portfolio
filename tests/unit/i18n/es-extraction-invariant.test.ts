@@ -34,7 +34,7 @@ describe("Spanish extraction invariant (verbatim definitive copy)", () => {
 
     expect(es.projects.items.agendoxa.tag).toBe("Agente de IA · CRM de turnos");
     expect(es.projects.items.agendoxa.description).toBe(
-      "Plataforma multi-tenant de turnos donde un agente de IA atiende y agenda por WhatsApp, y un CRM mantiene sincronizada la operación de cada negocio. Ya atiende a más de 300 usuarios con respuestas en menos de 3 segundos, sobre una arquitectura hexagonal que redujo un 49% el costo estimado de infraestructura.",
+      "Plataforma multi-tenant de turnos donde un agente de IA atiende y agenda por WhatsApp, y un CRM mantiene sincronizada la operación de cada negocio. Responde en menos de 3 segundos sobre una arquitectura hexagonal que redujo un 49% el costo estimado de infraestructura.",
     );
     expect(projects[0].tech).toEqual(["Next.js", "NestJS", "PostgreSQL", "pg-boss", "LangGraph"]);
     expect(projects[0].status).toBe("inProduction");

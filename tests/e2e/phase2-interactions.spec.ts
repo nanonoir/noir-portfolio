@@ -65,9 +65,9 @@ test.describe("Phase 2 interactive behaviors", () => {
     await carousel.scrollIntoViewIfNeeded();
 
     const caption = carousel.locator(".community-carousel-caption");
-    const firstDot = carousel.getByRole("button", { name: "View photo 1 of 6" });
-    const secondDot = carousel.getByRole("button", { name: "View photo 2 of 6" });
-    const fourthDot = carousel.getByRole("button", { name: "View photo 4 of 6" });
+    const firstDot = carousel.getByRole("button", { name: "View photo 1 of 5" });
+    const secondDot = carousel.getByRole("button", { name: "View photo 2 of 5" });
+    const fourthDot = carousel.getByRole("button", { name: "View photo 4 of 5" });
 
     await expect(firstDot).toHaveAttribute("aria-current", "true");
     await expect(caption).toHaveText("Devlights hackIAthon — Presenting the project");

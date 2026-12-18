@@ -6,7 +6,7 @@ import { Container } from "@/components/layout/container";
 import { Grid } from "@/components/layout/grid";
 import { Section } from "@/components/layout/section";
 import { Cluster } from "@/components/layout/cluster";
-import { Icon, PaperScrap, PdfModal, SectionLabel, SectionTitle } from "@/components/ui";
+import { Icon, PdfModal, SectionLabel, SectionTitle } from "@/components/ui";
 import { InteractiveCharacter } from "@/components/ui/interactive-character/interactive-character";
 import { Reveal } from "@/components/ui/reveal";
 import type { DocumentConfig } from "@/components/ui/pdf-modal";
@@ -57,19 +57,13 @@ export function AboutSection() {
               </div>
             </Reveal>
             <Reveal effect="group">
-              <PaperScrap className="about-education mt-10" shape="card">
-                <div className="flex items-start gap-4">
-                  <span className="grid size-10 shrink-0 place-items-center border border-current">
-                    <Icon className="size-5 shrink-0" icon="education" size={24} />
-                  </span>
-                  <div>
-                    <h3 className="text-lg font-semibold tracking-[-0.02em] text-foreground">{t("educationHeading")}</h3>
-                    <p className="mt-3 text-sm leading-6 text-body-foreground">{t("educationInstitution")}</p>
-                    <p className="mono mt-1 text-xs text-muted-foreground">{t("educationDetail")}</p>
-                  </div>
-                </div>
-              </PaperScrap>
-              <Cluster className="enter mt-6" gap="sm" style={ACTIONS_DELAY}>
+              <div className="enter mt-8 max-w-[60ch] space-y-1">
+                <p className="text-sm font-medium text-foreground">{t("educationHeading")}</p>
+                <p className="mono text-xs leading-5 text-muted-foreground">
+                  {t("educationInstitution")} · {t("educationDetail")}
+                </p>
+              </div>
+              <Cluster className="enter mt-5" gap="sm" style={ACTIONS_DELAY}>
                 <Button type="button" variant="outline" onClick={() => setOpenDocument("diploma")}>
                   <span>{t("diplomaCta")}</span>
                   <Icon className="size-4" icon="diploma" />

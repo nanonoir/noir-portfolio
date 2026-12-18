@@ -33,7 +33,7 @@ describe("English content invariant (verbatim definitive copy)", () => {
     );
     expect(en.projects.items.agendoxa.tag).toBe("AI agent · Booking CRM");
     expect(en.projects.items.agendoxa.description).toBe(
-      "A multi-tenant booking platform where an AI agent handles customers and schedules appointments over WhatsApp, while a CRM keeps each business's operations in sync. It already serves 300+ users with responses in under 3 seconds, on a hexagonal architecture that cut estimated infrastructure costs by 49%.",
+      "A multi-tenant booking platform where an AI agent handles customers and schedules appointments over WhatsApp, while a CRM keeps each business's operations in sync. It responds in under 3 seconds on a hexagonal architecture that cut estimated infrastructure costs by 49%.",
     );
     expect(en.projects.items.entrenar.tag).toBe("E-commerce");
     expect(en.projects.items.entrenar.description).toBe(

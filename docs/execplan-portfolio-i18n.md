@@ -171,4 +171,17 @@ Al estar cada etapa en su propia rama local encadenada y con commits atómicos:
 - [ ] `/og/es.png` y `/og/en.png`: responden `200` `image/png` (`1200×630`) con el nuevo rol y nombre con tilde.
 - [ ] JSON-LD en `/` y `/en`: `inLanguage` correcto, `jobTitle: "Full Stack Developer & AI Engineer"`, `name: "Nahuel Nicolás Noir"`, `knowsAbout` actualizado.
 - [ ] `/llms.txt` y `/en/llms.txt`: responden `200` `text/plain` coherentes con el registro.
-- [ ] `pnpm build`: cero warnings de `metadataBase`.
+- [x] `pnpm build`: cero warnings de `metadataBase`.
+
+## 9. Seguimiento post-implementación y excepciones de tamaño (`size-exception`)
+
+Tras la revisión visual e interactiva sobre las 8 ramas iniciales se agregaron dos ramas encadenadas adicionales antes del merge a `develop`:
+- **Etapa 9 — `feat/ink-ring-scope` (base: `feat/lang-switcher`)**: anillos de tinta `InkTrail` opt-in vía `data-ink-ring` (enlaces de navegación, brand, toggles de tema/idioma, tabs de proyectos, inputs y recortes sociales de contacto, y enlaces rápidos del footer), manteniendo el levantado de pluma y el `:focus-visible` CSS en botones/controles excluidos.
+- **Etapa 10 — `fix/ui-polish` (base: `feat/ink-ring-scope`)**: papel hueso en *Trabajos seleccionados* en modo oscuro + tono oscuro de `InkTrail`, dots de *Hackathons* en alto contraste, eliminación del slide del trofeo, nota compacta de Educación en *Sobre mí*, ajuste de descripción de Agendoxa (ES/EN), `15px` en botones RAW para evitar fusión de `i` por hinting de `PPNeueMontreal-Semibold.otf`, reordenamiento del header (`Projects` antes que `About Me`) y actualización de los PDFs del CV (`public/Noir_Nahuel_Nicolas_{ES,EN}.pdf`).
+
+### Excepciones de tamaño aprobadas explícitamente por el propietario (2026-12-18)
+| Rama | Código (`+`/`-`, total) | Excluidas | Justificación |
+|---|---:|---:|---|
+| `feat/copy-es` | `+233/-412` (645) | `0` | Excede 600 por 45 líneas debido a la eliminación de 352 líneas del copy/proyectos anteriores en `src/data/content.ts`. |
+| `feat/i18n-foundation` | `+1825/-1367` (3192) | `+458/-0` (`pnpm-lock.yaml`) | Extracción atómica del archivo monolítico `src/lib/i18n.ts` (`-960` líneas) a 26 catálogos JSON por feature con `next-intl` y tests invariantes; partirlo rompería compilación o duplicaría la capa de traducción. |
+| `feat/i18n-routing-seo` | `+658/-154` (812) | `0` | Unidad indivisible de routing `[locale]`, negociación Googlebot-safe en `src/proxy.ts`, OG por idioma, `/llms.txt`, JSON-LD, sitemap y matriz de tests unitarios. |

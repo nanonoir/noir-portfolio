@@ -23,8 +23,8 @@ import {
 } from "@/components/ui/raw/navbar";
 
 const NAV_ITEMS = [
-  { id: "about", key: "about", icon: "about" },
   { id: "projects", key: "projects", icon: "project" },
+  { id: "about", key: "about", icon: "about" },
   { id: "community", key: "community", icon: "handshake" },
   { id: "stack", key: "stack", icon: "toolbox" },
   { id: "contact", key: "contact", icon: "card" },

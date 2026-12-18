@@ -1,17 +1,17 @@
 {
-  "label": "FULL STACK DEVELOPER",
-  "headline": "Building digital products from idea to production.",
+  "label": "FULL STACK DEVELOPER | AI ENGINEER",
+  "headline": "Building AI products from idea to production.",
   "highlightFragment": "from idea",
-  "description": "I combine frontend, backend, product design, and technical judgment to turn ideas, processes, and business needs into real software: documented, tested, and deployed.",
+  "description": "I combine full stack development, AI agents and product thinking to turn business processes and needs into real software: measurable, tested and running in production.",
   "descriptionEmphasis": [
-    "product design",
-    "technical judgment",
+    "AI agents",
+    "product thinking",
     "real software"
   ],
   "ctaContact": "Contact",
   "ctaProjects": "View projects",
   "metric": "+3 years building software",
   "metricPrefix": "+3",
-  "illustrationPhrase": "Crafting digital solutions...",
-  "portraitAlt": "Nahuel Noir speaking into a microphone in front of his laptop"
+  "illustrationPhrase": "Presenting at the Devlights hackIAthon",
+  "portraitAlt": "Nahuel Noir presenting at the Devlights hackIAthon"
 }

@@ -22,7 +22,7 @@
   "items": {
     "agendoxa": {
       "tag": "Agente de IA · CRM de turnos",
-      "description": "Plataforma multi-tenant de turnos donde un agente de IA atiende y agenda por WhatsApp, y un CRM mantiene sincronizada la operación de cada negocio. Ya atiende a más de 300 usuarios con respuestas en menos de 3 segundos, sobre una arquitectura hexagonal que redujo un 49% el costo estimado de infraestructura.",
+      "description": "Plataforma multi-tenant de turnos donde un agente de IA atiende y agenda por WhatsApp, y un CRM mantiene sincronizada la operación de cada negocio. Responde en menos de 3 segundos sobre una arquitectura hexagonal que redujo un 49% el costo estimado de infraestructura.",
       "mediaAlt": {
         "hero": "Hero principal de Agendoxa con el agente Doxa",
         "crm": "Vista del CRM de agenda, clientes y servicios de Agendoxa",

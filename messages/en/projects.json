@@ -22,7 +22,7 @@
   "items": {
     "agendoxa": {
       "tag": "AI agent · Booking CRM",
-      "description": "A multi-tenant booking platform where an AI agent handles customers and schedules appointments over WhatsApp, while a CRM keeps each business's operations in sync. It already serves 300+ users with responses in under 3 seconds, on a hexagonal architecture that cut estimated infrastructure costs by 49%.",
+      "description": "A multi-tenant booking platform where an AI agent handles customers and schedules appointments over WhatsApp, while a CRM keeps each business's operations in sync. It responds in under 3 seconds on a hexagonal architecture that cut estimated infrastructure costs by 49%.",
       "mediaAlt": {
         "hero": "Agendoxa main hero showcasing the Doxa AI agent",
         "crm": "Agendoxa CRM view for schedule, clients, and services",

@@ -33,8 +33,8 @@ export function InteractiveCharacter({ label, reactionLabel, className }: Intera
 
     let cancelled = false;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
         void import("./character-art").then((module) => {
           const CharacterArt: ArtComponent = module.CharacterArt;

@@ -200,6 +200,17 @@ html body {
 }
 
 /*
+ * PPNeueMontreal-Semibold.otf CFF hinting fuses the dot of lowercase `i` into
+ * its stem at 14-14.5px and 16px on 1x DPR displays (`View diploma` rendering
+ * like `Vlew dlploma`). Setting buttons to 15px avoids both buckets across
+ * common zoom/DPR scales while keeping the Semibold weight.
+ */
+:root [data-style="raw"] .mui-raw-button,
+:root [data-style="raw"] .mui-raw-button-sm {
+  font-size: 0.9375rem;
+}
+
+/*
  * Portfolio dialog sizes. RAW fixes `.mui-raw-dialog` at 32rem; these widths
  * match the previous md / lg / xl scale and stay inside the viewport.
  * The popup is the height cap. The overlay body stops scrolling so the

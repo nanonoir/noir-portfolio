@@ -140,7 +140,18 @@ export function Hero() {
           <div className="relative mx-auto w-full max-w-[280px] lg:mr-0 lg:max-w-[380px]">
             {/* RAW Silhouette: the portrait clipped to the irregular portrait shape, over its hard ink shadow. */}
             <Silhouette
-              media={{ ...assets.heroPortrait, alt: hero.portraitAlt, objectPosition: "50% 20%" }}
+              media={{
+                src: assets.heroPortrait.src,
+                srcSet: `${assets.heroPortrait.mobileSrc} 560w, ${assets.heroPortrait.src} 1122w`,
+                sizes: "(min-width: 1024px) 380px, 280px",
+                width: assets.heroPortrait.width,
+                height: assets.heroPortrait.height,
+                alt: hero.portraitAlt,
+                objectPosition: "50% 20%",
+                loading: "eager",
+                decoding: "async",
+                fetchPriority: "high",
+              }}
               effects={{ intensity: "expressive", pulse: "hover", tilt: true }}
               mode="mask"
               offsetX={10}

@@ -54,8 +54,13 @@ export const contactLinks = {
 } as const;
 
 export const assets = {
-  /** Hero portrait. Same file as the community section's speaking photo. */
-  heroPortrait: { src: "/community/speaking-at-tech-event.png", width: 1122, height: 1402 },
+  /** Hero portrait. Same file as the community section's speaking photo, exported as WebP. */
+  heroPortrait: {
+    src: "/community/speaking-at-tech-event.webp",
+    mobileSrc: "/community/speaking-at-tech-event-mobile.webp",
+    width: 1122,
+    height: 1402,
+  },
   diploma: "/TituloNoirNahuel.pdf",
   resume: {
     es: "/Noir_Nahuel_Nicolas_ES.pdf",
@@ -107,9 +112,10 @@ export const projects: Project[] = [
     media: [
       {
         type: "image",
-        src: "/projectAgendoxa/agendoxa-hero.png",
-        width: 1568,
-        height: 772,
+        src: "/projects/agendoxa/hero.webp",
+        mobileSrc: "/projects/agendoxa/hero-mobile.webp",
+        width: 1600,
+        height: 900,
         aspect: "desktop",
         alt: {
           es: "Hero principal de Agendoxa con el agente Doxa",
@@ -118,9 +124,10 @@ export const projects: Project[] = [
       },
       {
         type: "image",
-        src: "/projectAgendoxa/agendoxa-crm-landing.png",
-        width: 1568,
-        height: 726,
+        src: "/projects/agendoxa/crm.webp",
+        mobileSrc: "/projects/agendoxa/crm-mobile.webp",
+        width: 1600,
+        height: 900,
         aspect: "desktop",
         alt: {
           es: "Vista del CRM de agenda, clientes y servicios de Agendoxa",
@@ -129,9 +136,10 @@ export const projects: Project[] = [
       },
       {
         type: "image",
-        src: "/projectAgendoxa/agendoxa-chat-doxa.png",
-        width: 1568,
-        height: 726,
+        src: "/projects/agendoxa/chat.webp",
+        mobileSrc: "/projects/agendoxa/chat-mobile.webp",
+        width: 1600,
+        height: 900,
         aspect: "desktop",
         alt: {
           es: "Conversación de ejemplo con el agente de IA de Agendoxa por WhatsApp",
@@ -160,13 +168,38 @@ export const projects: Project[] = [
     media: [
       {
         type: "image",
-        src: "/projectEntrenAR/EntrenAR.webp",
-        width: 1406,
-        height: 836,
+        src: "/projects/entrenar/hero.webp",
+        mobileSrc: "/projects/entrenar/hero-mobile.webp",
+        width: 1600,
+        height: 900,
         aspect: "desktop",
         alt: {
-          es: "Vista principal de la tienda online EntrenAR",
-          en: "Main view of the EntrenAR online store",
+          es: "Hero principal de la tienda online EntrenAR",
+          en: "Main hero of the EntrenAR online store",
+        },
+      },
+      {
+        type: "image",
+        src: "/projects/entrenar/categories.webp",
+        mobileSrc: "/projects/entrenar/categories-mobile.webp",
+        width: 1600,
+        height: 900,
+        aspect: "desktop",
+        alt: {
+          es: "Categorías de suplementos y productos en EntrenAR",
+          en: "Supplement and product categories in EntrenAR",
+        },
+      },
+      {
+        type: "image",
+        src: "/projects/entrenar/product.webp",
+        mobileSrc: "/projects/entrenar/product-mobile.webp",
+        width: 1600,
+        height: 900,
+        aspect: "desktop",
+        alt: {
+          es: "Detalle de producto con variantes y carrito en EntrenAR",
+          en: "Product detail page with variants and cart in EntrenAR",
         },
       },
     ],
@@ -191,9 +224,10 @@ export const projects: Project[] = [
       {
         type: "video",
         src: "/projectLandingGym/gympointLanding.mp4",
-        width: 1440,
+        poster: "/projects/gympoint/landing-home.webp",
+        width: 1600,
         height: 900,
-        aspect: "desktop-wide",
+        aspect: "desktop",
         alt: {
           es: "Video de la landing de GymPoint",
           en: "GymPoint landing page video",
@@ -201,18 +235,32 @@ export const projects: Project[] = [
       },
       {
         type: "image",
-        src: "/projectLandingGym/Home.avif",
-        width: 1918,
-        height: 951,
-        aspect: "desktop-wide",
+        src: "/projects/gympoint/landing-home.webp",
+        mobileSrc: "/projects/gympoint/landing-home-mobile.webp",
+        width: 1600,
+        height: 900,
+        aspect: "desktop",
         alt: {
           es: "Hero de la landing de GymPoint",
           en: "GymPoint landing page hero",
         },
       },
       {
+        type: "image",
+        src: "/projects/gympoint/landing-features.webp",
+        mobileSrc: "/projects/gympoint/landing-features-mobile.webp",
+        width: 1600,
+        height: 900,
+        aspect: "desktop",
+        alt: {
+          es: "Sección de funcionalidades en la landing de GymPoint",
+          en: "Features section on the GymPoint landing page",
+        },
+      },
+      {
         type: "video",
         src: "/projectGymPoint/gympointApp.mp4",
+        poster: "/projects/gympoint/landing-features.webp",
         width: 1920,
         height: 1080,
         aspect: "desktop",
@@ -243,17 +291,6 @@ export const projects: Project[] = [
           en: "Gym discovery map in the GymPoint app",
         },
       },
-      {
-        type: "image",
-        src: "/projectGymPoint/Rutinas.avif",
-        width: 828,
-        height: 1792,
-        aspect: "mobile",
-        alt: {
-          es: "Pantalla de rutinas en la app GymPoint",
-          en: "Routines screen in the GymPoint app",
-        },
-      },
     ],
   },
   {
@@ -275,9 +312,10 @@ export const projects: Project[] = [
     media: [
       {
         type: "video",
-        src: "/projectButaca/butaca-video.mp4",
-        width: 1920,
-        height: 1080,
+        src: "/projects/butaca/demo.mp4",
+        poster: "/projects/butaca/discover.webp",
+        width: 1600,
+        height: 900,
         aspect: "desktop",
         alt: {
           es: "Video demo de Butaca y su asistente de recomendaciones",
@@ -286,20 +324,58 @@ export const projects: Project[] = [
       },
       {
         type: "image",
-        src: "/projectButaca/butiAsistente1.png",
-        width: 1900,
-        height: 940,
+        src: "/projects/butaca/discover.webp",
+        mobileSrc: "/projects/butaca/discover-mobile.webp",
+        width: 1600,
+        height: 900,
         aspect: "desktop",
         alt: {
-          es: "Asistente conversacional Buti en Butaca",
-          en: "Buti conversational movie assistant in Butaca",
+          es: "Pantalla Descubrir de Butaca con controles de reacción y sugerencia de Buti",
+          en: "Butaca Discover view with reaction controls and Buti suggestion",
         },
       },
       {
         type: "image",
-        src: "/projectButaca/aboutButaca.png",
-        width: 1900,
-        height: 940,
+        src: "/projects/butaca/assistant-recs.webp",
+        mobileSrc: "/projects/butaca/assistant-recs-mobile.webp",
+        width: 1600,
+        height: 900,
+        aspect: "desktop",
+        alt: {
+          es: "Recomendaciones conversacionales del asistente Buti en Butaca",
+          en: "Conversational recommendations from the Buti assistant in Butaca",
+        },
+      },
+      {
+        type: "image",
+        src: "/projects/butaca/library.webp",
+        mobileSrc: "/projects/butaca/library-mobile.webp",
+        width: 1600,
+        height: 900,
+        aspect: "desktop",
+        alt: {
+          es: "Biblioteca de películas y filtros de estado en Butaca",
+          en: "Movie library and status filters in Butaca",
+        },
+      },
+      {
+        type: "image",
+        src: "/projects/butaca/assistant.webp",
+        mobileSrc: "/projects/butaca/assistant-mobile.webp",
+        width: 1600,
+        height: 900,
+        aspect: "desktop",
+        alt: {
+          es: "Inicio del asistente conversacional Buti en Butaca",
+          en: "Start screen of the Buti conversational assistant in Butaca",
+        },
+      },
+      {
+        type: "image",
+        src: "/projects/butaca/about.webp",
+        mobileSrc: "/projects/butaca/about-mobile.webp",
+        width: 1600,
+        height: 900,
         aspect: "desktop",
         alt: {
           es: "Sección Acerca de Butaca",
